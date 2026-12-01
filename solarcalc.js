@@ -191,7 +191,7 @@
     var set = hasBatt ? (S.sets || []).filter(function (x) { return x.pkg === P.name && x.battery === B.model; })[0] : null;
     var nSet = set ? Math.min(units, nb) : 0;
     var lines = [];
-    if (P.custom) { lines.push({ item: P.name + ' · ' + P.inverter + ' × ' + units + ' · แผง ' + panelsTotal + ' แผง' + (nb ? ' · แบต ' + B.model + ' × ' + nb : '') + ' (ราคารวม)', qty: 1, unit: P.price }); }   // 1 ธ.ค. กำหนดเอง
+    if (P.custom) { lines.push({ item: P.name + ' · ' + P.inverter + ' × ' + units + ' · แผง ' + panelsTotal + ' แผง' + (nb ? ' · แบต ' + B.model + ' × ' + nb : '') + ' (รวมค่าติดตั้ง)', qty: 1, unit: P.price }); }   // 1 ธ.ค. กำหนดเอง
     else {
     if (nSet) lines.push({ item: 'ชุด ' + P.name + ' + ' + B.model, qty: nSet, unit: set.price });
     if (units - nSet) lines.push({ item: 'Package ' + P.name, qty: units - nSet, unit: P.price });

@@ -2388,7 +2388,7 @@ const L_CUS='__c';
 const lInvCat=()=>S.api.listProducts().filter(p=>p.category==='INVERTER'&&p.model).map(p=>{const m=String(p.model),k=m.match(/(\d+(?:\.\d+)?)\s*K/i),f=m.match(/-P([13])/i);return {...p,kw:+p.kw||(k?+k[1]:0),phase:String(p.phase||(f?f[1]:'')||'')}}).filter(p=>p.kw>0).sort((a,b)=>a.kw-b.kw||String(a.model).localeCompare(b.model));
 const lBatCat=()=>S.api.listProducts().filter(p=>p.category==='BATTERY'&&p.model&&+p.kwh>0);
 function lCustom(){const inv=lInvCat().find(p=>p.model===TV('lci',''));if(!inv)return null;const hy=/hybrid/i.test(inv.type||'');
-  return {name:'ระบบ '+inv.kw+'kW '+(hy?'Hybrid':'On-Grid')+' (กำหนดเอง)',inverter:inv.model,brand:inv.brand||'',type:hy?'Hybrid Inverter':'On-Grid Inverter',size:inv.kw+'kW',phase:inv.phase==='1'?'1 เฟส':'3 เฟส',kind:hy?2:1,kw:inv.kw,kwp:0,panels:0,price:Math.max(0,parseFloat(String(TV('lcp','')).replace(/,/g,''))||0),custom:true}}
+  const u=+TV('lun',1)||1;return {name:'ระบบโซลาร์ '+(Math.round(inv.kw*u*100)/100)+' kW '+(hy?'Hybrid':'On-Grid')+' '+(inv.phase==='1'?'1 เฟส':'3 เฟส'),inverter:inv.model,brand:inv.brand||'',type:hy?'Hybrid Inverter':'On-Grid Inverter',size:inv.kw+'kW',phase:inv.phase==='1'?'1 เฟส':'3 เฟส',kind:hy?2:1,kw:inv.kw,kwp:0,panels:0,price:Math.max(0,parseFloat(String(TV('lcp','')).replace(/,/g,''))||0),custom:true}}
 const lPkg=()=>TV('lpkg','')===L_CUS?lCustom():(lData().packages.find(p=>p.name===TV('lpkg',''))||null);
 const lRunData=()=>{const D=lData(),P=lPkg();if(!P||!P.custom)return D;const have=new Set(D.batteries.map(b=>b.model));
   return {...D,packages:[...D.packages,P],batteries:[...D.batteries.map(b=>({...b,price:0})),...lBatCat().filter(b=>!have.has(b.model)).map(b=>({model:b.model,kwh:+b.kwh,usable:+b.kwh*0.9,price:0}))]}};
@@ -2601,7 +2601,7 @@ h1{margin:0;font-size:21px;font-weight:700;line-height:1.35;white-space:nowrap}h
 .bar{position:sticky;top:0;background:#26272B;color:#fff;padding:10px;text-align:center}.bar button{font:inherit;padding:8px 18px;border-radius:999px;border:0;background:#92D400;font-weight:600;cursor:pointer}`;
   const hd=n=>`<div class="hd"><img src="${logo}" alt="CLEANLINE"><div>${esc(j&&j.jobNo||'')}${j&&j.jobNo?'<br>':''}หน้า ${n} / 2</div></div>`;
   const ft=`<div class="ft"><span>CLEANLINE · แผนก Energy</span><span>ออกรายงานวันที่ ${today}</span></div>`;
-  const sysName=`${esc(pk.name)}${R.units>1?' × '+R.units:''}`;
+  const sysName=pk.custom?esc(pk.name):`${esc(pk.name)}${R.units>1?' × '+R.units:''}`;
   return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงาน Solar Rooftop ${esc(c.name||'')}</title>
 <style>${ff}${css}</style></head><body>
 <section class="pg">${hd(1)}
@@ -2617,9 +2617,9 @@ h1{margin:0;font-size:21px;font-weight:700;line-height:1.35;white-space:nowrap}h
   .filter(Boolean).map(x=>`<div class="st${x[3]?' g':''}"><span>${x[0]}<small>${x[1]}</small></span><b>${f2(x[2])} <i>kWh</i></b></div>`).join('')}</div>
 ${ft}</section>
 <section class="pg">${hd(2)}
-<div><h2>ระบบ Solar Rooftop ที่นำเสนอ</h2><div class="sub">${sysName} · ${esc(pk.type)}</div></div>
+<div><h2>ระบบ Solar Rooftop ที่นำเสนอ</h2><div class="sub">${sysName}${pk.custom?'':' · '+esc(pk.type)}</div></div>
 <table><tr><th>Inverter</th><td>${esc(pk.brand||'Cleanline')} ${esc(pk.inverter)} × ${R.units} (${pk.kw} kW · ${esc(pk.phase)})</td></tr>
-<tr><th>แผงโซลาร์เซลล์</th><td>${esc(lData().panel.brand)} ${esc(lData().panel.model)} ${lData().panel.watt} W × ${R.panels} แผง${R.extraPanels?` (เพิ่ม ${R.extraPanels} แผง)`:''}</td></tr>
+<tr><th>แผงโซลาร์เซลล์</th><td>${esc(lData().panel.brand)} ${esc(lData().panel.model)} ${lData().panel.watt} W × ${R.panels} แผง${R.extraPanels&&!pk.custom?` (เพิ่ม ${R.extraPanels} แผง)`:''}</td></tr>
 <tr><th>กำลังการผลิตติดตั้ง</th><td>${fmt(R.panels*lData().panel.watt/1000,2)} kWp</td></tr>
 <tr><th>แบตเตอรี่</th><td>${bat?esc(bat.model)+' × '+R.batteries:'ไม่มี'}</td></tr>
 <tr><th>อัตราค่าไฟ (รวม VAT)</th><td>${R.meter==='tou'?`TOU · On-Peak ${f2(m.rate)} / Off-Peak ${f2(m.offRate)} บาท/หน่วย`:`ปกติ ${f2(m.rate)} บาท/หน่วย`}</td></tr></table>
