@@ -2383,7 +2383,15 @@ const lExt=P=>Math.min(Math.max(0,+TV('lext',0)||0),lExtMax(P));
 const lTot=P=>P?(P.panels*(+TV('lun',1)||1)+lExt(P)):0;
 function lRoofs(P){const L=[1,2,3,4].filter(lShow).map(i=>({i,dir:TV('lr'+i+'d','ทิศใต้'),n:i===1?0:Math.max(0,+TV('lr'+i+'n',0)||0)}));
   const rest=L.slice(1).reduce((a,r)=>a+r.n,0),tot=lTot(P);L[0].n=Math.max(0,tot-rest);return {L,tot,over:Math.max(0,rest-tot)}}
-const lPkg=()=>lData().packages.find(p=>p.name===TV('lpkg',''))||null;
+/* 1 ธ.ค.: "กำหนดเอง" = เลือกอินเวอร์เตอร์/แบตจากแคตตาล็อกสินค้า · จำนวนเครื่อง (lun) · จำนวนแผง (lext) · ราคารวมใส่เอง (lcp ก่อน VAT) */
+const L_CUS='__c';
+const lInvCat=()=>S.api.listProducts().filter(p=>p.category==='INVERTER'&&p.model).map(p=>{const m=String(p.model),k=m.match(/(\d+(?:\.\d+)?)\s*K/i),f=m.match(/-P([13])/i);return {...p,kw:+p.kw||(k?+k[1]:0),phase:String(p.phase||(f?f[1]:'')||'')}}).filter(p=>p.kw>0).sort((a,b)=>a.kw-b.kw||String(a.model).localeCompare(b.model));
+const lBatCat=()=>S.api.listProducts().filter(p=>p.category==='BATTERY'&&p.model&&+p.kwh>0);
+function lCustom(){const inv=lInvCat().find(p=>p.model===TV('lci',''));if(!inv)return null;const hy=/hybrid/i.test(inv.type||'');
+  return {name:'ระบบ '+inv.kw+'kW '+(hy?'Hybrid':'On-Grid')+' (กำหนดเอง)',inverter:inv.model,brand:inv.brand||'',type:hy?'Hybrid Inverter':'On-Grid Inverter',size:inv.kw+'kW',phase:inv.phase==='1'?'1 เฟส':'3 เฟส',kind:hy?2:1,kw:inv.kw,kwp:0,panels:0,price:Math.max(0,parseFloat(String(TV('lcp','')).replace(/,/g,''))||0),custom:true}}
+const lPkg=()=>TV('lpkg','')===L_CUS?lCustom():(lData().packages.find(p=>p.name===TV('lpkg',''))||null);
+const lRunData=()=>{const D=lData(),P=lPkg();if(!P||!P.custom)return D;const have=new Set(D.batteries.map(b=>b.model));
+  return {...D,packages:[...D.packages,P],batteries:[...D.batteries.map(b=>({...b,price:0})),...lBatCat().filter(b=>!have.has(b.model)).map(b=>({model:b.model,kwh:+b.kwh,usable:+b.kwh*0.9,price:0}))]}};
 function lInput(){
   const P=lPkg();if(!P)return null;const hyb=P.kind===2,bat=hyb?TV('lbat','-'):'-';
   const roofs=lRoofs(P).L.filter(r=>r.n>0).map(r=>({dir:r.dir,n:r.n}));
@@ -2396,7 +2404,7 @@ async function loadCsv(inp){
   try{const raw=await f.text(),parsed=SolarCalc.parseCSV(raw);S.ld={name:f.name,raw,parsed,view:'form'};Object.keys(S.t).filter(k=>/^ld\d+$/.test(k)).forEach(k=>delete S.t[k]);render();toast(`อ่านไฟล์แล้ว ${parsed.days.length} วัน · ${fmt(parsed.rows)} แถว`)}
   catch(e){toast(e.message||'อ่านไฟล์ไม่ได้')}finally{inp.value=''}
 }
-function lRun(){if(!S.ld)return null;const I=lInput();if(!I)return {need:'เลือก Package'};try{return {I,R:SolarCalc.run(S.ld.parsed,I,lData())}}catch(e){return {need:e.message}}}
+function lRun(){if(!S.ld)return null;const I=lInput();if(!I)return {need:'เลือก Package'};try{return {I,R:SolarCalc.run(S.ld.parsed,I,lRunData())}}catch(e){return {need:e.message}}}
 function toolLoad(){
   const ld=S.ld;
   if(ld&&ld.view==='report'&&S.t._lres)return lReportView();
@@ -2409,12 +2417,14 @@ function toolLoad(){
      :`<p class="hint" style="margin:0 0 8px">ใน momohub เลือก Power1, Power2, Power3, Total Power · ตั้งวันที่ให้ครบ 5 วัน แล้วกด Export</p>`}
     <label class="btn ${ld?'':'pri'}" style="position:relative;overflow:hidden;width:100%;margin-top:8px">${ld?'เปลี่ยนไฟล์':'เลือกไฟล์ CSV'}<input type="file" accept=".csv,text/csv" data-loadcsv style="position:absolute;inset:0;opacity:0"></label></section>`;
   const sys=`<section class="card"><b class="sth">2. ระบบที่เสนอ</b>
-    <span class="cl">Package</span>${lSel('lpkg',[['Hybrid · ใส่แบตได้',D.packages.filter(p=>p.kind===2)],['On-grid',D.packages.filter(p=>p.kind!==2)]].filter(g=>g[1].length).map(([t,L])=>[t,L.map(p=>[p.name,p.name])]),TV('lpkg',''),'เลือก Package')}
-    ${P?`<p class="hint" style="margin:4px 2px 0">${esc(P.inverter)} · ${esc(P.type)} · ${esc(P.phase)} · แผง ${P.panels} แผง/ชุด</p>${tstep('lun','จำนวนชุด',1)}
-    ${P.kind===2?`<span class="cl">แบตเตอรี่</span>${lSel('lbat',[['',[['-','ไม่มีแบต'],...D.batteries.map(b=>[b.model,b.model+(b.kwh?' · '+b.kwh+' kWh':'')])]]],TV('lbat','-'))}${TV('lbat','-')!=='-'?tstep('lbq','จำนวนลูก',1):''}`:''}
-    ${tstep('lext','เพิ่มแผง',0,lExtMax(P))}
+    <span class="cl">Package</span>${lSel('lpkg',[...[['Hybrid · ใส่แบตได้',D.packages.filter(p=>p.kind===2)],['On-grid',D.packages.filter(p=>p.kind!==2)]].filter(g=>g[1].length).map(([t,L])=>[t,L.map(p=>[p.name,p.name])]),['ไม่ใช้ Package',[[L_CUS,'กำหนดเอง (เลือกจากแคตตาล็อก)']]]],TV('lpkg',''),'เลือก Package')}
+    ${TV('lpkg','')===L_CUS?(()=>{const IV=lInvCat();return `<span class="cl">อินเวอร์เตอร์</span>${IV.length?lSel('lci',[['Hybrid · ใส่แบตได้',IV.filter(p=>/hybrid/i.test(p.type||''))],['On-grid',IV.filter(p=>!/hybrid/i.test(p.type||''))]].filter(g=>g[1].length).map(([t,L])=>[t,L.map(p=>[p.model,p.model+' · '+p.kw+' kW · '+(p.phase?p.phase+' เฟส':'')])]),TV('lci',''),'เลือกรุ่นจากแคตตาล็อก'):'<p class="twarn">ยังไม่มีอินเวอร์เตอร์ในแคตตาล็อก (เพิ่มได้ใน Management)</p>'}`})():''}
+    ${P?`${P.custom?'':`<p class="hint" style="margin:4px 2px 0">${esc(P.inverter)} · ${esc(P.type)} · ${esc(P.phase)} · แผง ${P.panels} แผง/ชุด</p>`}${tstep('lun',P.custom?'จำนวนเครื่อง':'จำนวนชุด',1)}
+    ${P.kind===2?`<span class="cl">แบตเตอรี่</span>${lSel('lbat',[['',[['-','ไม่มีแบต'],...(P.custom?lRunData():D).batteries.map(b=>[b.model,b.model+(b.kwh?' · '+b.kwh+' kWh':'')])]]],TV('lbat','-'))}${TV('lbat','-')!=='-'?tstep('lbq','จำนวนลูก',1):''}`:''}
+    ${tstep('lext',P.custom?'จำนวนแผง':'เพิ่มแผง',0,lExtMax(P))}
     ${(()=>{const mx=lMax(P),tot=lTot(P),W=lData().panel.watt;if(!isFinite(mx))return '';const full=tot>=mx,pkgOver=P.panels*(+TV('lun',1)||1)>mx;
       return `<p class="${pkgOver?'twarn':'hint'}" style="margin:2px 2px 8px">${pkgOver?`Package นี้มีแผงเกิน 150% ของอินเวอร์เตอร์ (สูงสุด ${mx} แผง)`:`รวม ${tot} แผง = ${fmt(tot*W/1000,2)} kWp · สูงสุด ${mx} แผง (150% ของ ${fmt(P.kw*(+TV('lun',1)||1))} kW)${full?' · เต็มแล้ว':''}`}</p>`})()}
+    ${P.custom?`<span class="cl">ราคารวมทั้งระบบ (ก่อน VAT)</span><input id="t-lcp" data-t="lcp" data-lcp type="text" inputmode="numeric" placeholder="เช่น 1,400,000" value="${esc(TV('lcp',''))}" aria-label="ราคารวมทั้งระบบ ก่อน VAT" style="width:100%;height:48px;border:1.5px solid var(--line,#dcdfd8);border-radius:14px;padding:0 14px;font:inherit;font-size:18px;text-align:right;background:#fff">${P.price?`<p class="hint" style="margin:4px 2px 8px">รวมแผง แบต ค่าติดตั้ง · รวม VAT ${fmt(P.price*1.07)} บาท</p>`:'<p class="twarn" style="margin:4px 2px 8px">ใส่ราคาเพื่อคำนวณคืนทุน (รวมแผง แบต ค่าติดตั้ง)</p>'}`:''}
     ${(()=>{const {L,tot,over}=lRoofs(P),M=lData().dirs||{},eff=tot?Math.round(L.reduce((a,r)=>a+r.n*(M[r.dir]??1),0)/tot*100):0;
       return `<div class="lrf"><div class="lrh"><span class="cl">ทิศหลังคา</span>${over?`<em class="wn">เกิน ${over} แผง</em>`:`<em class="ok">ครบ ${tot} แผง · ผลิต ${eff}%</em>`}</div>
       ${L.map(r=>`<div class="lrr"><select data-lrd="${r.i}" aria-label="ทิศหลังคา">${L_DIRS.map(x=>`<option value="${esc(x)}" ${x===r.dir?'selected':''}>${esc(x.replace('ทิศ',''))}</option>`).join('')}</select>
@@ -2543,7 +2553,7 @@ function lSerOn(S2){return L_SER.filter(s=>S2[s.k]&&(s.k!=='battery'||S2.battery
 function lChart(S2,o){
   const W=o.w,H=o.h,small=o.small,L=small?30:44,R=10,T=small?14:18,B=small?24:34,pw=W-L-R,ph=H-T-B,sers=lSerOn(S2);
   const all=sers.flatMap(s=>S2[s.k]),mx=Math.max(1,...all),mn=Math.min(0,...all);
-  const span=mx-mn,step=span>80?20:span>40?10:span>16?5:span>8?2:1,ym=Math.ceil(mx/step)*step,y0=Math.floor(mn/step)*step;
+  const span=mx-mn,step=span>80?20:span>40?10:span>16?5:span>8?2:1,ym=Math.ceil(mx/step)*step+(Math.ceil(mx/step)*step-mx<span*.12?step:0),y0=Math.floor(mn/step)*step;   /* 1 ธ.ค.: เส้นสูงสุดชิดขอบบน → เพิ่มอีกหนึ่งช่อง (เหมือน Excel) */
   const X=i=>L+pw*i/1439,Yv=v=>T+ph*(ym-v)/(ym-y0);
   const pts=a=>{let d='';for(let i=0;i<a.length;i++)d+=(i?'L':'M')+X(i).toFixed(1)+','+Yv(a[i]).toFixed(1);return d};
   let g='';
@@ -2608,7 +2618,7 @@ h1{margin:0;font-size:21px;font-weight:700;line-height:1.35;white-space:nowrap}h
 ${ft}</section>
 <section class="pg">${hd(2)}
 <div><h2>ระบบ Solar Rooftop ที่นำเสนอ</h2><div class="sub">${sysName} · ${esc(pk.type)}</div></div>
-<table><tr><th>Inverter</th><td>Cleanline ${esc(pk.inverter)} × ${R.units} (${pk.kw} kW · ${esc(pk.phase)})</td></tr>
+<table><tr><th>Inverter</th><td>${esc(pk.brand||'Cleanline')} ${esc(pk.inverter)} × ${R.units} (${pk.kw} kW · ${esc(pk.phase)})</td></tr>
 <tr><th>แผงโซลาร์เซลล์</th><td>${esc(lData().panel.brand)} ${esc(lData().panel.model)} ${lData().panel.watt} W × ${R.panels} แผง${R.extraPanels?` (เพิ่ม ${R.extraPanels} แผง)`:''}</td></tr>
 <tr><th>กำลังการผลิตติดตั้ง</th><td>${fmt(R.panels*lData().panel.watt/1000,2)} kWp</td></tr>
 <tr><th>แบตเตอรี่</th><td>${bat?esc(bat.model)+' × '+R.batteries:'ไม่มี'}</td></tr>
@@ -3138,7 +3148,7 @@ function onField(e){const el=e.target;const f=el.dataset?.f;if(!f)return;const i
 function rerenderEq(d){const box=$('#eqbox');if(!box)return;const req=!!box.closest('#svdesign');box.innerHTML=eqBlock(d,req?1:0)}
 document.addEventListener('touchstart',e=>{const w=e.target.closest('[data-swipe]');S.sw=w?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!S.sw)return;const dx=e.changedTouches[0].clientX-S.sw[0],dy=e.changedTouches[0].clientY-S.sw[1];S.sw=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){S.t.cm=(+TV('cm',0))+(dx<0?1:-1);render()}});
-document.addEventListener('input',onField);document.addEventListener('change',e=>{onField(e);if(e.target.dataset?.lsel){S.t[e.target.dataset.lsel]=e.target.value;delete S.t.opt;if(e.target.dataset.lsel==='lpkg')delete S.t.lext;render();return}if(e.target.dataset?.lrd){S.t['lr'+e.target.dataset.lrd+'d']=e.target.value;render();return}if(e.target.dataset?.tmax!==undefined){const k=e.target.dataset.t,mx=+e.target.dataset.tmax,v=Math.max(0,parseInt(e.target.value)||0);if(v>mx){const P=k==='lext'?lPkg():null;toast(P?`เพิ่มได้อีกสูงสุด ${mx} แผง · รวม ${lMax(P)} แผง (อินเวอร์เตอร์รับแผงได้ไม่เกิน 150%)`:`ใส่ได้สูงสุด ${mx}`)}S.t[k]=Math.min(v,mx);render();return}if(/^l(un|bq)$/.test(e.target.dataset?.t||'')){render();return}if(e.target.dataset?.lrn!==undefined){S.t[e.target.dataset.t]=Math.max(0,parseInt(e.target.value)||0);render();return}if(e.target.dataset?.photo)onPhotos(e.target);if(e.target.dataset?.icscan)icScan(e.target);if(e.target.dataset?.drone!==undefined&&e.target.files?.[0])droneLoad(e.target.files[0]);if(e.target.dataset?.loadcsv!==undefined)loadCsv(e.target);if(e.target.dataset?.nscad)nsCad(route().slice(3),e.target.dataset.nscad,e.target.checked)});
+document.addEventListener('input',onField);document.addEventListener('change',e=>{onField(e);if(e.target.dataset?.lsel){S.t[e.target.dataset.lsel]=e.target.value;delete S.t.opt;if(e.target.dataset.lsel==='lpkg')delete S.t.lext;if(e.target.dataset.lsel==='lci'){const P=lPkg(),W=lData().panel.watt;S.t.lext=P&&W?Math.floor(P.kw*(+TV('lun',1)||1)*1000/W):0;if(P&&P.kind!==2)S.t.lbat='-'}render();return}if(e.target.dataset?.lrd){S.t['lr'+e.target.dataset.lrd+'d']=e.target.value;render();return}if(e.target.dataset?.tmax!==undefined){const k=e.target.dataset.t,mx=+e.target.dataset.tmax,v=Math.max(0,parseInt(e.target.value)||0);if(v>mx){const P=k==='lext'?lPkg():null;toast(P?`เพิ่มได้อีกสูงสุด ${mx} แผง · รวม ${lMax(P)} แผง (อินเวอร์เตอร์รับแผงได้ไม่เกิน 150%)`:`ใส่ได้สูงสุด ${mx}`)}S.t[k]=Math.min(v,mx);render();return}if(/^l(un|bq|cp)$/.test(e.target.dataset?.t||'')){render();return}if(e.target.dataset?.lrn!==undefined){S.t[e.target.dataset.t]=Math.max(0,parseInt(e.target.value)||0);render();return}if(e.target.dataset?.photo)onPhotos(e.target);if(e.target.dataset?.icscan)icScan(e.target);if(e.target.dataset?.drone!==undefined&&e.target.files?.[0])droneLoad(e.target.files[0]);if(e.target.dataset?.loadcsv!==undefined)loadCsv(e.target);if(e.target.dataset?.nscad)nsCad(route().slice(3),e.target.dataset.nscad,e.target.checked)});
 window.addEventListener('hashchange',()=>{S.navd=true;if(route()!=='noti')S.notiPrev=null;
   if(S.nsLast&&route()!=='ns-'+S.nsLast.id){const x=S.nsLast;S.nsLast=null;if(x.pg>0)nsSave(x.id,x.pg)}});
 function landing(msg){

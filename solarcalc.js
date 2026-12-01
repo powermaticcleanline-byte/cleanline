@@ -191,13 +191,16 @@
     var set = hasBatt ? (S.sets || []).filter(function (x) { return x.pkg === P.name && x.battery === B.model; })[0] : null;
     var nSet = set ? Math.min(units, nb) : 0;
     var lines = [];
+    if (P.custom) { lines.push({ item: P.name + ' · ' + P.inverter + ' × ' + units + ' · แผง ' + panelsTotal + ' แผง' + (nb ? ' · แบต ' + B.model + ' × ' + nb : '') + ' (ราคารวม)', qty: 1, unit: P.price }); }   // 1 ธ.ค. กำหนดเอง
+    else {
     if (nSet) lines.push({ item: 'ชุด ' + P.name + ' + ' + B.model, qty: nSet, unit: set.price });
     if (units - nSet) lines.push({ item: 'Package ' + P.name, qty: units - nSet, unit: P.price });
     if (nb - nSet > 0) lines.push({ item: 'แบตเตอรี่ ' + B.model, qty: nb - nSet, unit: bPrice });
     if (extra) lines.push({ item: 'แผงเพิ่ม ' + S.panel.watt + ' W (รวมค่าติดตั้ง)', qty: extra, unit: panelUnit });
+    }
     var net = lines.reduce(function (a, l) { return a + l.qty * l.unit; }, 0);
     var price = { lines: lines, net: net, vat: net * S.rates.vat, total: net * vat };           // A33
-    var payback = money.year > 0 ? price.total / money.year : null;                            // E33
+    var payback = money.year > 0 && net > 0 ? price.total / money.year : null;                            // E33
     /* ค่าไฟปัจจุบัน (1 ธ.ค.): ปกติ = เรทเดียว × หน่วย (A37 เดิม)
      * TOU = แยกตามเวลา จ.–ศ. 09:00–22:00 คิด On-Peak · นอกนั้นและ ส.–อา. คิด Off-Peak
      * เดือน = 30 วัน สัดส่วนวันธรรมดา 5/7 วันหยุด 2/7 (ไม่รวมวันหยุดนักขัตฤกษ์) */
