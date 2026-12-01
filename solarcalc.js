@@ -191,7 +191,11 @@
     var set = hasBatt ? (S.sets || []).filter(function (x) { return x.pkg === P.name && x.battery === B.model; })[0] : null;
     var nSet = set ? Math.min(units, nb) : 0;
     var lines = [];
-    if (P.custom) { lines.push({ item: P.name + ' (รวมอุปกรณ์และค่าติดตั้ง)', qty: 1, unit: P.price }); }   // 1 ธ.ค. กำหนดเอง
+    if (P.custom && !P.price) { }   // ยังไม่ใส่ราคา = ไม่คิดราคา/คืนทุน
+    else if (P.custom) {   // 1 ธ.ค. กำหนดเอง: ราคาที่ใส่ = เครื่อง + แผง + ค่าติดตั้ง · แบตคิดแยกตามราคาใน Console
+      lines.push({ item: P.name + ' (เครื่อง แผง และค่าติดตั้ง)', qty: 1, unit: P.price });
+      if (nb) { lines.push({ item: 'แบตเตอรี่ ' + B.model, qty: nb, unit: bPrice }); if (!bPrice) warn.push('ยังไม่มีราคาแบตเตอรี่ ' + B.model + ' ใน Console (ตั้งราคาที่หน้า ราคาวิเคราะห์โหลด)'); }
+    }
     else {
     if (nSet) lines.push({ item: 'ชุด ' + P.name + ' + ' + B.model, qty: nSet, unit: set.price });
     if (units - nSet) lines.push({ item: 'Package ' + P.name, qty: units - nSet, unit: P.price });

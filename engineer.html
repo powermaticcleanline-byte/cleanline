@@ -2392,7 +2392,7 @@ function lCustom(){const inv=lInvCat().find(p=>p.model===TV('lci',''));if(!inv)r
   const u=+TV('lun',1)||1;return {name:'ระบบโซลาร์ '+(Math.round(inv.kw*u*100)/100)+' kW '+(hy?'Hybrid':'On-Grid')+' '+(inv.phase==='1'?'1 เฟส':'3 เฟส'),inverter:inv.model,brand:inv.brand||'',type:hy?'Hybrid Inverter':'On-Grid Inverter',size:inv.kw+'kW',phase:inv.phase==='1'?'1 เฟส':'3 เฟส',kind:hy?2:1,kw:inv.kw,kwp:0,panels:0,price:Math.max(0,parseFloat(String(TV('lcp','')).replace(/,/g,''))||0),custom:true}}
 const lPkg=()=>TV('lpkg','')===L_CUS?lCustom():(lData().packages.find(p=>p.name===TV('lpkg',''))||null);
 const lRunData=()=>{const D=lData(),P=lPkg();if(!P||!P.custom)return D;const have=new Set(D.batteries.map(b=>b.model));
-  return {...D,packages:[...D.packages,P],batteries:[...D.batteries.map(b=>({...b,price:0})),...lBatCat().filter(b=>!have.has(b.model)).map(b=>({model:b.model,kwh:+b.kwh,usable:+b.kwh*0.9,price:0}))]}};
+  return {...D,packages:[...D.packages,P],batteries:[...D.batteries,...lBatCat().filter(b=>!have.has(b.model)).map(b=>({model:b.model,kwh:+b.kwh,usable:+b.kwh*0.9,price:0}))]}};
 function lInput(){
   const P=lPkg();if(!P)return null;const hyb=P.kind===2,bat=hyb?TV('lbat','-'):'-';
   const roofs=lRoofs(P).L.filter(r=>r.n>0).map(r=>({dir:r.dir,n:r.n}));
@@ -2425,7 +2425,7 @@ function toolLoad(){
     ${tstep('lext',P.custom?'จำนวนแผง':'เพิ่มแผง',0,lExtMax(P))}
     ${(()=>{const mx=lMax(P),tot=lTot(P),W=lData().panel.watt;if(!isFinite(mx))return '';const full=tot>=mx,pkgOver=P.panels*(+TV('lun',1)||1)>mx;
       return `<p class="${pkgOver?'twarn':'hint'}" style="margin:2px 2px 8px">${pkgOver?`Package นี้มีแผงเกิน 150% ของอินเวอร์เตอร์ (สูงสุด ${mx} แผง)`:`รวม ${tot} แผง = ${fmt(tot*W/1000,2)} kWp · สูงสุด ${mx} แผง (150% ของ ${fmt(P.kw*(+TV('lun',1)||1))} kW)${full?' · เต็มแล้ว':''}`}</p>`})()}
-    ${P.custom?`<span class="cl">ราคารวมทั้งระบบ (ก่อน VAT)</span><input id="t-lcp" data-t="lcp" data-lcp type="text" inputmode="numeric" placeholder="เช่น 1,400,000" value="${esc(TV('lcp',''))}" aria-label="ราคารวมทั้งระบบ ก่อน VAT" style="width:100%;height:48px;border:1.5px solid var(--line,#dcdfd8);border-radius:14px;padding:0 14px;font:inherit;font-size:18px;text-align:right;background:#fff">${P.price?`<p class="hint" style="margin:4px 2px 8px">รวมแผง แบต ค่าติดตั้ง · รวม VAT ${fmt(P.price*1.07)} บาท</p>`:'<p class="twarn" style="margin:4px 2px 8px">ใส่ราคาเพื่อคำนวณคืนทุน (รวมแผง แบต ค่าติดตั้ง)</p>'}`:''}
+    ${P.custom?`<span class="cl">ราคาเครื่อง แผง และค่าติดตั้ง (ก่อน VAT)</span><input id="t-lcp" data-t="lcp" data-lcp type="text" inputmode="numeric" placeholder="เช่น 1,400,000" value="${esc(TV('lcp',''))}" aria-label="ราคาเครื่อง แผง และค่าติดตั้ง ก่อน VAT" style="width:100%;height:48px;border:1.5px solid var(--line,#dcdfd8);border-radius:14px;padding:0 14px;font:inherit;font-size:18px;text-align:right;background:#fff">${P.price?`<p class="hint" style="margin:4px 2px 8px">ไม่รวมแบต (คิดแยกตามราคาใน Console) · รวม VAT ${fmt(P.price*1.07)} บาท</p>`:'<p class="twarn" style="margin:4px 2px 8px">ใส่ราคาเพื่อคำนวณคืนทุน (เครื่อง แผง และค่าติดตั้ง · ไม่รวมแบต)</p>'}`:''}
     ${(()=>{const {L,tot,over}=lRoofs(P),M=lData().dirs||{},eff=tot?Math.round(L.reduce((a,r)=>a+r.n*(M[r.dir]??1),0)/tot*100):0;
       return `<div class="lrf"><div class="lrh"><span class="cl">ทิศหลังคา</span>${over?`<em class="wn">เกิน ${over} แผง</em>`:`<em class="ok">ครบ ${tot} แผง · ผลิต ${eff}%</em>`}</div>
       ${L.map(r=>`<div class="lrr"><select data-lrd="${r.i}" aria-label="ทิศหลังคา">${L_DIRS.map(x=>`<option value="${esc(x)}" ${x===r.dir?'selected':''}>${esc(x.replace('ทิศ',''))}</option>`).join('')}</select>
@@ -2454,7 +2454,7 @@ function lResult(R){
      <div class="sr"><span>Solar ใช้กับโหลดจริง</span><b>${fmt(E.solarUsed,2)}<small>kWh/วัน</small></b></div>
      ${R.battery?`<div class="sr"><span>แบตจ่ายไฟ</span><b>${fmt(E.battery,2)}<small>kWh/วัน</small></b></div>`:''}
      <div class="sr"><span>ค่าไฟต่อหน่วย (รวม VAT)</span><b>${fmt(m.rate,2)}<small>บาท</small></b></div>
-     ${R.price.net?(R.pkg.custom?'':R.price.lines.map(l=>`<div class="sr"><span>${esc(l.item)} ×${l.qty}</span><b>${fmt(l.qty*l.unit)}<small>บาท</small></b></div>`).join(''))+`<div class="sr"><span><b>ราคาระบบ (รวม VAT 7%)</b></span><b>${fmt(R.price.total)}<small>บาท</small></b></div>`:`<div class="sr"><span><b>ราคาระบบ</b></span><b>—<small>ยังไม่ใส่ราคา</small></b></div>`}
+     ${R.price.net?(R.pkg.custom&&R.price.lines.length<2?'':R.price.lines.map(l=>`<div class="sr"><span>${esc(l.item)} ×${l.qty}</span><b>${fmt(l.qty*l.unit)}<small>บาท</small></b></div>`).join(''))+`<div class="sr"><span><b>ราคาระบบ (รวม VAT 7%)</b></span><b>${fmt(R.price.total)}<small>บาท</small></b></div>`:`<div class="sr"><span><b>ราคาระบบ</b></span><b>—<small>ยังไม่ใส่ราคา</small></b></div>`}
     </div>
     ${R.warnings.map(w=>`<p class="twarn">${ic('bell')}${esc(w)}</p>`).join('')}
     <p class="hint" style="margin:8px 2px 0">ช่วงที่วัด ${fd(R.from)} – ${fd(R.to)} (${R.days.length} วัน) · ${esc(lData().source)}</p>
@@ -2626,7 +2626,7 @@ ${ft}</section>
 <div><h2>ค่าไฟฟ้าก่อนและหลังติดตั้ง</h2></div>
 <div class="g3"><div class="st"><span>ค่าไฟปัจจุบันเฉลี่ย</span><b>${f0(b.now)} <i>บาท/เดือน</i></b></div><div class="st"><span>ค่าไฟหลังติดตั้ง</span><b>${f0(Math.max(0,b.after))} <i>บาท/เดือน</i></b></div><div class="st g"><span>ประหยัดได้</span><b>${f0(m.month)} <i>บาท/เดือน</i></b></div></div>
 ${R.price.net?`<div><h2>ราคาระบบโดยประมาณ และระยะเวลาคืนทุน</h2><div class="sub">ราคาประมาณการเบื้องต้น ${f0(R.price.total)} บาท (รวม VAT 7%) · อาจเปลี่ยนตามการสำรวจหน้างานจริง</div></div>
-<table>${R.price.lines.map(l=>pk.custom?`<tr><th colspan="1" style="white-space:nowrap">${esc(l.item)}</th><td class="r">${f0(l.unit)} บาท</td></tr>`:`<tr><th>${esc(l.item)}</th><td class="r">${l.qty} × ${f0(l.unit)} = ${f0(l.qty*l.unit)} บาท</td></tr>`).join('')}
+<table>${R.price.lines.map((l,i)=>pk.custom&&i===0?`<tr><th colspan="1" style="white-space:nowrap">${esc(l.item)}</th><td class="r">${f0(l.unit)} บาท</td></tr>`:`<tr><th>${esc(l.item)}</th><td class="r">${l.qty} × ${f0(l.unit)} = ${f0(l.qty*l.unit)} บาท</td></tr>`).join('')}
 <tr><th>VAT 7%</th><td class="r">${f0(R.price.vat)} บาท</td></tr><tr><th><b>รวม (ราคาประมาณการเบื้องต้น)</b></th><td class="r">${f0(R.price.total)} บาท</td></tr></table>
 <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="เงินที่ประหยัดสะสมหักค่าระบบ 25 ปี">${pay}</svg>
 <div class="roi"><div>ผลตอบแทนจากการลงทุน ${R.roi.years} ปี (ROI)<br>((${f0(m.year)} × ${R.roi.years}) − ${f0(R.price.total)}) ÷ ${f0(R.price.total)} × 100</div><b>${fmt(R.roi.pct*100)}%</b></div>
