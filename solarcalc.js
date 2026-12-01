@@ -127,6 +127,7 @@
     });
     var panelsTotal = P.panels * units + extra;
     if (roofN !== panelsTotal) warn.push('วางแผงตามทิศหลังคา ' + roofN + ' แผง แต่ระบบมี ' + panelsTotal + ' แผง (Package ' + P.panels * units + ' + เพิ่ม ' + extra + ')');
+    if (S.panel.watt && P.kw && panelsTotal * S.panel.watt > P.kw * units * 1000 * 1.5 + 1e-6) warn.push('แผง ' + panelsTotal + ' แผง เกิน 150% ของอินเวอร์เตอร์ ' + (P.kw * units) + ' kW (รับได้สูงสุด ' + Math.floor(P.kw * units * 1500 / S.panel.watt + 1e-9) + ' แผง)');   // 1 ธ.ค.
     var cap = P.kw * units;                                                                    // กำลังผลิต (AG1)
     var AC = new Float64Array(MIN), AE = new Float64Array(MIN), AF = new Float64Array(MIN);
     for (t = 0; t < MIN; t++) {
@@ -191,7 +192,14 @@
     var net = lines.reduce(function (a, l) { return a + l.qty * l.unit; }, 0);
     var price = { lines: lines, net: net, vat: net * S.rates.vat, total: net * vat };           // A33
     var payback = money.year > 0 ? price.total / money.year : null;                            // E33
-    var bill = { now: rate * E.load * 30 };                                                    // A37
+    /* ค่าไฟปัจจุบัน (1 ธ.ค.): ปกติ = เรทเดียว × หน่วย (A37 เดิม)
+     * TOU = แยกตามเวลา จ.–ศ. 09:00–22:00 คิด On-Peak · นอกนั้นและ ส.–อา. คิด Off-Peak
+     * เดือน = 30 วัน สัดส่วนวันธรรมดา 5/7 วันหยุด 2/7 (ไม่รวมวันหยุดนักขัตฤกษ์) */
+    var onKwh = 0; for (t = 540; t < 1320; t++) onKwh += Y[t]; onKwh /= 60;
+    var offKwh = E.load - onKwh;
+    var bill = tou
+      ? { now: 30 * (5 / 7 * (onKwh * rate + offKwh * off) + 2 / 7 * E.load * off), onKwh: onKwh, offKwh: offKwh }
+      : { now: rate * E.load * 30 };
     bill.cut = bill.now ? money.month / bill.now : 0; bill.after = bill.now - money.month; bill.afterYear = bill.after * 12;
     var roi = { years: S.roiYears, pct: price.total ? (money.year * S.roiYears - price.total) / price.total : null };
 

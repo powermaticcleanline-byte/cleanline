@@ -2375,7 +2375,12 @@ const lHouse=P=>TV('lhs',P&&P.phase==='1 เฟส'?'1 เฟส':'3 เฟส')
 const lSupply=P=>lHouse(P)==='1 เฟส'?'เฟส 1':P.phase==='1 เฟส'?(['เฟส 1','เฟส 2','เฟส 3'].includes(TV('lsup',''))?TV('lsup'):'เฟส 1'):'3 เฟส';
 // ตัวเลือกยาว/หลายตัว → Dropdown (จัดกลุ่มได้) แทนชิปเลื่อนแนวนอน
 const lSel=(k,groups,cur,ph)=>`<select class="lsel" data-lsel="${k}" aria-label="${esc(ph||k)}">${ph&&!cur?`<option value="" selected disabled>${esc(ph)}</option>`:''}${groups.map(([g,L])=>{const o=L.map(([v,t])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(t)}</option>`).join('');return g?`<optgroup label="${esc(g)}">${o}</optgroup>`:o}).join('')}</select>`;
-const lTot=P=>P?(P.panels*(+TV('lun',1)||1)+(+TV('lext',0)||0)):0;
+/* เพดานแผง: อินเวอร์เตอร์รับแผงได้ไม่เกิน 150% ของกำลัง (ผู้ใช้ 1 ธ.ค. · ตามไฟล์เดิม/หน้างานจริง) */
+const L_OVER=1.5;
+const lMax=P=>{const W=lData().panel.watt;return P&&W&&P.kw?Math.floor(P.kw*(+TV('lun',1)||1)*1000*L_OVER/W+1e-9):Infinity};
+const lExtMax=P=>P?Math.max(0,lMax(P)-P.panels*(+TV('lun',1)||1)):0;
+const lExt=P=>Math.min(Math.max(0,+TV('lext',0)||0),lExtMax(P));
+const lTot=P=>P?(P.panels*(+TV('lun',1)||1)+lExt(P)):0;
 function lRoofs(P){const L=[1,2,3,4].filter(lShow).map(i=>({i,dir:TV('lr'+i+'d','ทิศใต้'),n:i===1?0:Math.max(0,+TV('lr'+i+'n',0)||0)}));
   const rest=L.slice(1).reduce((a,r)=>a+r.n,0),tot=lTot(P);L[0].n=Math.max(0,tot-rest);return {L,tot,over:Math.max(0,rest-tot)}}
 const lPkg=()=>lData().packages.find(p=>p.name===TV('lpkg',''))||null;
@@ -2383,7 +2388,7 @@ function lInput(){
   const P=lPkg();if(!P)return null;const hyb=P.kind===2,bat=hyb?TV('lbat','-'):'-';
   const roofs=lRoofs(P).L.filter(r=>r.n>0).map(r=>({dir:r.dir,n:r.n}));
   const nd=S.ld?S.ld.parsed.days.length:0;
-  return {pkg:P.name,units:+TV('lun',1)||1,battery:bat,batteries:bat==='-'?0:+TV('lbq',1)||1,extraPanels:+TV('lext',0)||0,roofs,
+  return {pkg:P.name,units:+TV('lun',1)||1,battery:bat,batteries:bat==='-'?0:+TV('lbq',1)||1,extraPanels:lExt(P),roofs,
     supply:lSupply(P),meter:TV('lmet','tou'),days:Array.from({length:nd},(_,i)=>TV('ld'+i,'1')!=='0')};
 }
 async function loadCsv(inp){
@@ -2407,7 +2412,9 @@ function toolLoad(){
     <span class="cl">Package</span>${lSel('lpkg',[['Hybrid · ใส่แบตได้',D.packages.filter(p=>p.kind===2)],['On-grid',D.packages.filter(p=>p.kind!==2)]].filter(g=>g[1].length).map(([t,L])=>[t,L.map(p=>[p.name,p.name])]),TV('lpkg',''),'เลือก Package')}
     ${P?`<p class="hint" style="margin:4px 2px 0">${esc(P.inverter)} · ${esc(P.type)} · ${esc(P.phase)} · แผง ${P.panels} แผง/ชุด</p>${tstep('lun','จำนวนชุด',1)}
     ${P.kind===2?`<span class="cl">แบตเตอรี่</span>${lSel('lbat',[['',[['-','ไม่มีแบต'],...D.batteries.map(b=>[b.model,b.model+(b.kwh?' · '+b.kwh+' kWh':'')])]]],TV('lbat','-'))}${TV('lbat','-')!=='-'?tstep('lbq','จำนวนลูก',1):''}`:''}
-    ${tstep('lext','เพิ่มแผง',0)}
+    ${tstep('lext','เพิ่มแผง',0,lExtMax(P))}
+    ${(()=>{const mx=lMax(P),tot=lTot(P),W=lData().panel.watt;if(!isFinite(mx))return '';const full=tot>=mx,pkgOver=P.panels*(+TV('lun',1)||1)>mx;
+      return `<p class="${pkgOver?'twarn':'hint'}" style="margin:2px 2px 8px">${pkgOver?`Package นี้มีแผงเกิน 150% ของอินเวอร์เตอร์ (สูงสุด ${mx} แผง)`:`รวม ${tot} แผง = ${fmt(tot*W/1000,2)} kWp · สูงสุด ${mx} แผง (150% ของ ${fmt(P.kw*(+TV('lun',1)||1))} kW)${full?' · เต็มแล้ว':''}`}</p>`})()}
     ${(()=>{const {L,tot,over}=lRoofs(P),M=lData().dirs||{},eff=tot?Math.round(L.reduce((a,r)=>a+r.n*(M[r.dir]??1),0)/tot*100):0;
       return `<div class="lrf"><div class="lrh"><span class="cl">ทิศหลังคา</span>${over?`<em class="wn">เกิน ${over} แผง</em>`:`<em class="ok">ครบ ${tot} แผง · ผลิต ${eff}%</em>`}</div>
       ${L.map(r=>`<div class="lrr"><select data-lrd="${r.i}" aria-label="ทิศหลังคา">${L_DIRS.map(x=>`<option value="${esc(x)}" ${x===r.dir?'selected':''}>${esc(x.replace('ทิศ',''))}</option>`).join('')}</select>
@@ -2922,7 +2929,7 @@ function calcAll(){
   return {I,bill,R,opts,roofN:roofN<99?roofN:0,kwCap};
 }
 const tnum=(k,lab,unit,ph)=>`<label class="fl"><span>${lab}</span><span class="tinp"><input id="t-${k}" data-t="${k}" type="number" inputmode="decimal" value="${esc(TV(k,''))}" placeholder="${esc(ph||'')}"><em>${unit}</em></span></label>`;
-const tstep=(k,lab,min)=>`<div class="tst"><span>${lab}</span><div class="qs"><button type="button" data-tstep="${k}" data-d="-1" data-min="${min}">−</button><input id="t-${k}" data-t="${k}" type="number" inputmode="numeric" value="${esc(TV(k,min))}"><button type="button" data-tstep="${k}" data-d="1" data-min="${min}">+</button></div></div>`;
+const tstep=(k,lab,min,max)=>{const mx=max!=null&&isFinite(max),v=mx?Math.min(+TV(k,min)||0,max):TV(k,min);return `<div class="tst"><span>${lab}</span><div class="qs"><button type="button" data-tstep="${k}" data-d="-1" data-min="${min}"${mx?` data-max="${max}"`:''}>−</button><input id="t-${k}" data-t="${k}" type="number" inputmode="numeric" value="${esc(v)}"${mx?` max="${max}" data-tmax="${max}"`:''}><button type="button" data-tstep="${k}" data-d="1" data-min="${min}"${mx?` data-max="${max}" ${+v>=max?'disabled':''}`:''}>+</button></div></div>`};
 function toolCalc(ctx){
   calcCtx(ctx);const j=ctx&&C().jobs[ctx],mode=TV('mode','pkg'),P=S.api.listProducts(),ph=TV('ph','1'),sys=TV('sys','On Grid');
   const both=j&&j.request?.govSubsidy===true&&j.request?.taxDeduction===true,props=j?draftOf(j).props:[];
@@ -3098,7 +3105,7 @@ document.addEventListener('click',e=>{
   if('calccopy' in d){copyText(calcText(),'ผลคำนวณระบบ');return}
   if(d.calcapply){calcApply(d.calcapply);return}
   if('simplay' in d){simPlay();return}
-  if(d.tstep){const k=d.tstep,mn=+d.min||0;S.t[k]=Math.max(mn,(+TV(k,mn)||0)+(+d.d));if(k==='pn2'&&!S.t[k])S.t.pn2=0;delete S.t.opt;render();return}
+  if(d.tstep){const k=d.tstep,mn=+d.min||0,mx=d.max!=null&&d.max!==''?+d.max:Infinity;S.t[k]=Math.min(mx,Math.max(mn,(+TV(k,mn)||0)+(+d.d)));if(k==='pn2'&&!S.t[k])S.t.pn2=0;delete S.t.opt;render();return}
   if(d.roff){const a=new Set(S.t.roff||[]);a.has(d.roff)?a.delete(d.roff):a.add(d.roff);S.t.roff=[...a];render();return}
   if('routego' in d){routeGo();return}
   if('dclear' in d){S.dr.arrows=[];render();return}
@@ -3131,7 +3138,7 @@ function onField(e){const el=e.target;const f=el.dataset?.f;if(!f)return;const i
 function rerenderEq(d){const box=$('#eqbox');if(!box)return;const req=!!box.closest('#svdesign');box.innerHTML=eqBlock(d,req?1:0)}
 document.addEventListener('touchstart',e=>{const w=e.target.closest('[data-swipe]');S.sw=w?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!S.sw)return;const dx=e.changedTouches[0].clientX-S.sw[0],dy=e.changedTouches[0].clientY-S.sw[1];S.sw=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){S.t.cm=(+TV('cm',0))+(dx<0?1:-1);render()}});
-document.addEventListener('input',onField);document.addEventListener('change',e=>{onField(e);if(e.target.dataset?.lsel){S.t[e.target.dataset.lsel]=e.target.value;delete S.t.opt;render();return}if(e.target.dataset?.lrd){S.t['lr'+e.target.dataset.lrd+'d']=e.target.value;render();return}if(e.target.dataset?.lrn!==undefined){S.t[e.target.dataset.t]=Math.max(0,parseInt(e.target.value)||0);render();return}if(e.target.dataset?.photo)onPhotos(e.target);if(e.target.dataset?.icscan)icScan(e.target);if(e.target.dataset?.drone!==undefined&&e.target.files?.[0])droneLoad(e.target.files[0]);if(e.target.dataset?.loadcsv!==undefined)loadCsv(e.target);if(e.target.dataset?.nscad)nsCad(route().slice(3),e.target.dataset.nscad,e.target.checked)});
+document.addEventListener('input',onField);document.addEventListener('change',e=>{onField(e);if(e.target.dataset?.lsel){S.t[e.target.dataset.lsel]=e.target.value;delete S.t.opt;render();return}if(e.target.dataset?.lrd){S.t['lr'+e.target.dataset.lrd+'d']=e.target.value;render();return}if(e.target.dataset?.tmax!==undefined){const k=e.target.dataset.t,mx=+e.target.dataset.tmax,v=Math.max(0,parseInt(e.target.value)||0);if(v>mx){const P=k==='lext'?lPkg():null;toast(P?`เพิ่มได้อีกสูงสุด ${mx} แผง · รวม ${lMax(P)} แผง (อินเวอร์เตอร์รับแผงได้ไม่เกิน 150%)`:`ใส่ได้สูงสุด ${mx}`)}S.t[k]=Math.min(v,mx);render();return}if(e.target.dataset?.lrn!==undefined){S.t[e.target.dataset.t]=Math.max(0,parseInt(e.target.value)||0);render();return}if(e.target.dataset?.photo)onPhotos(e.target);if(e.target.dataset?.icscan)icScan(e.target);if(e.target.dataset?.drone!==undefined&&e.target.files?.[0])droneLoad(e.target.files[0]);if(e.target.dataset?.loadcsv!==undefined)loadCsv(e.target);if(e.target.dataset?.nscad)nsCad(route().slice(3),e.target.dataset.nscad,e.target.checked)});
 window.addEventListener('hashchange',()=>{S.navd=true;if(route()!=='noti')S.notiPrev=null;
   if(S.nsLast&&route()!=='ns-'+S.nsLast.id){const x=S.nsLast;S.nsLast=null;if(x.pg>0)nsSave(x.id,x.pg)}});
 function landing(msg){
