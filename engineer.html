@@ -892,6 +892,7 @@ html.desk .dib,html.desk .dav{background:#fff;box-shadow:0 1px 2px rgba(20,30,50
 html.desk .dib:hover,html.desk .dav:hover{background:#f6f7f4}
 html.desk .wrap{margin:0 32px 32px 32px;padding:28px 32px 36px;border-radius:38px;background:linear-gradient(rgba(246,247,249,.92),rgba(238,240,244,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.03),0 30px 60px -40px rgba(30,40,60,.38)}
 html.desk .top,html.desk .top.solid{background:transparent}
+html.desk .top{position:relative}   /* 1 ธ.ค.: หัวโปร่งใสแบบ sticky ลอยทับเนื้อหาตอนเลื่อน */
 html.desk .top .in{padding:0 32px 8px 32px}
 html.desk .top .ttl{font-size:24px;font-weight:700}
 html.desk .dht h1{font-size:32px;font-weight:700;letter-spacing:-.01em}
@@ -2445,19 +2446,18 @@ function lResult(R){
   S.t._lres=R;const E=R.energy,m=R.money,b=R.bill;
   return `<section class="card cres">
     <div class="chero"><small>ประหยัดค่าไฟได้ประมาณ</small><b>${fmt(m.month)}<em> บาท/เดือน</em></b><span>ค่าไฟตอนนี้ ~${fmt(b.now)} เหลือประมาณ <strong>${fmt(Math.max(0,b.after))}</strong> บาท/เดือน (ลด ${fmt(b.cut*100)}%)</span></div>
-    ${DESK()?lChart(R.series,{w:698,h:285}):lChart(R.series,{w:340,h:190,small:1})}${lLegend(R.series,1)}<div style="height:10px"></div>
-    <div class="cstat"><div><b>${fmt(R.payback,1)}</b><small>ปี คืนทุน</small></div><div><b>${fmt(m.year)}</b><small>บาท/ปี</small></div><div><b>${fmt(R.roi.pct*100)}%</b><small>ROI ${R.roi.years} ปี</small></div></div>
+    ${DESK()?lChart(R.series,{w:698,h:285}):lChart(R.series,{w:340,h:190,small:1})}${lLegend(R.series,DESK()?0:1)}<div style="height:10px"></div>
+    <div class="cstat"><div><b>${R.payback!=null?fmt(R.payback,1):'—'}</b><small>ปี คืนทุน</small></div><div><b>${fmt(m.year)}</b><small>บาท/ปี</small></div><div><b>${R.roi.pct!=null?fmt(R.roi.pct*100)+'%':'—'}</b><small>ROI ${R.roi.years} ปี</small></div></div>
     <div class="slb">
      <div class="sr"><span>ใช้ไฟเฉลี่ย</span><b>${fmt(E.load,2)}<small>kWh/วัน</small></b></div>
      <div class="sr"><span>Solar ผลิตได้สูงสุด</span><b>${fmt(E.solarMax,2)}<small>kWh/วัน</small></b></div>
      <div class="sr"><span>Solar ใช้กับโหลดจริง</span><b>${fmt(E.solarUsed,2)}<small>kWh/วัน</small></b></div>
      ${R.battery?`<div class="sr"><span>แบตจ่ายไฟ</span><b>${fmt(E.battery,2)}<small>kWh/วัน</small></b></div>`:''}
      <div class="sr"><span>ค่าไฟต่อหน่วย (รวม VAT)</span><b>${fmt(m.rate,2)}<small>บาท</small></b></div>
-     ${R.price.lines.map(l=>`<div class="sr"><span>${esc(l.item)} ×${l.qty}</span><b>${fmt(l.qty*l.unit)}<small>บาท</small></b></div>`).join('')}
-     <div class="sr"><span><b>ราคาระบบ (รวม VAT 7%)</b></span><b>${fmt(R.price.total)}<small>บาท</small></b></div>
+     ${R.price.net?(R.pkg.custom?'':R.price.lines.map(l=>`<div class="sr"><span>${esc(l.item)} ×${l.qty}</span><b>${fmt(l.qty*l.unit)}<small>บาท</small></b></div>`).join(''))+`<div class="sr"><span><b>ราคาระบบ (รวม VAT 7%)</b></span><b>${fmt(R.price.total)}<small>บาท</small></b></div>`:`<div class="sr"><span><b>ราคาระบบ</b></span><b>—<small>ยังไม่ใส่ราคา</small></b></div>`}
     </div>
     ${R.warnings.map(w=>`<p class="twarn">${ic('bell')}${esc(w)}</p>`).join('')}
-    <p class="hint" style="margin:8px 2px 0">ช่วงที่วัด ${fd(R.from)} – ${fd(R.to)} (${R.days.length} วัน) · ราคาจาก ${esc(lData().source)}</p>
+    <p class="hint" style="margin:8px 2px 0">ช่วงที่วัด ${fd(R.from)} – ${fd(R.to)} (${R.days.length} วัน) · ${esc(lData().source)}</p>
     <button class="btn pri" style="width:100%;margin-top:10px" data-lview="report">${ic('doc')}ดูรายงาน</button>
   </section>`;
 }
