@@ -177,7 +177,13 @@
     var off = S.rates.offPeak * vat;                                                           // AW2
     var battBaht = hasBatt ? rate * AU * S.battEff : 0;                                        // I29 = AX4 × 0.9
     var battBahtTOU = hasBatt ? (AV * rate + AW * off) * S.battEff : 0;                        // AY4 × 0.9 (คำนวณไว้ แต่ Excel ไม่ได้ใช้)
-    var day = rate * E.solarUsed + battBaht;                                                   // C29
+    var day = rate * E.solarUsed + battBaht;                                                   // C29 (ปกติ)
+    if (tou) {   /* 1 ธ.ค.: TOU คิดเงินประหยัดแยกเรทเหมือนค่าไฟปัจจุบัน · จ.–ศ. 09:00–22:00 On-Peak · นอกนั้น/ส.–อา. Off-Peak (5/7 : 2/7) */
+      var sOn = 0; for (t = 540; t < 1320; t++) sOn += AE[t]; sOn /= 60;
+      var wd = sOn * rate + (E.solarUsed - sOn) * off + battBahtTOU;
+      var we = E.solarUsed * off + (hasBatt ? AU * off * S.battEff : 0);
+      day = 5 / 7 * wd + 2 / 7 * we;
+    }
     var money = { rate: rate, offRate: off, battDay: battBaht, battDayTOU: battBahtTOU, day: day, month: day * 30, year: day * 30 * 12 };
 
     var bPrice = hasBatt ? B.price : 0;
