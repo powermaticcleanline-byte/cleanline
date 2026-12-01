@@ -2608,7 +2608,7 @@ h1{margin:0;font-size:21px;font-weight:700;line-height:1.35;white-space:nowrap}h
 <h1>รายงานพฤติกรรมการใช้ไฟฟ้า และประมาณการผลิตไฟฟ้าจาก Solar Rooftop</h1>
 <div class="meta"><div><span>ลูกค้า</span><b>${esc(c.name||'-')}</b></div><div><span>สถานที่ติดตั้ง</span><b>${esc([s.label,s.area].filter(Boolean).join(' · ')||'-')}</b></div><div class="nw"><span>ช่วงตรวจวัด</span><b>${lRange(R.from,R.to)} · ${R.days.length} วัน</b></div><div><span>ระบบที่นำเสนอ</span><b>${sysName}</b></div></div>
 <div class="hero"><div><small>ประหยัดค่าไฟฟ้าได้ประมาณ</small><div class="big">${f0(m.month)} <i>บาท/เดือน</i></div></div>
-<div class="kp"><div><b>${f0(m.year)} <i>บาท</i></b><span>ประหยัดต่อปี</span></div><div><b>${fmt(R.payback,1)} <i>ปี</i></b><span>ระยะเวลาคืนทุน</span></div><div><b>${fmt(b.cut*100)}%</b><span>ค่าไฟลดลงต่อเดือน</span></div></div></div>
+<div class="kp"><div><b>${f0(m.year)} <i>บาท</i></b><span>ประหยัดต่อปี</span></div>${R.payback!=null?`<div><b>${fmt(R.payback,1)} <i>ปี</i></b><span>ระยะเวลาคืนทุน</span></div>`:''}<div><b>${fmt(b.cut*100)}%</b><span>ค่าไฟลดลงต่อเดือน</span></div></div></div>
 <div><h2>กราฟที่ 1 พฤติกรรมการใช้ไฟฟ้า และ Simulate กำลังการผลิตไฟฟ้าของ Solar Rooftop</h2><div class="sub">ค่าเฉลี่ยรายนาทีจากการตรวจวัดจริง ${R.days.length} วัน (${lRange(R.from,R.to)}) ช่วงเวลา 00:00 – 23:59 น.</div></div>
 <div>${lChart(R.series,{w:698,h:285})}${lLegend(R.series,0)}</div>
 <div><h2>สรุปปริมาณหน่วยไฟฟ้าต่อวัน (kWh)</h2><div class="sub">ตามพฤติกรรมการใช้ไฟฟ้า และปริมาณหน่วยที่ Solar Rooftop ผลิตได้</div></div>
@@ -2625,12 +2625,13 @@ ${ft}</section>
 <tr><th>อัตราค่าไฟ (รวม VAT)</th><td>${R.meter==='tou'?`TOU · On-Peak ${f2(m.rate)} / Off-Peak ${f2(m.offRate)} บาท/หน่วย`:`ปกติ ${f2(m.rate)} บาท/หน่วย`}</td></tr></table>
 <div><h2>ค่าไฟฟ้าก่อนและหลังติดตั้ง</h2></div>
 <div class="g3"><div class="st"><span>ค่าไฟปัจจุบันเฉลี่ย</span><b>${f0(b.now)} <i>บาท/เดือน</i></b></div><div class="st"><span>ค่าไฟหลังติดตั้ง</span><b>${f0(Math.max(0,b.after))} <i>บาท/เดือน</i></b></div><div class="st g"><span>ประหยัดได้</span><b>${f0(m.month)} <i>บาท/เดือน</i></b></div></div>
-<div><h2>ราคาระบบโดยประมาณ และระยะเวลาคืนทุน</h2><div class="sub">ราคาประมาณการเบื้องต้น ${f0(R.price.total)} บาท (รวม VAT 7%) · อาจเปลี่ยนตามการสำรวจหน้างานจริง</div></div>
+${R.price.net?`<div><h2>ราคาระบบโดยประมาณ และระยะเวลาคืนทุน</h2><div class="sub">ราคาประมาณการเบื้องต้น ${f0(R.price.total)} บาท (รวม VAT 7%) · อาจเปลี่ยนตามการสำรวจหน้างานจริง</div></div>
 <table>${R.price.lines.map(l=>pk.custom?`<tr><th colspan="1" style="white-space:nowrap">${esc(l.item)}</th><td class="r">${f0(l.unit)} บาท</td></tr>`:`<tr><th>${esc(l.item)}</th><td class="r">${l.qty} × ${f0(l.unit)} = ${f0(l.qty*l.unit)} บาท</td></tr>`).join('')}
 <tr><th>VAT 7%</th><td class="r">${f0(R.price.vat)} บาท</td></tr><tr><th><b>รวม (ราคาประมาณการเบื้องต้น)</b></th><td class="r">${f0(R.price.total)} บาท</td></tr></table>
 <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="เงินที่ประหยัดสะสมหักค่าระบบ 25 ปี">${pay}</svg>
 <div class="roi"><div>ผลตอบแทนจากการลงทุน ${R.roi.years} ปี (ROI)<br>((${f0(m.year)} × ${R.roi.years}) − ${f0(R.price.total)}) ÷ ${f0(R.price.total)} × 100</div><b>${fmt(R.roi.pct*100)}%</b></div>
-<p class="note">หมายเหตุ: ราคาในรายงานเป็นราคาประมาณการเบื้องต้น ราคาจริงยืนยันในใบเสนอราคาหลังสำรวจหน้างาน<br>ค่าในรายงานเป็นการประมาณการจากพฤติกรรมการใช้ไฟฟ้าช่วงที่ตรวจวัด อาจคลาดเคลื่อนจากปัจจัยภายนอก เช่น สภาพอากาศ และการลดลงของค่าไฟเป็นไปตามการใช้งานที่เหมือนเดิม ไม่มีการใช้งานเพิ่มเติม</p>
+`:''}
+<p class="note">หมายเหตุ: ${R.price.net?'ราคาในรายงานเป็นราคาประมาณการเบื้องต้น ราคาจริงยืนยันในใบเสนอราคาหลังสำรวจหน้างาน<br>':''}ค่าในรายงานเป็นการประมาณการจากพฤติกรรมการใช้ไฟฟ้าช่วงที่ตรวจวัด อาจคลาดเคลื่อนจากปัจจัยภายนอก เช่น สภาพอากาศ และการลดลงของค่าไฟเป็นไปตามการใช้งานที่เหมือนเดิม ไม่มีการใช้งานเพิ่มเติม</p>
 ${ft}</section></body></html>`;
 }
 function viewTool(name){
