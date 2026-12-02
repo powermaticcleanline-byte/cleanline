@@ -1787,7 +1787,22 @@ function cvPeople(){const out=[],seen=new Set();const add=(n,team)=>{n=String(n|
 const cvSplit=t=>String(t||'').split(/\s*[,+\/]\s*|\s+และ\s+/).map(x=>x.trim()).filter(Boolean);
 function cvWho(e){if(e.src==='job')return e.k==='i'?[e.j.installTeam,e.j.supervisor].filter(Boolean):[e.j.surveyor,...cvSplit(e.j.surveyHelpers)].filter(Boolean);
   if(e.src==='ap')return (e.a.who||[]).slice();
-  if(e.k==='g'){const hay=e.n+' '+(e.g&&e.g.desc||'');return cvPeople().map(p=>p.n).filter(n=>n.length>=2&&hay.includes(n))}return []}
+  if(e.k==='g'){const r=cvGWho(e);return r.hard.concat(r.soft)}return []}
+/* 2 ธ.ค. (ผู้ใช้: งานใน Google มีชื่อคนอยู่แล้ว เช่น "*ต้อง+อั้ม+ปอ+กิต*" แต่ไม่ลิงก์กับคิวของคนนั้น)
+   อ่านชื่อจากหัวข้อ/รายละเอียดนัด Google ตามแบบที่ทีมพิมพ์: ชื่อต่อกันด้วย + หรืออยู่ใน *…*
+   จับคู่กับรายชื่อทีมงาน + "ชื่อเล่นในปฏิทิน" (config/aka {map:{ชื่อเล่น:ชื่อในระบบ}}) แบบตรงตัว = ติดงานแน่ · เจอชื่อแบบปนในข้อความ = อาจติด
+   ชื่อที่ยังจับคู่ไม่ได้ → ขึ้นในแผง "ใครว่าง" ให้แอดมินบอกว่าเป็นใคร */
+const cvAka=()=>{const c=S.config&&S.config.aka;return c&&c.map&&typeof c.map==='object'?c.map:{}};
+const cvNameOk=x=>/^[A-Za-z\u0E00-\u0E7F.]{1,15}$/.test(x)&&!/[0-9\u0E50-\u0E59]/.test(x);
+function cvGTok(t){t=String(t||'').replace(/\s*\+\s*/g,'+');const list=[],star=[];
+  t.split(/[\s,()\[\]]+/).forEach(ch=>{const c=ch.replace(/^\*+|\*+$/g,'');if(!c.includes('+'))return;const P=c.split('+').filter(Boolean);if(P.length>1&&P.every(cvNameOk))list.push(...P)});
+  (t.match(/\*[^*]{1,60}\*/g)||[]).forEach(m=>m.slice(1,-1).split(/[\s+,]+/).filter(cvNameOk).forEach(x=>star.push(x)));return {list:[...new Set(list)],star:[...new Set(star)]}}
+function cvGWho(e){if(e._gw)return e._gw;const P=cvPeople().map(p=>p.n),A=cvAka(),txt=e.n+' '+(e.g&&e.g.desc||'');const {list,star}=cvGTok(txt);
+  const res=x=>P.includes(x)?x:A[x]&&P.includes(A[x])?A[x]:null;const hard=new Set(),unk=new Set();
+  list.forEach(x=>{const r=res(x);r?hard.add(r):(A[x]==='-'?0:unk.add(x))});star.forEach(x=>{const r=res(x);if(r)hard.add(r)});
+  const soft=P.filter(n=>!hard.has(n)&&n.length>=3&&txt.includes(n));
+  return e._gw={hard:[...hard],soft,unk:[...unk]}}
+const cvSoft=(e,n)=>e.k==='g'&&cvGWho(e).soft.includes(n);
 /* คนนี้ติดนัดอื่นช่วงเดียวกันไหม (ไม่นับนัดที่กำลังแก้) */
 /* ใครแก้คนไปด้วยได้: ตามสิทธิ์เดิมของตัวกลาง (แอดมินได้ก่อนส่งใบงาน · หลังจากนั้นหัวหน้าจัดงาน) */
 const cvCanHelp=j=>S.me.role==='dispatch'||(cvCanAp()&&S.me.role!=='dispatch'&&(+j.stage||1)<=2);
@@ -1800,7 +1815,7 @@ const cvHit=(e,t1,t2)=>!e.tm||!t1||(cvH(e.tm)<cvH(t2)&&cvH(e.tm)+(e.dur||1)>cvH(
 /* ตัวเลือกคน แบบ "เพิ่มผู้เข้าร่วม" ของ Google Calendar (ผู้ใช้ 27 พ.ย. 21:10): ช่องเดียว พิมพ์หรือกดเพื่อเลือก
    รายการบอก ว่าง / ติดงาน · คนที่ติดงานในระบบช่วงนั้นเลือกไม่ได้ (กันจองซ้อน) · ชื่อที่ไม่มีในรายชื่อเพิ่มจากช่องเดียวกัน */
 CV.pq='';CV.po='';CV.pka={};
-function cvPkInfo(n,d,t1,t2,skip,BW){const L=(BW.get(n)||[]).filter(e=>e.id!==skip&&cvOn(e,d)&&cvHit(e,t1,t2)),hard=L.filter(e=>e.k!=='g'),b=hard[0]||L[0];
+function cvPkInfo(n,d,t1,t2,skip,BW){const L=(BW.get(n)||[]).filter(e=>e.id!==skip&&cvOn(e,d)&&cvHit(e,t1,t2)),hard=L.filter(e=>!cvSoft(e,n)),b=hard[0]||L[0];
   return {b,hard:hard.length>0,why:b?(hard.length?'ติด ':'อาจติด ')+(b.tm||'ทั้งวัน')+' · '+b.n:''}}
 function cvPkParts(sel,d,t1,t2,skip,attr,exclude){const P=cvPeople().filter(p=>p.n!==exclude),BW=cvByWho(),team=n=>(P.find(p=>p.n===n)||{}).team||'';
   const open=CV.po===attr,q=open?CV.pq.trim():'';
@@ -1920,13 +1935,17 @@ function cvPanel(bk,pmin,d0){const m=pmin?'':cvPnMode(bk),k=S.f.qsel||today();
 function cvPnFill(){const p=cvDockEl();if(!p)return;CV.refill=1;try{if(CV.pr)CV.pr();if(!CV.pr||!p.innerHTML){CV.pr=null;cvDayPop(S.f.qsel||today(),null)}}finally{CV.refill=0}}
 const cvPplRe=()=>cvPplPop();cvPplRe.k='ppl';
 /* ใครว่างวันไหน (ผู้ใช้ 2 ธ.ค.: "รู้ว่าวันนี้ วันไหนใครว่างได้บ้าง") · นัดจาก Google จับจากชื่อ = อาจติด */
-function cvFree(k){const P=cvPeople(),BW=cvByWho();const free=[],busy=[];P.forEach(p=>{const L=cvSortT((BW.get(p.n)||[]).filter(e=>cvOn(e,k)));const hard=L.filter(e=>e.k!=='g');(L.length?busy:free).push({...p,L,soft:!hard.length})});return {free,busy}}
+function cvFree(k){const P=cvPeople(),BW=cvByWho();const free=[],busy=[];P.forEach(p=>{const L=cvSortT((BW.get(p.n)||[]).filter(e=>cvOn(e,k)));const hard=L.filter(e=>!cvSoft(e,p.n));(L.length?busy:free).push({...p,L,soft:!hard.length})});return {free,busy}}
 function cvFreeHtml(k,short){const {free,busy}=cvFree(k);if(!free.length&&!busy.length)return '<p class="cvnote">ยังไม่มีรายชื่อทีมงาน</p>';
   const chip=p=>`<button class="cvfc" data-cvwho="${esc(p.n)}" title="ดูคิวของ ${esc(p.n)}">${cvAv(p.n,p.team)}${esc(p.n)}</button>`;
   return `<div class="cvfree"><div class="cvfh"><b>ว่างทั้งวัน</b><span>${free.length} คน</span></div><div class="cvfcs">${free.map(chip).join('')||'<span class="cvnote" style="padding:0">ไม่มีใครว่างทั้งวัน</span>'}</div>
    ${busy.length?`<div class="cvfh"><b>ติดงาน</b><span>${busy.length} คน</span></div>${(short?busy.slice(0,4):busy).map(p=>`<button class="cvfb" data-cvwho="${esc(p.n)}">${cvAv(p.n,p.team)}<span class="cvfbn"><b>${esc(p.n)}</b><small class="${p.soft?'soft':''}">${p.L.map(e=>`${e.tm||'ทั้งวัน'} ${esc(e.n)}`).join(' · ')}${p.soft?' (อาจติด จาก Google)':''}</small></span></button>`).join('')}${short&&busy.length>4?`<button class="cvlk2" data-cvppl>ดูอีก ${busy.length-4} คน</button>`:''}`:''}</div>`}
+function cvUnk(from,to){const m=new Map();cvAll().forEach(e=>{if(e.k!=='g'||cvEnd(e)<from||e.d>to)return;cvGWho(e).unk.forEach(x=>{if(!m.has(x))m.set(x,[]);m.get(x).push(e)})});return m}
+function cvUnkHtml(from,to){if(!cvCanTy())return '';const U=cvUnk(from,to);if(!U.size)return '';const P=cvPeople();
+  return `<div class="cvunk"><div class="cvfh"><b>ชื่อในปฏิทิน Google ที่ยังไม่รู้จัก</b><span>${U.size} ชื่อ</span></div><p class="cvnote" style="padding:0 0 6px">บอกครั้งเดียว ระบบจำไว้ แล้วนัดเหล่านี้จะเข้าคิวของคนนั้น</p>
+   ${[...U].map(([x,L])=>`<div class="cvunkr"><span class="cvunkn"><b>${esc(x)}</b><small>${esc(L[0].n.slice(0,42))}${L.length>1?' และอีก '+(L.length-1)+' นัด':''}</small></span><select data-cvaka="${esc(x)}" aria-label="${esc(x)} คือใคร"><option value="">คือใคร…</option>${P.map(p=>`<option value="${esc(p.n)}">${esc(p.n)} · ${esc(p.team)}</option>`).join('')}<option value="+">+ เพิ่ม “${esc(x)}” เป็นคนใหม่ (ไม่ใช้แอป)</option><option value="-">ไม่ใช่ชื่อคน (ไม่ต้องถามอีก)</option></select></div>`).join('')}</div>`}
 function cvPplPop(){CV.pr=cvPplRe;const sel=S.f.qsel||today(),w0=cvMon(sel),w6=isoAdd(w0,6),dd=cvD(sel);
-  cvOpen(`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>ใครว่าง · ${sel===today()?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>กดวันในปฏิทินเพื่อดูวันอื่น</span></div></div>${cvFreeHtml(sel)}
+  cvOpen(`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>ใครว่าง · ${sel===today()?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>กดวันในปฏิทินเพื่อดูวันอื่น</span></div></div>${cvUnkHtml(isoAdd(w0,-7),isoAdd(w6,28))}${cvFreeHtml(sel)}
    <div class="cvpph"><b>ทั้งสัปดาห์ ${cvD(w0).getDate()} ${TM[cvD(w0).getMonth()]} – ${cvD(w6).getDate()} ${TM[cvD(w6).getMonth()]}</b><span>ช่องว่าง = ว่าง · ตัวเลข = จำนวนนัด · กดชื่อเพื่อดูเฉพาะคิวคนนั้น</span></div><div class="cvppr hm">${cvPplList()}</div>`,null)}
 function cvMini(){const cur=cvD(S.f.cvm),y=cur.getFullYear(),m=cur.getMonth(),first=isoOf(new Date(y,m,1)),st=cvMon(first),nW=Math.ceil((cvDiff(st,first)+new Date(y,m+1,0).getDate())/7);
   const has=new Set();cvAll().forEach(e=>{if(cvShown(e)&&e.k!=='h')for(let k=e.d;k<=cvEnd(e)&&k<=isoAdd(st,nW*7);k=isoAdd(k,1))has.add(k)});const t=today();
@@ -2013,7 +2032,7 @@ function cvClose(){const fl=document.getElementById('cvfl'),wasFl=!!(fl&&fl.clas
 function cvFind(id){return cvAll().find(e=>e.id===id)}
 function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;const fl=cvFlOk()&&(anchor||document.getElementById('cvfl')?.classList.contains('show'));if(!fl){CV.pr=()=>cvEvPop(id,null);CV.pr.k='ev'}else CV.flEv=1;const c=cvCol(e);
   let h=`<div class="cvph"><span class="cvpill" style="--c:${cvGray(e)?'#475467':c}">● ${esc(cvLab(e))}</span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div><h3>${esc(e.n)}</h3>
-  <dl class="cvkv"><dt>วันเวลา</dt><dd>${e.end?fd(e.d)+' – '+fd(e.end)+' · ทั้งวัน':fd(e.d)+' · '+(e.tm?esc(e.tm)+(e.dur?'–'+cvHm(Math.min(23.9,cvH(e.tm)+e.dur)):''):'ทั้งวัน')}</dd>${e.src==='job'&&e.k!=='i'?`<dt>คนสำรวจ</dt><dd>${esc(e.j.surveyor||'—')}</dd><dt>คนไปด้วย</dt><dd>${esc(cvSplit(e.j.surveyHelpers).join(', ')||'—')}${cvCanHelp(e.j)?` <button class="cvlk2" data-cvhelp="${esc(e.j.id)}">แก้</button>`:''}</dd>`:e.who?`<dt>${e.k==='i'?'ทีมติดตั้ง':'คนไป'}</dt><dd>${esc(e.who)}</dd>`:''}${e.place?`<dt>สถานที่</dt><dd>${esc(e.place)}</dd>`:''}${e.a&&e.a.tel?`<dt>โทร</dt><dd>${esc(e.a.tel)}</dd>`:''}${e.a&&safeUrl(e.a.map)?`<dt>แผนที่</dt><dd><a href="${esc(safeUrl(e.a.map))}" target="_blank" rel="noopener">เปิด Google Maps</a></dd>`:''}${e.a&&e.a.note?`<dt>หมายเหตุ</dt><dd>${esc(e.a.note)}</dd>`:''}${e.by?`<dt>คนพิมพ์</dt><dd>${esc(e.by)}</dd>`:''}${e.g&&e.g.desc?`<dt>รายละเอียด</dt><dd class="cvdesc">${esc(e.g.desc)}</dd>`:''}</dl>`;
+  <dl class="cvkv"><dt>วันเวลา</dt><dd>${e.end?fd(e.d)+' – '+fd(e.end)+' · ทั้งวัน':fd(e.d)+' · '+(e.tm?esc(e.tm)+(e.dur?'–'+cvHm(Math.min(23.9,cvH(e.tm)+e.dur)):''):'ทั้งวัน')}</dd>${e.src==='job'&&e.k!=='i'?`<dt>คนสำรวจ</dt><dd>${esc(e.j.surveyor||'—')}</dd><dt>คนไปด้วย</dt><dd>${esc(cvSplit(e.j.surveyHelpers).join(', ')||'—')}${cvCanHelp(e.j)?` <button class="cvlk2" data-cvhelp="${esc(e.j.id)}">แก้</button>`:''}</dd>`:e.k==='g'&&(cvGWho(e).hard.length||cvGWho(e).unk.length)?`<dt>คนไป</dt><dd>${esc(cvGWho(e).hard.join(', '))}${cvGWho(e).unk.length?`${cvGWho(e).hard.length?' · ':''}<span class="cvunkx">ยังไม่รู้จัก: ${esc(cvGWho(e).unk.join(', '))}</span>`:''}</dd>`:e.who?`<dt>${e.k==='i'?'ทีมติดตั้ง':'คนไป'}</dt><dd>${esc(e.who)}</dd>`:''}${e.place?`<dt>สถานที่</dt><dd>${esc(e.place)}</dd>`:''}${e.a&&e.a.tel?`<dt>โทร</dt><dd>${esc(e.a.tel)}</dd>`:''}${e.a&&safeUrl(e.a.map)?`<dt>แผนที่</dt><dd><a href="${esc(safeUrl(e.a.map))}" target="_blank" rel="noopener">เปิด Google Maps</a></dd>`:''}${e.a&&e.a.note?`<dt>หมายเหตุ</dt><dd>${esc(e.a.note)}</dd>`:''}${e.by?`<dt>คนพิมพ์</dt><dd>${esc(e.by)}</dd>`:''}${e.g&&e.g.desc?`<dt>รายละเอียด</dt><dd class="cvdesc">${esc(e.g.desc)}</dd>`:''}</dl>`;
   const on=cvCfg().on;
   if(e.k==='h')h+=`<div class="cvbox g">วันหยุดจากปฏิทิน Google${cvCap(e.d)&&!closedDays()[e.d]&&cvCanTy()?' · ถ้าไม่รับคิวสำรวจวันนี้ กด “ปิดรับคิว” ในหน้าวัน':''}</div>`;
   else if(e.k==='g'&&e.lj){const j=e.j;h+=`<div class="cvbox ok">ลิงก์กับงาน <b>${esc(j.title||cOf(j).name||'')}</b> · ${esc((STAGES[j.stage]||{}).name||'')}${j.jobNo?' · '+esc(j.jobNo):''}</div><div class="cvmf">${cvCanAp()?`<button class="btn sm" data-cvunl="${esc(e.lk)}">ยกเลิกลิงก์</button>`:''}<button class="btn sm pri" data-osel="${esc(j.id)}" data-cvgo>เปิดหน้างาน</button></div>`}
@@ -2228,6 +2247,9 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
     if(on&&!cvCfg().on&&!(await confirmBox('เปิดส่งนัดขึ้น Google?',`ตั้งแต่ ${fd(from)} นัดสำรวจ ติดตั้ง และคิวอื่นที่จอง/แก้ในเว็บ จะขึ้นในปฏิทิน Tasks EN Team ให้อัตโนมัติ (ทุกคนในกลุ่มอีเมลเห็น)`,'เปิดส่ง','pri'))){t.checked=false;return}
     try{await w('config/gcal',{on,from,updatedAt:Date.now(),by:S.me.id||null},'set');toast(on?'เปิดส่งขึ้น Google แล้ว':'ปิดส่งขึ้น Google แล้ว');cvMtPop(null)}catch(x){}return}
 });
+document.addEventListener('change',async e=>{const s=e.target;if(!s.dataset||!s.dataset.cvaka||!s.value)return;const x=s.dataset.cvaka,v=s.value;
+  try{if(v==='+'){const c=S.config&&S.config.staff,L=c&&Array.isArray(c.list)?c.list.slice():[];if(!L.some(y=>y.n===x))L.push({id:'p'+Date.now().toString(36),n:x,team:'ทีมงาน'});await w('config/staff',{list:L,updatedAt:Date.now()},'set');toast('เพิ่ม '+x+' ในรายชื่อทีมงานแล้ว · แก้ทีมได้ที่ Console')}
+   else{const m={...cvAka(),[x]:v};await w('config/aka',{map:m,updatedAt:Date.now()},'set');toast(v==='-'?'ไม่ถามชื่อ “'+x+'” อีก':'“'+x+'” = '+v+' แล้ว · นัดใน Google เข้าคิวของ '+v)}}catch(err){}});
 document.addEventListener('keydown',e=>{const fl=document.getElementById('cvfl');if(!fl||!fl.classList.contains('show')||!fl.contains(e.target)&&e.key!=='Escape')return;
   if(e.key==='Escape'){if(CV.tpo){CV.tpo=null;cvReadQc();cvQcPop(null)}else cvClose();e.stopImmediatePropagation();return}
   if(e.target.id==='cvtps'&&e.key==='Enter'){e.preventDefault();const b=fl.querySelector('[data-cvtpn]')||fl.querySelector('[data-cvtpk]');if(b)b.click();e.stopImmediatePropagation();return}
