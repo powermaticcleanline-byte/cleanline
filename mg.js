@@ -1781,10 +1781,14 @@ function cvJobEvents(j){const out=[];if(['lost','cancelled'].includes(j.status))
   return out}
 /* รายชื่อทีมงานที่ไม่มีบัญชี เช่น ทีม EV (ผู้ใช้ 27 พ.ย. 20:17) · config/staff {list:[{id,n,team}]} · ไม่ส่งอะไรหาใคร แค่เป็นชื่อให้เลือก + ดูคิวรายคน */
 const cvStaff=()=>{const c=S.config&&S.config.staff;return c&&Array.isArray(c.list)?c.list.filter(x=>x&&x.n):[]};
+const cvPpCfg=()=>{const c=S.config&&S.config.people||{};return {show:c.show&&typeof c.show==='object'?c.show:{},leave:Array.isArray(c.leave)?c.leave.filter(x=>x&&x.n&&x.from):[]}};
+const cvPpVis=(n,role)=>{const v=cvPpCfg().show[n];return typeof v==='boolean'?v:!['admin','dispatch','sysadmin','sales','sales_en','sales_pm'].includes(role)};
+/* วันลา/ไม่ว่าง (ผู้ดูแลระบบใส่ใน Console) → นับเป็นติดงาน · ครึ่งเช้า 08:00–12:00 · ครึ่งบ่าย 13:00–17:00 */
+function cvLeaves(){return cvPpCfg().leave.map(x=>({k:'lv',src:'lv',id:'lv:'+x.id,d:x.from,end:x.to||x.from,tm:x.part==='am'?'08:00':x.part==='pm'?'13:00':'',dur:x.part==='all'||!x.part?0:4,n:'ลา'+(x.part==='am'?'ครึ่งเช้า':x.part==='pm'?'ครึ่งบ่าย':'')+(x.note?' · '+x.note:''),who:x.n}))}
 function cvPeople(){const out=[],seen=new Set();const add=(n,team)=>{n=String(n||'').trim();if(!n||seen.has(n))return;seen.add(n);out.push({n,team})};
-  /* 2 ธ.ค. ผู้ใช้: ผู้ดูแลระบบ · หัวหน้าจัดงาน · แอดมิน ไม่ต้องแสดงในคิว/ตัวเลือกคน */
-  Object.values(S.members||{}).filter(m=>m&&m.name&&!['sales','sales_en','sales_pm','sysadmin','dispatch','admin'].includes(m.role)&&!m.disabled).forEach(m=>add(m.name,m.role==='eng'?'วิศวกร':m.role==='lead'?'หัวหน้าตรวจแบบ':m.role==='exec'?'ผู้บริหาร':'ออฟฟิศ'));
-  cvStaff().forEach(x=>add(x.n,x.team||'ทีมงาน'));return out}
+  /* 2 ธ.ค. ผู้ใช้: ผู้ดูแลระบบเลือกใน Console ว่าใครแสดงในคิว (config/people.show) · ค่าเริ่มต้น แอดมิน หัวหน้าจัดงาน ผู้ดูแลระบบ เซลส์ = ไม่แสดง (เปิดได้รายคน) */
+  Object.values(S.members||{}).filter(m=>m&&m.name&&!m.disabled&&cvPpVis(m.name,m.role)).forEach(m=>add(m.name,m.role==='eng'?'วิศวกร':m.role==='lead'?'หัวหน้าตรวจแบบ':m.role==='exec'?'ผู้บริหาร':/^sales/.test(m.role||'')?'ทีมขาย':'ออฟฟิศ'));
+  cvStaff().filter(x=>cvPpVis(x.n,'')).forEach(x=>add(x.n,x.team||'ทีมงาน'));return out}
 const cvSplit=t=>String(t||'').split(/\s*[,+\/]\s*|\s+และ\s+/).map(x=>x.trim()).filter(Boolean);
 function cvWho(e){if(e.src==='job')return e.k==='i'?[e.j.installTeam,e.j.supervisor].filter(Boolean):[e.j.surveyor,...cvSplit(e.j.surveyHelpers)].filter(Boolean);
   if(e.src==='ap')return (e.a.who||[]).slice();
@@ -1811,7 +1815,7 @@ const cvCanHelp=j=>S.me.role==='dispatch'||(cvCanAp()&&S.me.role!=='dispatch'&&(
 const cvTeamC=t=>{const k=['7','2','5','9','1','6','11','4'];let h=0;for(const ch of String(t||''))h=(h*31+ch.charCodeAt(0))>>>0;return CV_GCC[k[h%k.length]]||'#667085'};
 const cvIni=n=>{const s=String(n||'').replace(/^(พี่|น้อง|คุณ|ทีม)\s*/,'').trim(),a=[...s];return a.length?('เแโใไ'.includes(a[0])?a.slice(0,2).join(''):a[0]).toUpperCase():'?'};
 const cvAv=(n,team)=>`<span class="cvav" style="--t:${cvTeamC(team)}" aria-hidden="true">${esc(cvIni(n))}</span>`;
-function cvByWho(){const m=new Map();cvAll().forEach(e=>{if(e.k==='h')return;cvWho(e).forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(e)})});return m}
+function cvByWho(){const m=new Map(),put=(n,e)=>{if(!m.has(n))m.set(n,[]);m.get(n).push(e)};cvAll().forEach(e=>{if(e.k==='h')return;cvWho(e).forEach(n=>put(n,e))});cvLeaves().forEach(e=>put(e.who,e));return m}
 const cvHit=(e,t1,t2)=>!e.tm||!t1||(cvH(e.tm)<cvH(t2)&&cvH(e.tm)+(e.dur||1)>cvH(t1));
 /* ตัวเลือกคน แบบ "เพิ่มผู้เข้าร่วม" ของ Google Calendar (ผู้ใช้ 27 พ.ย. 21:10): ช่องเดียว พิมพ์หรือกดเพื่อเลือก
    รายการบอก ว่าง / ติดงาน · คนที่ติดงานในระบบช่วงนั้นเลือกไม่ได้ (กันจองซ้อน) · ชื่อที่ไม่มีในรายชื่อเพิ่มจากช่องเดียวกัน */

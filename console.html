@@ -535,19 +535,37 @@ function vUsers(){
 const stList=()=>{const c=S.config&&S.config.staff;return c&&Array.isArray(c.list)?c.list.filter(x=>x&&x.id):[]};
 const stTeamOf=m=>m.role==='sales'?('ทีมขาย'+(m.team?' '+m.team:'')):m.role==='eng'?'วิศวกร':'ออฟฟิศ';
 const stSave=L=>run(()=>S.db.doc('config/staff').set({list:L,updatedAt:Date.now()}),'บันทึกแล้ว');
+/* 2 ธ.ค. (ผู้ใช้): ผู้ดูแลระบบเลือกได้ว่าใครแสดงในคิว + ใส่วันลา/ไม่ว่าง · config/people {show:{ชื่อ:true|false}, leave:[{id,n,from,to,part:'all'|'am'|'pm',note}]}
+   ค่าเริ่มต้น: แอดมิน หัวหน้าจัดงาน ผู้ดูแลระบบ เซลส์ = ไม่แสดง · คนอื่นแสดง (Management ใช้กฎเดียวกันใน cvPeople) */
+const ppCfg=()=>{const c=S.config&&S.config.people||{};return {show:c.show&&typeof c.show==='object'?c.show:{},leave:Array.isArray(c.leave)?c.leave.filter(x=>x&&x.id):[]}};
+const ppDef=role=>!['admin','dispatch','sysadmin','sales'].includes(role);
+const ppVis=(n,role)=>{const v=ppCfg().show[n];return typeof v==='boolean'?v:ppDef(role)};
+const ppSave=(patch,msg)=>run(()=>S.db.doc('config/people').set({...ppCfg(),...patch,updatedAt:Date.now()}),msg||'บันทึกแล้ว');
+const ppPart={all:'ทั้งวัน',am:'ครึ่งเช้า',pm:'ครึ่งบ่าย'};
+function ppTog(n,role){const on=ppVis(n,role);return `<label class="row" style="gap:8px;flex-wrap:nowrap;cursor:pointer;white-space:nowrap"><input type="checkbox" data-ppshow="${esc(n)}" ${on?'checked':''} ${S.busy?'disabled':''} aria-label="แสดง ${esc(n)} ในคิว"><span class="${on?'':'mut'}">${on?'แสดง':'ไม่แสดง'}</span></label>`}
+function ppLeaveCard(names){const L=ppCfg().leave.slice().sort((a,b)=>String(a.from).localeCompare(String(b.from))),t=new Date(Date.now()+7*36e5).toISOString().slice(0,10),fdd=k=>{const d=new Date(k+'T00:00:00');return d.getDate()+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()]+' '+String(d.getFullYear()+543).slice(2)};
+  const cur=L.filter(x=>x.to>=t),old=L.filter(x=>x.to<t);
+  const row=x=>`<tr style="${x.to<t?'opacity:.55':''}"><td><b>${esc(x.n)}</b></td><td>${fdd(x.from)}${x.to!==x.from?' – '+fdd(x.to):''}</td><td class="mut">${ppPart[x.part]||'ทั้งวัน'}</td><td class="mut">${esc(x.note||'')}</td><td style="text-align:right"><button class="btn l sm" data-ppdel="${esc(x.id)}" ${S.busy?'disabled':''}>ลบ</button></td></tr>`;
+  return `<section class="card"><h2>วันลา / ไม่ว่าง <span class="pill gray">${cur.length} รายการ</span></h2><p class="mut" style="margin:-6px 0 12px">คนที่ลาจะขึ้นว่า "ลา" ในแผงใครว่างของ Management และเลือกเป็นคนไปในนัดช่วงนั้นไม่ได้ · ไม่ส่งขึ้น Google</p>
+  <div class="row" style="margin-bottom:12px"><select id="ppn" aria-label="คน"><option value="">เลือกคน…</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
+   <label class="row" style="gap:6px">จาก <input type="date" id="ppf" value="${t}" aria-label="วันเริ่ม"></label><label class="row" style="gap:6px">ถึง <input type="date" id="ppt" value="${t}" aria-label="วันสุดท้าย"></label>
+   <select id="ppp" aria-label="ช่วงเวลา"><option value="all">ทั้งวัน</option><option value="am">ครึ่งเช้า</option><option value="pm">ครึ่งบ่าย</option></select>
+   <input type="text" id="ppnote" placeholder="หมายเหตุ เช่น ลาป่วย" aria-label="หมายเหตุ" style="width:180px"><button class="btn g sm" data-ppadd ${S.busy?'disabled':''}>เพิ่ม</button></div>
+  ${cur.length?`<table><thead><tr><th>ชื่อ</th><th>วันที่</th><th>ช่วง</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>${cur.map(row).join('')}</tbody></table>`:'<div class="empty">ยังไม่มีวันลาที่กำลังจะถึง</div>'}
+  ${old.length?`<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">ที่ผ่านไปแล้ว ${old.length} รายการ</summary><table><tbody>${old.slice(-30).reverse().map(row).join('')}</tbody></table></details>`:''}</section>`}
 function vStaff(){
   const mem=Object.entries(S.members).map(([id,m])=>({id,...m})).filter(m=>m.role!=='sysadmin');
   const st=stList();const rows=[...mem.map(m=>({k:'m',n:m.name||m.email||'',team:stTeamOf(m),m})),...st.map(x=>({k:'s',n:x.n,team:x.team||'ทีมงาน',x}))];
   const teams=[...new Set(rows.map(r=>r.team))].sort((a,b)=>(a==='ออฟฟิศ')-(b==='ออฟฟิศ')||a.localeCompare(b,'th'));
   const tl=[...new Set(st.map(x=>x.team).filter(Boolean))];
-  const row=r=>r.k==='m'?`<tr style="${r.m.status==='suspended'?'opacity:.55':''}"><td><div class="who"><span class="av">${esc((r.n||'?').slice(0,1))}</span><span>${esc(r.n)}<small>${esc(r.m.email||'')}</small></span></div></td><td class="mut">${esc(r.team)}</td><td><span class="pill">ใช้แอป · ${esc(ROLE[r.m.role]||'-')}</span>${r.m.status==='suspended'?' <span class="pill bad">ระงับอยู่</span>':''}</td><td style="text-align:right"><button class="btn l sm" data-tab="users">แก้ในผู้ใช้และสิทธิ์</button></td></tr>`
-   :`<tr><td><div class="who"><span class="av" style="background:rgba(255,255,255,.14)">${esc((r.n||'?').slice(0,1))}</span><input type="text" data-stn="${esc(r.x.id)}" value="${esc(r.x.n)}" aria-label="ชื่อ"></div></td><td><input type="text" data-stt="${esc(r.x.id)}" value="${esc(r.x.team||'')}" list="sttl" placeholder="ทีม" aria-label="ทีม" style="width:120px"></td><td><span class="pill gray">ไม่ใช้แอป</span></td><td style="text-align:right"><button class="btn l sm" data-stdel="${esc(r.x.id)}" ${S.busy?'disabled':''}>ลบ</button></td></tr>`;
-  return `<h1>รวมรายชื่อพนักงาน</h1><p class="lead">ทุกคนในทีม ทั้งคนที่ใช้แอปและไม่ใช้ · ชื่อจะขึ้นให้เลือกตอนสร้างนัดและในคิวรายคนของ Management</p>
+  const row=r=>r.k==='m'?`<tr style="${r.m.status==='suspended'?'opacity:.55':''}"><td><div class="who"><span class="av">${esc((r.n||'?').slice(0,1))}</span><span>${esc(r.n)}<small>${esc(r.m.email||'')}</small></span></div></td><td class="mut">${esc(r.team)}</td><td><span class="pill">ใช้แอป · ${esc(ROLE[r.m.role]||'-')}</span>${r.m.status==='suspended'?' <span class="pill bad">ระงับอยู่</span>':''}</td><td>${ppTog(r.n,r.m.role)}</td><td style="text-align:right"><button class="btn l sm" data-tab="users">แก้ในผู้ใช้และสิทธิ์</button></td></tr>`
+   :`<tr><td><div class="who"><span class="av" style="background:rgba(255,255,255,.14)">${esc((r.n||'?').slice(0,1))}</span><input type="text" data-stn="${esc(r.x.id)}" value="${esc(r.x.n)}" aria-label="ชื่อ"></div></td><td><input type="text" data-stt="${esc(r.x.id)}" value="${esc(r.x.team||'')}" list="sttl" placeholder="ทีม" aria-label="ทีม" style="width:120px"></td><td><span class="pill gray">ไม่ใช้แอป</span></td><td>${ppTog(r.x.n,'')}</td><td style="text-align:right"><button class="btn l sm" data-stdel="${esc(r.x.id)}" ${S.busy?'disabled':''}>ลบ</button></td></tr>`;
+  return `<h1>รวมรายชื่อพนักงาน</h1><p class="lead">ทุกคนในทีม ทั้งคนที่ใช้แอปและไม่ใช้ · คนที่ "แสดงในคิว" จะขึ้นให้เลือกตอนสร้างนัดและในแผงใครว่างของ Management</p>
   <section class="card"><h2>ทั้งหมด <span class="pill gray">${rows.length} คน</span><span class="pill gray">ใช้แอป ${mem.length}</span><span class="pill gray">ไม่ใช้แอป ${st.length}</span></h2>
   <datalist id="sttl">${tl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-  ${rows.length?`<table><thead><tr><th>ชื่อ</th><th>ทีม</th><th>บัญชี</th><th></th></tr></thead>${teams.map(tm=>`<tbody><tr><th colspan="4" style="color:var(--t);font-weight:600;padding-top:16px">${esc(tm)} <span class="mut" style="font-weight:400">${rows.filter(r=>r.team===tm).length}</span></th></tr>${rows.filter(r=>r.team===tm).sort((a,b)=>(a.k>b.k)-(a.k<b.k)||String(a.n).localeCompare(String(b.n),'th')).map(row).join('')}</tbody>`).join('')}</table>`:'<div class="empty">ยังไม่มีรายชื่อ</div>'}</section>
+  ${rows.length?`<table><thead><tr><th>ชื่อ</th><th>ทีม</th><th>บัญชี</th><th>แสดงในคิว</th><th></th></tr></thead>${teams.map(tm=>`<tbody><tr><th colspan="5" style="color:var(--t);font-weight:600;padding-top:16px">${esc(tm)} <span class="mut" style="font-weight:400">${rows.filter(r=>r.team===tm).length}</span></th></tr>${rows.filter(r=>r.team===tm).sort((a,b)=>(a.k>b.k)-(a.k<b.k)||String(a.n).localeCompare(String(b.n),'th')).map(row).join('')}</tbody>`).join('')}</table>`:'<div class="empty">ยังไม่มีรายชื่อ</div>'}</section>
   <section class="card"><h2>เพิ่มคนที่ไม่ใช้แอป</h2><p class="mut" style="margin:-6px 0 12px">เช่น ช่างทีม EV ใส่แค่ชื่อกับทีม ระบบไม่ส่งอะไรไปหาคนในรายชื่อ · คนที่จะใช้แอป ให้ลงชื่อเข้าใช้เองแล้วอนุมัติที่ผู้ใช้และสิทธิ์</p>
-  <div class="row"><input type="text" id="stnn" placeholder="ชื่อ" aria-label="ชื่อ"><input type="text" id="sttn" placeholder="ทีม เช่น EV" list="sttl" aria-label="ทีม" style="width:140px"><button class="btn g sm" data-stadd ${S.busy?'disabled':''}>เพิ่ม</button></div></section>`}
+  <div class="row"><input type="text" id="stnn" placeholder="ชื่อ" aria-label="ชื่อ"><input type="text" id="sttn" placeholder="ทีม เช่น EV" list="sttl" aria-label="ทีม" style="width:140px"><button class="btn g sm" data-stadd ${S.busy?'disabled':''}>เพิ่ม</button></div></section>${ppLeaveCard(rows.map(r=>r.n).filter(Boolean))}`}
 function vDocs(){
   const q=S.dq.trim().toLowerCase();
   const L=Object.entries(S.forms).map(([id,x])=>({id,...x})).filter(x=>!q||[x.code,x.name,x.cat,x.used,x.note].join(' ').toLowerCase().includes(q))
@@ -1050,6 +1068,10 @@ document.addEventListener('click',async e=>{
   if(d.gsure!==undefined){const L=gRows().rows.filter(r=>gSure(r.c));if(!L.length)return;
     if(!await ask(`ลิงก์ ${L.length} คู่ที่มั่นใจ?`,L.slice(0,8).map(r=>`${esc(r.g.n.slice(0,50))} → <b>${esc(r.c[0].j.title||'')}</b>`).join('<br>')+(L.length>8?`<br>…และอีก ${L.length-8} คู่`:''),'ลิงก์ทั้งหมด'))return;
     await run(async()=>{for(const r of L)await gLink(r.g,S.gpick[r.g.id]||r.c[0].id)},`ลิงก์แล้ว ${L.length} คู่`);return}
+  if(d.ppadd!==undefined){const n=$('#ppn').value,f=$('#ppf').value,to=$('#ppt').value||f,p=$('#ppp').value||'all',note=$('#ppnote').value.trim().slice(0,60);
+    if(!n)return toast('เลือกคนก่อน',true);if(!f)return toast('ใส่วันที่',true);if(to<f)return toast('วันสุดท้ายต้องไม่ก่อนวันเริ่ม',true);
+    await ppSave({leave:[...ppCfg().leave,{id:'l'+Date.now().toString(36),n,from:f,to,part:p,note}]},'เพิ่มวันลาของ '+n+' แล้ว');return}
+  if(d.ppdel){const x=ppCfg().leave.find(y=>y.id===d.ppdel);if(!x||!await ask('ลบวันลา?',`${esc(x.n)} · ${esc(x.from)}${x.to!==x.from?' – '+esc(x.to):''}`))return;await ppSave({leave:ppCfg().leave.filter(y=>y.id!==d.ppdel)},'ลบแล้ว');return}
   if(d.stadd!==undefined){const n=$('#stnn').value.trim().slice(0,40),tm=$('#sttn').value.trim().slice(0,20);if(!n)return toast('ใส่ชื่อก่อน',true);if(stList().some(x=>x.n===n))return toast('มีชื่อนี้แล้ว',true);await stSave([...stList(),{id:'p'+Date.now().toString(36),n,team:tm}]);return}
   if(d.stdel){const x=stList().find(y=>y.id===d.stdel);if(!x||!await ask('ลบออกจากรายชื่อ?',`${esc(x.n)} จะไม่ขึ้นให้เลือกตอนสร้างนัดอีก นัดเดิมที่มีชื่อนี้ยังอยู่เหมือนเดิม`,'ลบ',true))return;await stSave(stList().filter(y=>y.id!==d.stdel));return}
   if(t.id==='out'){CLGDB.user.signOut();return}
@@ -1098,6 +1120,7 @@ document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset;
   const set=(id,k,v)=>{S.edit[id]={...(S.edit[id]||{}),[k]:v};render()};
   if(d.gsel){S.gpick[d.gsel]=t.value;return}
+  if(d.ppshow){await ppSave({show:{...ppCfg().show,[d.ppshow]:t.checked}},(t.checked?'แสดง ':'ซ่อน ')+d.ppshow+(t.checked?' ในคิวแล้ว':' จากคิวแล้ว'));return}
   if(d.stn||d.stt){const L=stList().map(x=>({...x})),x=L.find(y=>y.id===(d.stn||d.stt));if(!x)return;const v=t.value.trim();if(d.stn){if(!v)return render();x.n=v.slice(0,40)}else x.team=v.slice(0,20);await stSave(L);return}
   if(d.prole)return set(d.prole,'role',t.value);
   if(d.pteam)return set(d.pteam,'queue',t.value);
