@@ -804,7 +804,7 @@ function dashPro(all){
         <div class="dlgd">${ph.map(p=>`<a href="#jobs" data-phase="${p.k}"><i style="background:${p.c}"></i>${esc(p.name)}<b>${p.n}</b></a>`).join('')}</div></div>`;
   return {stats,bars,donut};
 }
-function viewToday(){return salesReqBanner(viewToday0())}
+function viewToday(){return '<h1 class="sr">ภาพรวม</h1>'+salesReqBanner(viewToday0())} /* 2 ธ.ค. (audit): หัวข้อหลักให้โปรแกรมอ่านจอ ไม่แสดงบนจอ */
 function viewToday0(){
   if(!S.loaded.jobs)return topbar()+'<div class="skw" aria-busy="true" aria-label="กำลังโหลดงาน"><div class="sk skh"></div><div class="skt"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="card skr"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>';
   if(!Object.keys(S.jobs).length)return topbar()+emptyStart();
