@@ -1782,7 +1782,8 @@ function cvJobEvents(j){const out=[];if(['lost','cancelled'].includes(j.status))
 /* รายชื่อทีมงานที่ไม่มีบัญชี เช่น ทีม EV (ผู้ใช้ 27 พ.ย. 20:17) · config/staff {list:[{id,n,team}]} · ไม่ส่งอะไรหาใคร แค่เป็นชื่อให้เลือก + ดูคิวรายคน */
 const cvStaff=()=>{const c=S.config&&S.config.staff;return c&&Array.isArray(c.list)?c.list.filter(x=>x&&x.n):[]};
 function cvPeople(){const out=[],seen=new Set();const add=(n,team)=>{n=String(n||'').trim();if(!n||seen.has(n))return;seen.add(n);out.push({n,team})};
-  Object.values(S.members||{}).filter(m=>m&&m.name&&m.role!=='sales'&&!m.disabled).forEach(m=>add(m.name,m.role==='eng'?'วิศวกร':'ออฟฟิศ'));
+  /* 2 ธ.ค. ผู้ใช้: ผู้ดูแลระบบ · หัวหน้าจัดงาน · แอดมิน ไม่ต้องแสดงในคิว/ตัวเลือกคน */
+  Object.values(S.members||{}).filter(m=>m&&m.name&&!['sales','sales_en','sales_pm','sysadmin','dispatch','admin'].includes(m.role)&&!m.disabled).forEach(m=>add(m.name,m.role==='eng'?'วิศวกร':m.role==='lead'?'หัวหน้าตรวจแบบ':m.role==='exec'?'ผู้บริหาร':'ออฟฟิศ'));
   cvStaff().forEach(x=>add(x.n,x.team||'ทีมงาน'));return out}
 const cvSplit=t=>String(t||'').split(/\s*[,+\/]\s*|\s+และ\s+/).map(x=>x.trim()).filter(Boolean);
 function cvWho(e){if(e.src==='job')return e.k==='i'?[e.j.installTeam,e.j.supervisor].filter(Boolean):[e.j.surveyor,...cvSplit(e.j.surveyHelpers)].filter(Boolean);
