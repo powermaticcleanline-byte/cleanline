@@ -2049,7 +2049,7 @@ function cvDayPop(k,anchor){const L=cvSortT(cvAll().filter(e=>cvShown(e)&&cvOn(e
   const di=k>=t&&cvD(k).getDay()!==0&&!cl?dayInfo(k):null;
   const dk=!!cvDockEl(),dd=cvD(k);
   cvOpen(`${dk?`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>${k===t?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>${TMF[dd.getMonth()]} ${dd.getFullYear()+543}</span></div>${c?`<span class="cvpndc ${c.c}" title="คิวสำรวจ">สำรวจ ${esc(c.t)}</span>`:''}</div>${c&&c.why?`<p class="cvcapl">${esc(c.why)}</p>`:''}`:`<div class="cvph"><b class="cvpt">${fd(k)}</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>${c?`<p class="cvcapl">คิวสำรวจ <b class="${c.c}">${c.t}</b>${c.why?' · '+esc(c.why):''}</p>`:''}`}
-   ${di?`<div class="cvteam">${SV_TEAMS.map(tm=>{const n=teamSlots(tm,k),cc=teamCount(tm,k);return `<span class="${n?'ok':cc?'busy':'off'}"><b>${esc(tm)}</b> ${cc?'นัดแล้ว '+cc:''}${cc&&n?' · ':''}${n?'ว่าง '+n:cc?'':esc(teamWhy(tm,k))}</span>`}).join('')}</div>`:''}
+   ${''/* 2 ธ.ค. 20:14 ผู้ใช้: ไม่ต้องแสดงคิวสำรวจรายคน (นาว ว่าง 1 · แพน ว่าง 2 …) ในแผงวัน */}
    <div class="cvdl pop">${L.map(e=>e.tm?cvRow(e):cvBar(e,k,k,1,'auto',1)).join('')||'<p class="cvnote">ไม่มีนัด</p>'}</div>${dk?`<div class="cvpph" style="margin-top:14px"><b>ใครว่าง</b></div>${cvFreeHtml(k,1)}`:''}
    ${k>=t?`<div class="cvmf">${adm&&cvD(k).getDay()!==0?`<button class="btn sm" data-qclose="${k}" data-cvclose>${cl?'เปิดรับคิว':'ปิดรับคิวสำรวจ'}</button>`:''}${cvCanBk()&&cvBkOk(k)?`<button class="btn sm" data-cvbk="${k}">จองคิวสำรวจ</button>`:''}${cvCanAp()?`<button class="btn sm pri" data-cvnew="${k}">+ สร้างนัด</button>`:''}</div>`:''}`,anchor)}
 /* เลือกงานที่จะลิงก์ */
