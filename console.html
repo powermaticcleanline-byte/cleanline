@@ -17,6 +17,7 @@ body{font-family:"IBM Plex Sans Thai Looped","Noto Sans Thai Looped","Noto Sans 
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 92% 108%,rgba(255,200,120,.55),transparent 60%),radial-gradient(700px 420px at 18% -8%,rgba(127,211,216,.35),transparent 70%),linear-gradient(172deg,#0b2230 0%,#103a4c 36%,#1f6468 66%,#5f7d68 86%,#b98a5a 100%)}
 ::selection{background:rgba(255,196,107,.4)}
 .glass,.card,aside,.prbar,#modal .bx{background:var(--g);border:1px solid var(--b);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 40px -24px rgba(0,0,0,.55)}
+@media(max-width:900px){.card{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}}
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 aside{margin:16px 0 16px 16px;border-radius:26px;padding:20px 14px;display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100vh - 32px);overflow:auto}
 .brand{font-weight:700;font-size:20px;letter-spacing:.06em;padding:0 10px}.brand i{font-style:normal;color:var(--leaf)}.brand small{display:none}
@@ -38,13 +39,14 @@ h1{font-size:32px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:
 .card h2{font-size:18px;margin:0 0 14px;display:flex;align-items:center;gap:10px;font-weight:600;flex-wrap:wrap}
 .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:500;background:var(--accS);color:#dcf6ab;white-space:nowrap}
 .pill.bad{background:var(--badS);color:#ffd0c5}.pill.warn{background:var(--warnS);color:#ffe2b0}.pill.gray{background:rgba(255,255,255,.12);color:var(--t)}
-table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--m2);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tw{overflow-x:auto;overscroll-behavior-x:contain}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--m2);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle}tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:rgba(255,255,255,.03)}
 .who{display:flex;align-items:center;gap:10px}.who img,.av{width:34px;height:34px;border-radius:50%;background:var(--accS);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:600;color:#dcf6ab}
 .who small{display:block;color:var(--m2);font-size:14px}
-select,input[type=text],input[type=search],input[type=tel],input[type=number],textarea{font:inherit;font-size:15px;border:1px solid var(--b);border-radius:12px;padding:8px 11px;background:rgba(4,18,26,.38);color:var(--t);min-width:0}
+select,input[type=text],input[type=search],input[type=tel],input[type=number],input[type=date],textarea{font:inherit;font-size:15px;border:1px solid var(--b);border-radius:12px;padding:8px 11px;background:rgba(4,18,26,.38);color:var(--t);min-width:0}
 select option{color:#0a1a24;background:#fff}
+input[type=date]{color-scheme:dark}input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--leaf);cursor:pointer}label:has(>input[type=checkbox]){min-height:32px}
 input::placeholder,textarea::placeholder{color:rgba(244,247,246,.5)}
 input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 input[type=text],input[type=tel]{width:150px}
@@ -141,7 +143,7 @@ input[type=text],input[type=tel]{width:150px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  table{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-property:opacity,color,background-color,border-color!important;transition-duration:.12s!important}}
 
 /* ===== ยกระดับ 28 พ.ย.: ฟ้าตามเวลาจริง · กระจกขอบแสง · แสงสะท้อนตามเมาส์ · แถบเมนูเลื่อน · เปลี่ยนหน้าแบบจาง · แจ้งสด ===== */
 @property --s1{syntax:'<color>';inherits:true;initial-value:#0b2230}
@@ -339,7 +341,7 @@ aside nav{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),trans
 .lg-dt{gap:6px}.lg-rg{display:inline-flex;gap:10px;margin-left:8px;flex-wrap:wrap}.lg-rg label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--m)}
 .lg-rg input[type=date]{font:inherit;font-size:15px;border:1px solid var(--b);border-radius:10px;padding:6px 10px;background:rgba(4,18,26,.38);color:var(--t);color-scheme:dark}
 .lg-pg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);gap:8px}.lg-pg select{width:auto}.lg-no{font-size:14px;color:var(--m);padding:0 4px}.lg-no b{font-family:"Chakra Petch",sans-serif;color:var(--t)}
-@media(max-width:900px){.lg-rg{margin-left:0}.lg-pg .sp{display:none}table.log{display:block;overflow-x:auto;white-space:nowrap}table.log td,table.log th{white-space:nowrap}}
+@media(max-width:900px){.lg-rg{margin-left:0}.lg-pg .sp{display:none}table.log{white-space:nowrap}table.log td,table.log th{white-space:nowrap}}
 /* ===== หน้าเข้าสู่ระบบ Console (28 พ.ย.) · ฟ้าเดียวกับในแอป + ทุ่งแผงโซลาร์บินผ่าน + การ์ดกระจกเอียงตามเมาส์ ===== */
 [hidden]{display:none!important}
 #clg.cs{display:flex;align-items:center;justify-content:center;background:transparent;color:var(--t);font-family:"IBM Plex Sans Thai Looped","Noto Sans Thai",system-ui,sans-serif;overflow:auto;padding:24px;perspective:1400px}
@@ -393,9 +395,9 @@ aside nav{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),trans
   <main id="main"></main>
 </div>
 <div class="hudgrid" aria-hidden="true"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="pulse" aria-live="polite"></div>
-<div id="modal"><div class="bx" id="mbx"></div></div>
+<div id="modal"><div class="bx" id="mbx" role="dialog" aria-modal="true" aria-labelledby="mttl"></div></div>
 <div id="pal"><div class="bx"><input type="search" id="palq" placeholder="ไปที่เมนู ค้นหาคน หรือสั่งงาน" autocomplete="off"><ul id="pall"></ul></div></div>
 <script src="config.js"></script>
 <script src="gdb.js"></script>
@@ -430,12 +432,20 @@ const S = {tab:'home', ld:'', lfrom:'', lto:'', lps:50, lpg:0, jobs:{}, appts:{}
 const fdt = ms => { if(!ms) return '-'; const d=new Date(ms); return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}); };
 const ini = n => (String(n||'?').trim()[0]||'?');
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className=bad?'bad':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+/* หน้าต่างยืนยัน/ฟอร์ม: โฟกัสเข้าไปข้างใน · Esc = ยกเลิก · Tab วนอยู่ในกล่อง · ปิดแล้วโฟกัสกลับที่เดิม */
+function mShow(){mShow.back=document.activeElement;$('#modal').style.display='flex';
+  const f=$('#mbx').querySelector('input,select,textarea')||$('#mno');if(f)f.focus()}
+function mHide(){$('#modal').style.display='none';const b=mShow.back;mShow.back=null;if(b&&b.isConnected&&b.focus)b.focus()}
+document.addEventListener('keydown',e=>{if($('#modal').style.display!=='flex')return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();const n=$('#mno');if(n)n.click();return}
+  if(e.key==='Tab'){const L=[...$('#mbx').querySelectorAll('button,input,select,textarea,a[href]')].filter(x=>!x.disabled&&x.offsetParent);if(!L.length)return;
+    const a=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
 function ask(title,body,okText,danger,typed){
   return new Promise(res=>{
-    $('#mbx').innerHTML=`<h3>${esc(title)}</h3><p>${body}</p>${typed?`<p style="margin:0 0 6px">พิมพ์ <b>${esc(typed)}</b> เพื่อยืนยัน</p><input type="text" id="mty" style="width:100%;margin-bottom:14px">`:''}
+    $('#mbx').innerHTML=`<h3 id="mttl">${esc(title)}</h3><p>${body}</p>${typed?`<p style="margin:0 0 6px">พิมพ์ <b>${esc(typed)}</b> เพื่อยืนยัน</p><input type="text" id="mty" style="width:100%;margin-bottom:14px">`:''}
       <div class="row" style="justify-content:flex-end"><button class="btn l" id="mno">ยกเลิก</button><button class="btn ${danger?'bad':'g'}" id="mok" ${typed?'disabled':''}>${esc(okText)}</button></div>`;
-    $('#modal').style.display='flex';
-    const done=v=>{$('#modal').style.display='none';res(v)};
+    mShow();
+    const done=v=>{mHide();res(v)};
     $('#mno').onclick=()=>done(false);$('#mok').onclick=()=>done(true);
     if(typed){const i=$('#mty');i.focus();i.oninput=()=>$('#mok').disabled=i.value.trim()!==typed}
   });
@@ -499,6 +509,12 @@ function render(){
    <div class="sb-act"><a href="index.html" class="sb-b" title="เปิด Management"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="tx">เปิด Management</span></a><button id="out" class="sb-b sb-out" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></div>`;
   const M=$('#main');M.classList.toggle('fx',!!S.fx);
   M.innerHTML=({staff:vStaff,gdup:vGdup,home:vHome,users:vUsers,docs:vDocs,cat:vCat,price:vPrice,logs:vLogs,backup:vBackup,system:vSystem})[S.tab]();
+  /* ตารางกว้างกว่าจอ (มือถือ): ให้เลื่อนในกรอบของตารางเอง ไม่ให้ทั้งหน้าเลื่อนซ้ายขวา */
+  M.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.before(w);w.append(t)});
+  /* ช่องที่ไม่มีชื่อ: ตั้งชื่อให้โปรแกรมอ่านจอจากหัวคอลัมน์ ข้อความในช่อง หรือตัวเลือกแรก */
+  M.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='hidden'||el.hasAttribute('aria-label')||el.closest('label')||el.id&&M.querySelector('label[for="'+el.id+'"]'))return;
+    let n=el.placeholder||el.title||'';const td=el.closest('td');if(!n&&td){const th=td.closest('table').querySelectorAll('thead th')[td.cellIndex];if(th)n=th.textContent.trim()}
+    if(!n&&el.tagName==='SELECT'&&el.options[0])n=el.options[0].text;if(n)el.setAttribute('aria-label',n)});
   if(S.tab==='home')homeAfter();
   if(S.fx)setTimeout(techIn,30);
   S.fx=false;navPill();
@@ -682,10 +698,10 @@ function formBox(title,F,v){
       if(t==='sel')return `<label style="${st}"><span>${esc(l)}</span><select data-f="${k}"><option value="">—</option>${(Array.isArray(o)?o:[]).map(x=>`<option ${String(val)===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
       if(t==='area')return `<label style="${st}"><span>${esc(l)}</span><textarea data-f="${k}" rows="3">${esc(val)}</textarea></label>`;
       return `<label style="${st}"><span>${esc(l)}${o.req?' *':''}</span><input type="${t==='number'?'number':'text'}" step="any" data-f="${k}" value="${esc(val)}" placeholder="${esc(o.ph||'')}"></label>`};
-    $('#mbx').innerHTML=`<h3>${esc(title)}</h3><div class="fg">${F.map(fld).join('')}</div><p class="mut" id="ferr" style="color:var(--bad);min-height:18px;margin:8px 0 0"></p>
+    $('#mbx').innerHTML=`<h3 id="mttl">${esc(title)}</h3><div class="fg">${F.map(fld).join('')}</div><p class="mut" id="ferr" style="color:var(--bad);min-height:18px;margin:8px 0 0"></p>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn l" id="mno">ยกเลิก</button><button class="btn g" id="mok">บันทึก</button></div>`;
-    $('#mbx').classList.add('wide');$('#modal').style.display='flex';
-    const done=x=>{$('#modal').style.display='none';$('#mbx').classList.remove('wide');res(x)};
+    $('#mbx').classList.add('wide');mShow();
+    const done=x=>{mHide();$('#mbx').classList.remove('wide');res(x)};
     $('#mno').onclick=()=>done(null);
     $('#mok').onclick=()=>{const o={};F.forEach(([k,,t])=>{const el=document.querySelector(`#mbx [data-f="${k}"]`);if(!el)return;let x=el.value.trim();if(t==='number'&&x!=='')x=Number(x);o[k]=x});
       const miss=F.find(([k,,,op])=>op&&op.req&&!o[k]);if(miss){$('#ferr').textContent='ใส่ '+miss[1]+' ก่อน';return}
@@ -767,7 +783,7 @@ function vSystem(){
   <p class="mut" style="margin:0 0 12px">ระหว่างปิด ทุกคนดูข้อมูลได้แต่บันทึกไม่ได้</p>
   <div class="row"><label class="switch"><input type="checkbox" id="mt" ${m?'checked':''} ${S.busy?'disabled':''}><i></i><span>${m?'ปิดปรับปรุงอยู่':'ปิดปรับปรุง'}</span></label>
   <input type="text" id="mmsg" placeholder="ข้อความแจ้ง เช่น ถึง 20:00" value="${esc(S.mmsg??S.sys.msg??'')}" style="width:260px"><button class="btn l sm" data-mmsg ${S.busy?'disabled':''}>บันทึกข้อความ</button></div></section>
-  <section class="card"><h2>คิวสำรวจ</h2><div class="row"><span>หยุดรับงานใหม่เมื่อค้างวาดแบบถึง</span><input type="number" id="dlim" min="1" max="20" value="${esc((S.config.queue||{}).drawLimit||3)}" style="width:70px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 8px"><span>งาน</span><button class="btn l sm" data-dlim ${S.busy?'disabled':''}>บันทึก</button></div>
+  <section class="card"><h2>คิวสำรวจ</h2><div class="row"><span>หยุดรับงานใหม่เมื่อค้างวาดแบบถึง</span><input type="number" id="dlim" aria-label="จำนวนงานค้างวาดแบบที่หยุดรับงานใหม่" min="1" max="20" value="${esc((S.config.queue||{}).drawLimit||3)}" style="width:70px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 8px"><span>งาน</span><button class="btn l sm" data-dlim ${S.busy?'disabled':''}>บันทึก</button></div>
   <p class="mut" style="margin:10px 0 0">คนละไม่เกิน 2 งานต่อวัน (เช้า 1 บ่าย 1) · ออกสำรวจติดกันไม่เกิน 2 วัน</p></section>
   <section class="card"><h2>สถานะ<span class="sp"></span><button class="btn l sm" data-health ${S.busy?'disabled':''}>รีเฟรช</button></h2>
   ${h?`<div class="grid">${[['jobs','งาน'],['customers','ลูกค้า'],['photos','รูป'],['logs','บันทึกการใช้งาน']].map(([k,l])=>`<div class="stat"><b>${(h.rows[k]||0).toLocaleString('th-TH')}</b><span>${l}</span></div>`).join('')}</div>
@@ -1021,7 +1037,8 @@ function pulseNew(){const L=Object.values(S.logs).filter(l=>l&&l.at);const mx=L.
   const tick=()=>{const c=document.getElementById('cs-clock');const d=new Date(),h=d.getHours()+d.getMinutes()/60,R=document.documentElement.style;
     const k=Math.max(0,Math.min(1,(h-6)/13));R.setProperty('--lx',(h<6||h>19?78:10+k*80).toFixed(1)+'%');R.setProperty('--ly',(h<6||h>19?12:40-Math.sin(k*Math.PI)*32).toFixed(1)+'%');
     if(c)c.innerHTML=p2(d.getHours())+'<s>'+(d.getSeconds()%2?':':' ')+'</s>'+p2(d.getMinutes())};
-  tick();setInterval(tick,500);
+  /* หน้าเข้าสู่ระบบ: เดินทุกครึ่งวินาที · เข้าระบบแล้วเหลือแค่ขยับดวงอาทิตย์นาทีละครั้ง (ลดการคำนวณหน้าจอทั้งหน้า) */
+  let tk=0;tick();setInterval(()=>{if(document.hidden)return;const n=Date.now();if(!document.getElementById('cs-clock')&&n-tk<60000)return;tk=n;tick()},500);
   const boot=['เชื่อมต่อตัวกลาง','ตรวจความปลอดภัยการเชื่อมต่อ','พร้อมให้เข้าสู่ระบบ'];let bi=0;const bt=setInterval(()=>{const e=document.querySelector('#clg.cs .cs-boot');if(!e){if(bi>0)clearInterval(bt);return}const w=boot[Math.min(bi,boot.length-1)];e.textContent='> '+w+(bi<boot.length-1?' …':'');bi++;if(bi>=boot.length)clearInterval(bt)},700);
   document.addEventListener('pointermove',e=>{const c=document.getElementById('cs-card');if(!c||e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     c.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*6).toFixed(2)+'deg');c.style.setProperty('--gx',(x*100).toFixed(1)+'%');c.style.setProperty('--gy',(y*100).toFixed(1)+'%')},{passive:true});
