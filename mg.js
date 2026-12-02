@@ -1811,7 +1811,7 @@ function cvPkParts(sel,d,t1,t2,skip,attr,exclude){const P=cvPeople().filter(p=>p
 function cvPick(...a){const attr=a[5];CV.pka[attr]=a;const {chosen,list}=cvPkParts(...a);
   return `<div class="pk" data-pk="${attr}"><div class="pkc">${chosen}</div><div class="pkin"><input class="pkq" data-pkq="${attr}" placeholder="+ เพิ่มคน · พิมพ์ชื่อ" value="${esc(CV.po===attr?CV.pq:'')}" autocomplete="off" aria-label="เพิ่มคน" aria-expanded="${CV.po===attr}"></div><div class="pkw">${list}</div></div>`}
 /* วาดเฉพาะรายการ ไม่แตะช่องพิมพ์ (ไม่ให้เคอร์เซอร์หลุด/ป๊อปอัปปิด) */
-function cvPkPaint(attr){const box=document.querySelector(`[data-pk="${attr}"]`),a=CV.pka[attr];if(!box||!a)return;const {list}=cvPkParts(...a);box.querySelector('.pkw').innerHTML=list;const x=box.querySelector('.pkq');if(x)x.setAttribute('aria-expanded',CV.po===attr)}
+function cvPkPaint(attr){const box=document.querySelector(`[data-pk="${attr}"]`),a=CV.pka[attr];if(!box||!a)return;const {list}=cvPkParts(...a);box.querySelector('.pkw').innerHTML=list;const x=box.querySelector('.pkq');if(x)x.setAttribute('aria-expanded',CV.po===attr);cvFlFit()}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.pkq&&CV.po!==t.dataset.pkq){const old=CV.po;CV.po=t.dataset.pkq;CV.pq=t.value;if(old)cvPkPaint(old);cvPkPaint(CV.po)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pkq){CV.po=t.dataset.pkq;CV.pq=t.value;cvPkPaint(CV.po)}});
 document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-pkopt]');if(o){CV.pq='';CV.po='';return}
@@ -1845,6 +1845,7 @@ const cvOn=(e,k)=>e.d<=k&&cvEnd(e)>=k;
 function cvShown(e){if(cvOff().has(cvLay(e)))return false;if(CV.who&&!cvWho(e).includes(CV.who))return false;const q=CV.q.trim().toLowerCase();if(!q)return true;return (e.n+' '+(e.who||'')+' '+(e.place||'')).toLowerCase().includes(q)}
 const cvSortT=L=>L.sort((a,b)=>(cvH(a.tm)??-1)-(cvH(b.tm)??-1));
 function cvHol(k){return cvGEvents().find(e=>e.k==='h'&&cvOn(e,k))}
+const cvCapShow=c=>!!c&&(!!S.cvBk||c.c==='full'||c.t==='ว่าง 1'||c.t==='ปิดรับคิว'||c.t==='ไม่มีคน'); /* 2 ธ.ค.: ช่องวันโล่งแบบ Google · โชว์เฉพาะตอนจองคิวสำรวจ หรือใกล้เต็ม */
 function cvCap(k){if(k<today())return null;const d=cvD(k);if(d.getDay()===0)return null;const cl=closedDays()[k];if(cl)return {t:'ปิดรับคิว',c:'off',why:cl};
   if(cvHol(k))return {t:'วันหยุด',c:'off'};const di=dayInfo(k);let left=di.left;
   if(halfGone(k,'pm'))return {t:'ปิดแล้ว',c:'off'};if(halfGone(k,'am'))left=Math.min(left,svHalfFree(k,'pm',di.L));
@@ -1908,14 +1909,25 @@ function cvGStat(){const [a]=cvGridRange(),st=CV.gl[a]||{};const cfg=cvCfg();
 const cvPnMin=()=>CV.pnm??(()=>{try{return localStorage.getItem('cl.cv.pn')==='min'}catch(x){return false}})();
 function cvPnSet(min){CV.pnm=min;try{localStorage.setItem('cl.cv.pn',min?'min':'')}catch(x){}}
 const cvDockEl=()=>document.querySelector('.cvpn #cvpop');
-function cvPanel(bk,pmin,d0){
-  if(pmin)return `<aside class="card cvpn min" aria-label="แผงทำงาน (พับอยู่)"><button class="ib" data-cvpnx aria-label="กางแผง" title="กางแผง">${svg('chev','currentColor',2)}</button><i class="cvpnsep" aria-hidden="true"></i>${cvCanAp()?`<button class="ib" data-cvnew="${d0}" aria-label="สร้างนัด" title="สร้างนัด">${svg('plus','currentColor',2)}</button>`:''}${cvCanBk()?`<button class="ib" data-cvbk="${(S.nf||{}).date||d0}" aria-label="จองคิวสำรวจโซลาร์" title="จองคิวสำรวจโซลาร์">${svg('sun','currentColor',2)}</button>`:''}<button class="ib" data-cvppl aria-label="คิวรายคน" title="คิวรายคน">${svg('users','currentColor',2)}</button></aside>`;
-  const ppl=!bk&&CV.pr===cvPplRe,day=!bk&&!CV.pr,k=S.f.qsel||today();
-  return `<aside class="card cvpn" aria-label="แผงทำงาน"><div class="cvpnt"><button class="ib cvpnc" data-cvpnx aria-label="พับแผง" title="พับแผง">${svg('chev','currentColor',2)}</button><div class="cvpnseg" role="group" aria-label="แสดงในแผง"><button class="${day?'on':''}" data-cvpnday aria-pressed="${day}">${svg('cal','currentColor',2)}${cvD(k).getDate()} ${TM[cvD(k).getMonth()]}</button><button class="${ppl?'on':''}" data-cvppl aria-pressed="${ppl}">${svg('users','currentColor',2)}คิวรายคน</button></div></div>${bk?cvBkPanel(1):'<div id="cvpop" class="cvpop dock show" role="region" aria-live="polite"></div>'}</aside>`}
+/* 2 ธ.ค. (ผู้ใช้: "คนที่เคยลงใน Calendar ต้องรู้สึกเหมือนเดิม") แผงขวาแบบแผงข้างของ Google Calendar:
+   แถบไอคอนชิดขวาตลอด (วันที่เลือก · ใครว่าง · จองคิวสำรวจ · จัดการประเภท) กดไอคอน = เปิดเรื่องนั้น กดซ้ำ/✕ = ปิดเหลือแถบไอคอน */
+const cvPnMode=bk=>bk?'bk':!CV.pr?'day':CV.pr.k||'';
+function cvPanel(bk,pmin,d0){const m=pmin?'':cvPnMode(bk),k=S.f.qsel||today();
+  const ib=(id,ic,lab,attr)=>`<button class="ib ${m===id?'on':''}" ${attr} aria-label="${lab}" title="${lab}" aria-pressed="${m===id}">${svg(ic,'currentColor',2)}</button>`;
+  const rail=`<nav class="cvrl" aria-label="แผงข้าง">${ib('day','cal','วันที่เลือก '+fd(k),'data-cvpnday')}${ib('ppl','users','ใครว่าง','data-cvppl')}${cvCanBk()?ib('bk','sun','จองคิวสำรวจโซลาร์',`data-cvbk="${(S.nf||{}).date||d0}"`):''}${cvCanTy()?`<i class="cvpnsep" aria-hidden="true"></i>${ib('mt','gear','จัดการประเภท','data-cvmt')}`:''}</nav>`;
+  if(pmin)return `<aside class="card cvpn min" aria-label="แผงข้าง (ปิดอยู่)">${rail}</aside>`;
+  return `<aside class="card cvpn" aria-label="แผงข้าง"><div class="cvpnb">${['day','ppl'].includes(m)?`<button class="cvx cvpnclose" data-cvpnx aria-label="ปิดแผง" title="ปิดแผง">✕</button>`:''}${bk?cvBkPanel(1):'<div id="cvpop" class="cvpop dock show" role="region" aria-live="polite"></div>'}</div>${rail}</aside>`}
 function cvPnFill(){const p=cvDockEl();if(!p)return;CV.refill=1;try{if(CV.pr)CV.pr();if(!CV.pr||!p.innerHTML){CV.pr=null;cvDayPop(S.f.qsel||today(),null)}}finally{CV.refill=0}}
-const cvPplRe=()=>cvPplPop();
-function cvPplPop(){CV.pr=cvPplRe;const sel=S.f.qsel||today(),w0=cvMon(sel),w6=isoAdd(w0,6);
-  cvOpen(`<div class="cvpph"><b>สัปดาห์ ${cvD(w0).getDate()} ${TM[cvD(w0).getMonth()]} – ${cvD(w6).getDate()} ${TM[cvD(w6).getMonth()]}</b><span>ตัวเลข = จำนวนนัด · กดชื่อเพื่อดูเฉพาะคิวคนนั้น</span></div><div class="cvppr hm">${cvPplList()}</div>`,null)}
+const cvPplRe=()=>cvPplPop();cvPplRe.k='ppl';
+/* ใครว่างวันไหน (ผู้ใช้ 2 ธ.ค.: "รู้ว่าวันนี้ วันไหนใครว่างได้บ้าง") · นัดจาก Google จับจากชื่อ = อาจติด */
+function cvFree(k){const P=cvPeople(),BW=cvByWho();const free=[],busy=[];P.forEach(p=>{const L=cvSortT((BW.get(p.n)||[]).filter(e=>cvOn(e,k)));const hard=L.filter(e=>e.k!=='g');(L.length?busy:free).push({...p,L,soft:!hard.length})});return {free,busy}}
+function cvFreeHtml(k,short){const {free,busy}=cvFree(k);if(!free.length&&!busy.length)return '<p class="cvnote">ยังไม่มีรายชื่อทีมงาน</p>';
+  const chip=p=>`<button class="cvfc" data-cvwho="${esc(p.n)}" title="ดูคิวของ ${esc(p.n)}">${cvAv(p.n,p.team)}${esc(p.n)}</button>`;
+  return `<div class="cvfree"><div class="cvfh"><b>ว่างทั้งวัน</b><span>${free.length} คน</span></div><div class="cvfcs">${free.map(chip).join('')||'<span class="cvnote" style="padding:0">ไม่มีใครว่างทั้งวัน</span>'}</div>
+   ${busy.length?`<div class="cvfh"><b>ติดงาน</b><span>${busy.length} คน</span></div>${(short?busy.slice(0,4):busy).map(p=>`<button class="cvfb" data-cvwho="${esc(p.n)}">${cvAv(p.n,p.team)}<span class="cvfbn"><b>${esc(p.n)}</b><small class="${p.soft?'soft':''}">${p.L.map(e=>`${e.tm||'ทั้งวัน'} ${esc(e.n)}`).join(' · ')}${p.soft?' (อาจติด จาก Google)':''}</small></span></button>`).join('')}${short&&busy.length>4?`<button class="cvlk2" data-cvppl>ดูอีก ${busy.length-4} คน</button>`:''}`:''}</div>`}
+function cvPplPop(){CV.pr=cvPplRe;const sel=S.f.qsel||today(),w0=cvMon(sel),w6=isoAdd(w0,6),dd=cvD(sel);
+  cvOpen(`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>ใครว่าง · ${sel===today()?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>กดวันในปฏิทินเพื่อดูวันอื่น</span></div></div>${cvFreeHtml(sel)}
+   <div class="cvpph"><b>ทั้งสัปดาห์ ${cvD(w0).getDate()} ${TM[cvD(w0).getMonth()]} – ${cvD(w6).getDate()} ${TM[cvD(w6).getMonth()]}</b><span>ช่องว่าง = ว่าง · ตัวเลข = จำนวนนัด · กดชื่อเพื่อดูเฉพาะคิวคนนั้น</span></div><div class="cvppr hm">${cvPplList()}</div>`,null)}
 function cvMini(){const cur=cvD(S.f.cvm),y=cur.getFullYear(),m=cur.getMonth(),first=isoOf(new Date(y,m,1)),st=cvMon(first),nW=Math.ceil((cvDiff(st,first)+new Date(y,m+1,0).getDate())/7);
   const has=new Set();cvAll().forEach(e=>{if(cvShown(e)&&e.k!=='h')for(let k=e.d;k<=cvEnd(e)&&k<=isoAdd(st,nW*7);k=isoAdd(k,1))has.add(k)});const t=today();
   return `<div class="cvmini"><div class="cvmh"><b>${TMF[m]} ${y+543}</b><span><button data-cvmn="-1" aria-label="เดือนก่อน">‹</button><button data-cvmn="1" aria-label="เดือนถัดไป">›</button></span></div>
@@ -1950,7 +1962,7 @@ function cvMonth(){
   const ev=cvAll().filter(cvShown),t=today(),MAXL=CV.maxl||4;let html='';
   for(let w=0;w<nW;w++){const w0=isoAdd(st,w*7),w6=isoAdd(w0,6),days=[...Array(7)].map((_,i)=>isoAdd(w0,i));const lanes=cvLanes(w0,w6,ev),nl=Math.min(lanes.length,Math.max(0,MAXL-1));
     const bg=days.map(k=>{const c=cvCap(k);return `<div data-cvcell="${k}" class="${cvD(k).getMonth()!==m?'o':''} ${cvD(k).getDay()===0?'sun':''} ${k<t?'past':''} ${c&&c.c==='full'?'full':''} ${k===S.f.qsel?'sel':''}"></div>`}).join('');
-    let fg=days.map((k,i)=>{const c=cvCap(k);return `<div class="cvdh ${cvD(k).getMonth()!==m?'o':''} ${k===t?'t':''}" style="grid-column:${i+1};grid-row:1"><button class="cvdn" data-cvday="${k}" aria-label="ดูทั้งวัน ${fd(k)}">${cvD(k).getDate()===1?TM[cvD(k).getMonth()]+' ':''}${cvD(k).getDate()}</button>${c?`<span class="cvcap ${c.c}" title="คิวสำรวจ${c.why?' · '+esc(c.why):''}">${c.t}</span>`:''}</div>`}).join('');
+    let fg=days.map((k,i)=>{const c=cvCap(k);return `<div class="cvdh ${cvD(k).getMonth()!==m?'o':''} ${k===t?'t':''}" style="grid-column:${i+1};grid-row:1"><button class="cvdn" data-cvday="${k}" aria-label="ดูทั้งวัน ${fd(k)}">${cvD(k).getDate()===1?TM[cvD(k).getMonth()]+' ':''}${cvD(k).getDate()}</button>${cvCapShow(c)?`<span class="cvcap ${c.c}" title="คิวสำรวจ${c.why?' · '+esc(c.why):''}">${c.t}</span>`:''}</div>`}).join('');
     lanes.slice(0,nl).forEach((L,li)=>L.forEach(({e,s,en})=>{fg+=cvBar(e,w0,w6,cvDiff(w0,s)+1,li+2,cvDiff(s,en)+1)}));
     fg+=days.map((k,i)=>{const L=cvSortT(ev.filter(e=>e.tm&&e.d===k));const hb=lanes.slice(nl).flat().filter(o=>o.s<=k&&o.en>=k).length;const room=Math.max(1,MAXL-nl);const sh=L.length+hb>room?L.slice(0,room-1):L;const more=L.length-sh.length+hb;
       return `<div class="cvdl" style="grid-column:${i+1};grid-row:${nl+2}">${sh.map(cvRow).join('')}${more?`<button class="cvmore" data-cvday="${k}">${sh.length||nl?'อีก ':''}${more} รายการ</button>`:''}</div>`}).join('');
@@ -1976,19 +1988,30 @@ function cvMobile(){const sel=S.f.qsel,t=today(),mv=S.f.cvmv||'list',ev=cvAll().
   return `<div class="cvmob">${top}<div class="cvags">${ag}</div></div>`}
 /* ---- กล่องลอย (popover) ---- */
 function cvPopEl(){let p=document.getElementById('cvpop');if(!p){p=document.createElement('div');p.id='cvpop';p.className='cvpop';p.setAttribute('role','dialog');document.body.appendChild(p)}return p}
+function cvFlFit(){const p=document.getElementById('cvfl');if(!p||!p.classList.contains('show'))return;const h=p.offsetHeight,top=parseFloat(p.style.top)||12;if(top+h>innerHeight-12)p.style.top=Math.max(12,innerHeight-h-12)+'px'}
+function cvFlEl(){let p=document.getElementById('cvfl');if(!p){p=document.createElement('div');p.id='cvfl';p.className='cvpop';p.setAttribute('role','dialog');document.body.appendChild(p)}return p}
+function cvFlClose(){const p=document.getElementById('cvfl');if(p&&p.classList.contains('show')){p.className='cvpop';document.querySelectorAll('.cvfls').forEach(x=>x.classList.remove('cvfls'))}}
+/* กล่องลอยแบบ Google (สร้างนัดเร็ว · ดูนัด) บนจอคอม: เปิดข้างช่องที่กด แผงขวายังอยู่ */
+function cvFloat(html,anchor,cls){const p=cvFlEl(),was=p.classList.contains('show');p.innerHTML=html;p.className='cvpop show float'+(cls?' '+cls:'');
+  if(anchor||!was){const r=anchor?anchor.getBoundingClientRect():{left:innerWidth/2-210,right:innerWidth/2+210,top:160,bottom:200};const pw=p.offsetWidth,ph=p.offsetHeight;
+    let x=r.right+10;if(x+pw>innerWidth-12)x=r.left-pw-10;if(x<12)x=Math.max(12,(innerWidth-pw)/2);let y=r.top-30;y=Math.max(12,Math.min(y,innerHeight-ph-12));p.style.left=x+'px';p.style.top=y+'px'}
+  else cvFlFit()
+  const f=!anchor&&was?(p.querySelector('#cvtps')):p.querySelector('[autofocus]');if(f){f.focus({preventScroll:true});try{const n=f.value.length;f.setSelectionRange(n,n)}catch(e){}}}
+const cvFlOk=()=>innerWidth>1100&&!!document.getElementById('cvw');
 function cvOpen(html,anchor,cls){
+  if(cls&&/\bfloat\b/.test(cls)&&cvFlOk()){cvFloat(html,anchor,cls.replace(/\bfloat\b/,'').trim());return}
   if(innerWidth>1100&&document.getElementById('cvw')){const d=cvDockEl();
     if(!d){if(CV.refill)return;if(cvPnMin())cvPnSet(false);if(S.cvBk){nfRead();S.cvBk=0}render();return}
-    d.innerHTML=html;d.className='cvpop dock show'+(cls?' '+cls:'');document.querySelectorAll('.cvpnt [data-cvppl],.cvpnt [data-cvpnday]').forEach(b=>{const on='cvpnday' in b.dataset?!CV.pr:CV.pr===cvPplRe;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});if(!CV.refill){d.scrollTop=0;const f=(!anchor&&(d.querySelector('#cvtps')||d.querySelector('#cvls')))||d.querySelector('[autofocus]');if(f){f.focus({preventScroll:true});try{const n=f.value.length;f.setSelectionRange(n,n)}catch(e){}}}return}
+    d.innerHTML=html;d.className='cvpop dock show'+(cls?' '+cls:'');{const m=cvPnMode(S.cvBk);document.querySelectorAll('.cvrl .ib').forEach(b=>{const d=b.dataset,id='cvpnday' in d?'day':'cvppl' in d?'ppl':'cvbk' in d?'bk':'cvmt' in d?'mt':'';b.classList.toggle('on',id===m);b.setAttribute('aria-pressed',id===m)});const x=document.querySelector('.cvpnclose');if(x)x.hidden=!['day','ppl'].includes(m)}if(!CV.refill){d.scrollTop=0;const f=(!anchor&&(d.querySelector('#cvtps')||d.querySelector('#cvls')))||d.querySelector('[autofocus]');if(f){f.focus({preventScroll:true});try{const n=f.value.length;f.setSelectionRange(n,n)}catch(e){}}}return}
   const p=cvPopEl(),was=p.classList.contains('show');p.innerHTML=html;p.className='cvpop show'+(cls?' '+cls:'');
   if(!anchor&&was){cvClamp(p);const f=p.querySelector('#cvtps')||p.querySelector('#cvls')||p.querySelector('[autofocus]');if(f){f.focus();try{const n=f.value.length;f.setSelectionRange(n,n)}catch(e){}}return}
   if(cvMob()){p.style.left='';p.style.top='';}else{const r=anchor?anchor.getBoundingClientRect():{left:innerWidth/2-200,right:innerWidth/2+200,top:160,bottom:200};const pw=p.offsetWidth,ph=p.offsetHeight;
     let x=r.right+8;if(x+pw>innerWidth-10)x=r.left-pw-8;if(x<10)x=Math.max(10,(innerWidth-pw)/2);let y=r.top-20;y=Math.max(10,Math.min(y,innerHeight-ph-10));p.style.left=x+'px';p.style.top=y+'px';cvClamp(p)}
   const f=p.querySelector('[autofocus]');if(f)f.focus()}
 function cvClamp(p){if(cvMob())return;const ph=p.offsetHeight,top=parseFloat(p.style.top)||10;if(ph>innerHeight-20)p.classList.add('scroll');const h=Math.min(ph,innerHeight-20);if(top+h>innerHeight-10)p.style.top=Math.max(10,innerHeight-h-10)+'px'}
-function cvClose(){const had=!!CV.qc;CV.qc=null;CV.tpo=null;CV.pr=null;if(cvDockEl()){had?render():cvPnFill();return}const p=document.getElementById('cvpop');if(p)p.className='cvpop'}
+function cvClose(){const fl=document.getElementById('cvfl'),wasFl=!!(fl&&fl.classList.contains('show'));cvFlClose();if(wasFl&&CV.qc&&!CV.qc.dock){CV.qc=null;CV.tpo=null;return}if(wasFl&&!CV.qc&&CV.flEv){CV.flEv=0;return}const had=!!CV.qc;CV.qc=null;CV.tpo=null;CV.pr=null;if(cvDockEl()){had?render():cvPnFill();return}const p=document.getElementById('cvpop');if(p)p.className='cvpop'}
 function cvFind(id){return cvAll().find(e=>e.id===id)}
-function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;CV.pr=()=>cvEvPop(id,null);const c=cvCol(e);
+function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;const fl=cvFlOk()&&(anchor||document.getElementById('cvfl')?.classList.contains('show'));if(!fl){CV.pr=()=>cvEvPop(id,null);CV.pr.k='ev'}else CV.flEv=1;const c=cvCol(e);
   let h=`<div class="cvph"><span class="cvpill" style="--c:${cvGray(e)?'#475467':c}">● ${esc(cvLab(e))}</span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div><h3>${esc(e.n)}</h3>
   <dl class="cvkv"><dt>วันเวลา</dt><dd>${e.end?fd(e.d)+' – '+fd(e.end)+' · ทั้งวัน':fd(e.d)+' · '+(e.tm?esc(e.tm)+(e.dur?'–'+cvHm(Math.min(23.9,cvH(e.tm)+e.dur)):''):'ทั้งวัน')}</dd>${e.src==='job'&&e.k!=='i'?`<dt>คนสำรวจ</dt><dd>${esc(e.j.surveyor||'—')}</dd><dt>คนไปด้วย</dt><dd>${esc(cvSplit(e.j.surveyHelpers).join(', ')||'—')}${cvCanHelp(e.j)?` <button class="cvlk2" data-cvhelp="${esc(e.j.id)}">แก้</button>`:''}</dd>`:e.who?`<dt>${e.k==='i'?'ทีมติดตั้ง':'คนไป'}</dt><dd>${esc(e.who)}</dd>`:''}${e.place?`<dt>สถานที่</dt><dd>${esc(e.place)}</dd>`:''}${e.a&&e.a.tel?`<dt>โทร</dt><dd>${esc(e.a.tel)}</dd>`:''}${e.a&&safeUrl(e.a.map)?`<dt>แผนที่</dt><dd><a href="${esc(safeUrl(e.a.map))}" target="_blank" rel="noopener">เปิด Google Maps</a></dd>`:''}${e.a&&e.a.note?`<dt>หมายเหตุ</dt><dd>${esc(e.a.note)}</dd>`:''}${e.by?`<dt>คนพิมพ์</dt><dd>${esc(e.by)}</dd>`:''}${e.g&&e.g.desc?`<dt>รายละเอียด</dt><dd class="cvdesc">${esc(e.g.desc)}</dd>`:''}</dl>`;
   const on=cvCfg().on;
@@ -1997,13 +2020,13 @@ function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;CV.pr=()=>cvEvPop(id
   else if(e.k==='g')h+=`<div class="cvbox g">มีคนพิมพ์ลง Google เอง ระบบแสดงให้ดูอย่างเดียว · จะแก้ต้องแก้ใน Google</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvconv="${esc(e.id)}">ทำเป็นคิวอื่น</button><button class="btn sm pri" data-cvlink="${esc(e.id)}">ลิงก์กับงานในระบบ</button></div>`:''}`;
   else if(e.src==='job')h+=`<div class="cvbox ${on?'ok':'g'}">${on?'อยู่ใน Google ของทีมด้วย · ':''}เปลี่ยนวันได้ที่หน้างาน</div><div class="cvmf"><button class="btn sm pri" data-osel="${esc(e.j.id)}" data-cvgo>เปิดหน้างาน</button></div>`;
   else h+=`<div class="cvbox ${on&&e.a.gs!==false?'ok':'g'}">${on&&e.a.gs!==false?'อยู่ใน Google ของทีมด้วย · ':''}${cvCanAp()?'ลากไปวางวันอื่นได้':''}</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvdel="${esc(e.a.id)}">ยกเลิกคิว</button><button class="btn sm pri" data-cvedit="${esc(e.a.id)}">แก้ไข</button></div>`:''}`;
-  cvOpen(cvDockEl()?`<div class="cvevw" style="--c:${cvGray(e)?'#475467':c}">${h}</div>`:h,anchor)}
+  cvOpen(fl?`<div class="cvevw fl" style="--c:${cvGray(e)?'#475467':c}">${h}</div>`:cvDockEl()?`<div class="cvevw" style="--c:${cvGray(e)?'#475467':c}">${h}</div>`:h,anchor,fl?'float gev':'')}
 function cvDayPop(k,anchor){const L=cvSortT(cvAll().filter(e=>cvShown(e)&&cvOn(e,k)));const c=cvCap(k),cl=closedDays()[k],adm=cvCanTy();const t=today();
   const di=k>=t&&cvD(k).getDay()!==0&&!cl?dayInfo(k):null;
   const dk=!!cvDockEl(),dd=cvD(k);
   cvOpen(`${dk?`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>${k===t?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>${TMF[dd.getMonth()]} ${dd.getFullYear()+543}</span></div>${c?`<span class="cvpndc ${c.c}" title="คิวสำรวจ">สำรวจ ${esc(c.t)}</span>`:''}</div>${c&&c.why?`<p class="cvcapl">${esc(c.why)}</p>`:''}`:`<div class="cvph"><b class="cvpt">${fd(k)}</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>${c?`<p class="cvcapl">คิวสำรวจ <b class="${c.c}">${c.t}</b>${c.why?' · '+esc(c.why):''}</p>`:''}`}
    ${di?`<div class="cvteam">${SV_TEAMS.map(tm=>{const n=teamSlots(tm,k),cc=teamCount(tm,k);return `<span class="${n?'ok':cc?'busy':'off'}"><b>${esc(tm)}</b> ${cc?'นัดแล้ว '+cc:''}${cc&&n?' · ':''}${n?'ว่าง '+n:cc?'':esc(teamWhy(tm,k))}</span>`}).join('')}</div>`:''}
-   <div class="cvdl pop">${L.map(e=>e.tm?cvRow(e):cvBar(e,k,k,1,'auto',1)).join('')||'<p class="cvnote">ไม่มีนัด</p>'}</div>
+   <div class="cvdl pop">${L.map(e=>e.tm?cvRow(e):cvBar(e,k,k,1,'auto',1)).join('')||'<p class="cvnote">ไม่มีนัด</p>'}</div>${dk?`<div class="cvpph" style="margin-top:14px"><b>ใครว่าง</b></div>${cvFreeHtml(k,1)}`:''}
    ${k>=t?`<div class="cvmf">${adm&&cvD(k).getDay()!==0?`<button class="btn sm" data-qclose="${k}" data-cvclose>${cl?'เปิดรับคิว':'ปิดรับคิวสำรวจ'}</button>`:''}${cvCanBk()&&cvBkOk(k)?`<button class="btn sm" data-cvbk="${k}">จองคิวสำรวจ</button>`:''}${cvCanAp()?`<button class="btn sm pri" data-cvnew="${k}">+ สร้างนัด</button>`:''}</div>`:''}`,anchor)}
 /* เลือกงานที่จะลิงก์ */
 const CV_STOP=new Set(['survey','solar','installation','install','ติดตั้ง','สำรวจ','เซอร์เวย์','คุณ','บ้าน','ทีม','ที่อยู่','เลขที่','หมู่บ้าน','แผน','ลูกค้า','งาน','และ','ระบบ','kw','kwp']);
@@ -2022,15 +2045,31 @@ function cvLinkPop(id,anchor){const e=cvFind(id);if(!e)return;CV.pr=()=>cvLinkPo
 /* สร้าง / แก้คิวอื่น */
 function cvStart(d,tm,anchor,pre){if(!cvCanAp())return;if(d<today())return toast('วันที่ผ่านไปแล้ว สร้างนัดไม่ได้');const h=cvH(tm)??10;
   CV.tpo=null;CV.tpq='';CV.qc={id:'',d,end:'',title:'',ty:'',c:'',allday:false,t1:cvHm(h),t2:cvHm(Math.min(19.5,h+1)),gs:true,more:false,place:'',tel:'',map:'',who:[],note:'',...(pre||{})};
-  if(innerWidth>1100&&document.getElementById('cvw')){if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.pr=()=>cvQcPop(null);S.f.qsel=d;render();document.getElementById('cvqt')?.focus();return} /* 4.45 แผงขวา: วาดใหม่ทั้งหน้าเพื่อไฮไลต์วันในปฏิทิน */
+  if(cvFlOk()&&!CV.qc.id&&!CV.qc.more){if(!CV.qc.ty){let ly='';try{ly=localStorage.getItem('cl.cv.lastty')||''}catch(x){}const TY=cvTY();CV.qc.ty=TY[ly]?ly:TY.oth?'oth':(cvT().types[0]||{}).id||''}
+    if(S.f.qsel!==d){S.f.qsel=d;if(!S.cvBk&&(!CV.pr||CV.pr.k==='day'))CV.pr=null;render()}
+    const a=anchor&&document.body.contains(anchor)?anchor:document.querySelector(`[data-cvcell="${d}"]`)||document.querySelector(`[data-cvwcol="${d}"]`);document.querySelectorAll('.cvfls').forEach(x=>x.classList.remove('cvfls'));if(a&&a.dataset.cvcell)a.classList.add('cvfls');cvQcPop(a||null);return}
+  if(innerWidth>1100&&document.getElementById('cvw')){CV.qc.dock=1;cvFlClose();if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.pr=()=>cvQcPop(null);CV.pr.k='qc';S.f.qsel=d;render();document.getElementById('cvqt')?.focus();return} /* แก้นัด / ตัวเลือกเพิ่มเติม: ฟอร์มเต็มในแผงขวา */
   cvQcPop(anchor)}
-function cvTpick(){const o=CV.qc,T=cvT(),TY=cvTY();const sv={id:'sv',n:'สำรวจโซลาร์ (จองคิว)',c:CV_SV,g:'sol'};const cur=o.ty==='sv'?sv:TY[o.ty];const open=CV.tpo,q=CV.tpq.trim();
-  const list=[...(o.id?[]:[sv]),...T.types].filter(x=>!q||x.n.toLowerCase().includes(q.toLowerCase()));const cc=cur?CV_GCC[o.c||cur.c]:'#d0d5dd';
+function cvTpick(noSv){const o=CV.qc,T=cvT(),TY=cvTY();const sv={id:'sv',n:'สำรวจโซลาร์ (จองคิว)',c:CV_SV,g:'sol'};const cur=o.ty==='sv'?sv:TY[o.ty];const open=CV.tpo,q=CV.tpq.trim();
+  const list=[...(o.id||noSv?[]:[sv]),...T.types].filter(x=>!q||x.n.toLowerCase().includes(q.toLowerCase()));const cc=cur?CV_GCC[o.c||cur.c]:'#d0d5dd';
   const groups=[{id:'sol',n:'โซลาร์'},...T.groups,{id:'_x',n:'ไม่มีหมวด'}];
   return `<div class="cvtp"><button class="cvtpb" data-cvtpo aria-expanded="${!!open}" aria-haspopup="listbox"><i style="background:${cc}"></i><span>${cur?esc(cur.n):'เลือกประเภท'}</span><em>▾</em></button>
    ${open?`<div class="cvtpl" role="listbox"><input class="cvtps" id="cvtps" placeholder="${cvCanTy()?'พิมพ์ค้นหา หรือพิมพ์ชื่อประเภทใหม่':'พิมพ์ค้นหา'}" value="${esc(CV.tpq)}" autocomplete="off" autofocus>${groups.map(g=>{const L=list.filter(x=>g.id==='_x'?!['sol',...T.groups.map(z=>z.id)].includes(x.g):x.g===g.id);return L.length?`<div class="cvtpg">${esc(g.n)}</div>`+L.map(x=>`<button class="cvtpi ${o.ty===x.id?'on':''}" role="option" data-cvtpk="${esc(x.id)}"><i style="background:${CV_GCC[x.c]||'#999'}"></i>${esc(x.n)}</button>`).join(''):''}).join('')}${q&&cvCanTy()&&!T.types.some(x=>x.n===q)?`<button class="cvtpi add" data-cvtpn>+ เพิ่ม “${esc(q)}” เป็นประเภทใหม่</button>`:''}${!list.length&&!(q&&cvCanTy())?'<p class="cvnote">ไม่พบประเภท</p>':''}</div>`:''}</div>
-   ${cur&&o.ty!=='sv'?`<div class="cvsws"><span>สีนัด</span>${CV_GC.map(g=>`<button class="cvsw ${(o.c||cur.c)===g[0]?'on':''}" data-cvsw="${g[0]}" title="${g[1]}" aria-label="สี${g[1]}" style="background:${g[2]}"></button>`).join('')}</div>`:''}`}
-function cvQcPop(anchor){if(!CV.qc)return;CV.pr=()=>cvQcPop(null);const q=CV.qc,c=cvCap(q.d);const times=[];for(let h=7;h<=20;h++)['00','30'].forEach(x=>times.push(String(h).padStart(2,'0')+':'+x));
+   ${cur&&o.ty!=='sv'&&!noSv?`<div class="cvsws"><span>สีนัด</span>${CV_GC.map(g=>`<button class="cvsw ${(o.c||cur.c)===g[0]?'on':''}" data-cvsw="${g[0]}" title="${g[1]}" aria-label="สี${g[1]}" style="background:${g[2]}"></button>`).join('')}</div>`:''}`}
+function cvGq(anchor){const q=CV.qc,times=[];for(let h=7;h<=20;h++)['00','30'].forEach(x=>times.push(String(h).padStart(2,'0')+':'+x));const dd=cvD(q.d);
+  const row=(ic,body,lab)=>`<div class="gkr"><span class="gki" title="${lab}">${svg(ic,'currentColor',1.9)}</span><div class="gkb">${body}</div></div>`;
+  cvOpen(`<div class="gkh"><span class="gkg" aria-hidden="true"></span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>
+   <input class="gkt" id="cvqt" placeholder="เพิ่มชื่อนัด" value="${esc(q.title)}" aria-label="ชื่อนัด" ${CV.tpo?'':'autofocus'}>
+   <div class="gktab" role="group" aria-label="ชนิด"><button class="on" aria-pressed="true">นัด</button>${cvCanBk()?`<button data-cvbk="${q.d}" data-cvbkt="${esc(q.t1)}" aria-pressed="false">จองคิวสำรวจโซลาร์</button>`:''}</div>
+   ${row('clock',`<div class="gkd"><b>วัน${TD[dd.getDay()]} ${fd(q.d)}</b>${q.allday?(q.end&&q.end>q.d?' – '+fd(q.end):''):''}</div><div class="gktm">${q.allday?`<label class="gkx">ถึงวันที่ <input type="date" id="cvqend" value="${esc(q.end||q.d)}" min="${esc(q.d)}"></label>`:`<select id="cvqt1" aria-label="เวลาเริ่ม">${times.map(t=>`<option ${t===q.t1?'selected':''}>${t}</option>`).join('')}</select><span>–</span><select id="cvqt2" aria-label="เวลาจบ">${times.map(t=>`<option ${t===q.t2?'selected':''}>${t}</option>`).join('')}</select>`}<label class="gkx"><input type="checkbox" id="cvqad" ${q.allday?'checked':''}>ทั้งวัน</label></div>`,'วันเวลา')}
+   ${row('users',cvPick(q.who,q.d,q.allday?'':q.t1,q.allday?'':q.t2,'','data-cvpp'),'คนไป')}
+   ${row('pin',`<input class="gkin" id="cvqpl" value="${esc(q.place)}" placeholder="เพิ่มสถานที่ / ลูกค้า" aria-label="สถานที่">`,'สถานที่')}
+   ${row('doc',`<input class="gkin" id="cvqnote" value="${esc(q.note)}" placeholder="เพิ่มรายละเอียด" aria-label="รายละเอียด">`,'รายละเอียด')}
+   ${row('layers',cvTpick(1),'ประเภทนัด')}
+   ${row('cal',`<label class="gkx gkgs"><input type="checkbox" id="cvqgs" ${q.gs?'checked':''} ${cvCfg().on?'':'disabled'}><span><b>Tasks EN Team</b><small>${cvCfg().on?'ส่งขึ้นปฏิทิน Google ของทีม':'ยังไม่เปิดส่งขึ้น Google'}</small></span></label>`,'ปฏิทิน')}
+   <p class="cvqerr" id="cvqerr" role="alert"></p>
+   <div class="gkf"><button class="gkmore" data-cvmore>ตัวเลือกเพิ่มเติม</button><button class="btn pri gksave" data-cvsave>บันทึก</button></div>`,anchor,'float gk')}
+function cvQcPop(anchor){if(!CV.qc)return;if(cvFlOk()&&!CV.qc.dock){cvGq(anchor);return}CV.pr=()=>cvQcPop(null);CV.pr.k='qc';const q=CV.qc,c=cvCap(q.d);const times=[];for(let h=7;h<=20;h++)['00','30'].forEach(x=>times.push(String(h).padStart(2,'0')+':'+x));
   const ppl=cvPeople().map(p=>p.n);
   cvOpen(`<div class="cvph"><b class="cvpt">${q.id?'แก้ไขคิว':'สร้างนัด'}</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>
    ${cvTpick()}
@@ -2055,7 +2094,7 @@ async function cvSave(){const q=CV.qc;cvReadQc();const E=document.getElementById
   const now=Date.now(),id=q.id||S.db.collection('appts').doc().id,old=(S.appts||{})[id]||{};
   const doc={...old,d:q.d,end:q.allday&&q.end&&q.end>q.d?q.end:'',tm:q.allday?'':q.t1,tm2:q.allday?'':q.t2,ty:q.ty,c:q.c||'',title:q.title.trim().slice(0,200),place:q.place.trim(),tel:q.tel.trim(),map:normUrl(q.map),who:q.who.slice(0,20),note:q.note.trim().slice(0,1000),gs:!!q.gs,updatedAt:now,updatedBy:S.me.id||null,...(q.id?{}:{createdAt:now,createdBy:S.me.id||null})};
   delete doc.id;const btn=document.querySelector('[data-cvsave]');if(btn)btn.disabled=true;
-  try{await w('appts/'+id,doc,'set');cvClose();S.f.qsel=q.d;CV.newId='ap:'+id;toast(q.id?'บันทึกแล้ว':'สร้างนัดแล้ว'+(doc.gs&&cvCfg().on?' · ส่งขึ้น Google ของทีม':''))}
+  try{await w('appts/'+id,doc,'set');try{localStorage.setItem('cl.cv.lastty',q.ty)}catch(x){}cvClose();S.f.qsel=q.d;CV.newId='ap:'+id;toast(q.id?'บันทึกแล้ว':'สร้างนัดแล้ว'+(doc.gs&&cvCfg().on?' · ส่งขึ้น Google ของทีม':''))}
   catch(e){if(btn)btn.disabled=false}}
 async function cvMove(apId,to){const a=(S.appts||{})[apId];if(!a||a.d===to)return;if(to<today())return toast('ย้ายไปวันที่ผ่านแล้วไม่ได้');
   const len=a.end&&a.end>a.d?cvDiff(a.d,a.end):0,old={d:a.d,end:a.end||''};
@@ -2070,7 +2109,7 @@ function cvHelpPop(anchor){const o=CV.hp;if(!o)return;CV.pr=()=>cvHelpPop(null);
    <p class="cvnote">ชื่อจะต่อท้ายหัวข้อนัดใน Google เช่น “… + เอก”</p>
    <div class="cvmf"><button class="btn sm" data-cvclose>ยกเลิก</button><button class="btn sm pri" data-cvhsave>บันทึก</button></div>`,anchor,'scroll')}
 /* จัดการประเภท/หมวด + ตั้งค่าส่งขึ้น Google (แอดมิน) */
-function cvMtPop(anchor){CV.pr=()=>cvMtPop(null);const T=cvT(),cfg=cvCfg();const gopt=v=>T.groups.map(g=>`<option value="${esc(g.id)}" ${v===g.id?'selected':''}>${esc(g.n)}</option>`).join('');
+function cvMtPop(anchor){CV.pr=()=>cvMtPop(null);CV.pr.k='mt';const T=cvT(),cfg=cvCfg();const gopt=v=>T.groups.map(g=>`<option value="${esc(g.id)}" ${v===g.id?'selected':''}>${esc(g.n)}</option>`).join('');
   cvOpen(`<div class="cvph"><b class="cvpt">จัดการประเภทงาน</b><span class="cvpill" style="--c:#b54708">แอดมิน/เจ้าของ</span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>
   <p class="cvnote">คนอื่นเลือกใช้ได้อย่างเดียว · สีตรงกับใน Google</p>
   <h4 class="cvmth">หมวด</h4>${T.groups.map(g=>`<div class="cvmtr"><input value="${esc(g.n)}" data-cvgn="${esc(g.id)}" aria-label="ชื่อหมวด"></div>`).join('')}
@@ -2114,17 +2153,19 @@ function cvFit(){const el=document.getElementById('cvw');if(!el)return;if(cvMob(
 document.addEventListener('click',async e=>{
   const p=document.getElementById('cvpop');
   const t=e.target.closest('[data-cvnew],[data-cvev],[data-cvday],[data-cvcell],[data-cvwcol],[data-cvtoday],[data-cvstep],[data-cvv],[data-cvmv],[data-cvmn],[data-cvjump],[data-cvcol],[data-cvmt],[data-cvclose],[data-cvconv],[data-cvdel],[data-cvedit],[data-cvtpo],[data-cvtpk],[data-cvtpn],[data-cvsw],[data-cvmore],[data-cvsave],[data-cvpp],[data-cvaddp],[data-cvgadd],[data-cvtadd],[data-cvsyncall],[data-cvgo],[data-cvrail],[data-cvlink],[data-cvlk],[data-cvunl],[data-cvwho],[data-cvpplo],[data-cvbk],[data-cvbkx],[data-cvhelp],[data-cvhp],[data-cvhadd],[data-cvhsave],[data-cvpnx],[data-cvppl],[data-cvpnday],[data-cvbkty]');
+  const fl=document.getElementById('cvfl'),flOn=!!(fl&&fl.classList.contains('show'));
+  if(flOn&&!fl.contains(e.target)&&!e.target.closest('#toast')&&!(t&&(t.dataset.cvcell||t.dataset.cvev||t.dataset.cvwcol||t.dataset.cvnew))){cvClose();if(!t)return}
   if(!t){if(p&&p.classList.contains('show')&&!p.classList.contains('dock')&&!p.contains(e.target)&&!e.target.closest('#toast'))cvClose();return}
   const d=t.dataset;
   if('cvclose' in d||'cvgo' in d){setTimeout(cvClose,0);return}
-  if(d.cvbk){cvClose();cvBkOpen(d.cvbk);return}
+  if(d.cvbk){if(t.closest('.cvrl')&&S.cvBk&&!cvPnMin()){nfRead();S.cvBk=0;cvPnSet(true);render();return}cvFlClose();cvClose();if(cvPnMin())cvPnSet(false);cvBkOpen(d.cvbk,d.cvbkt);return}
   if('cvbkx' in d){nfRead();S.cvBk=0;render();return}
   if('cvpnx' in d){cvPnSet(!cvPnMin());render();return}
-  if('cvpnday' in d){if(S.cvBk){nfRead();S.cvBk=0}CV.qc=null;CV.pr=null;render();return}
-  if('cvppl' in d){if(cvDockEl()&&CV.pr===cvPplRe){CV.pr=null}else{if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.qc=null;CV.pr=cvPplRe}render();return}
+  if('cvpnday' in d){if(!cvPnMin()&&cvPnMode(S.cvBk)==='day'){cvPnSet(true);render();return}if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.qc=null;CV.pr=null;render();return}
+  if('cvppl' in d){if(cvDockEl()&&CV.pr===cvPplRe){CV.pr=null;cvPnSet(true)}else{if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.qc=null;CV.pr=cvPplRe}render();return}
   if('cvbkty' in d){nfRead();const f=S.nf||{};S.cvBk=0;CV.pr=null;cvStart(f.date||S.f.qsel||today(),f.time||'10:00',null,{ty:'sv'});CV.tpo=true;render();return}
   if(d.cvday&&t.classList.contains('cvmore')&&!cvMob()){S.f.cv='week';S.f.qsel=d.cvday;S.f.cvm=d.cvday.slice(0,8)+'01';render();return}
-  if(cvDockEl()&&CV.qc&&(d.cvcell||d.cvwcol||d.cvday)){if(d.cvwcol&&e.target.closest('.cvtev'))return;const k=d.cvcell||d.cvwcol||d.cvday;if(k<today())return toast('วันที่ผ่านไปแล้ว เลือกวันอื่น');cvReadQc();const q=CV.qc;q.d=k;if(q.end&&q.end<k)q.end='';
+  if(cvDockEl()&&CV.qc&&CV.qc.dock&&(d.cvcell||d.cvwcol||d.cvday)){if(d.cvwcol&&e.target.closest('.cvtev'))return;const k=d.cvcell||d.cvwcol||d.cvday;if(k<today())return toast('วันที่ผ่านไปแล้ว เลือกวันอื่น');cvReadQc();const q=CV.qc;q.d=k;if(q.end&&q.end<k)q.end='';
     if(d.cvwcol){const r=t.getBoundingClientRect();const h=Math.min(19.5,7+Math.floor((e.clientY-r.top)/(CV.px||40)*2)/2);q.t1=cvHm(h);q.t2=cvHm(Math.min(20.5,h+1))}S.f.qsel=k;render();return}
   if(cvDockEl()&&d.cvday){S.f.qsel=d.cvday;CV.pr=null;render();return}
   if(S.cvBk&&cvCanBk()&&(d.cvcell||d.cvwcol||d.cvday)){if(d.cvday){cvBkPick(d.cvday);return}if(d.cvwcol){if(e.target.closest('.cvtev'))return;const r=t.getBoundingClientRect();const h=7+Math.floor((e.clientY-r.top)/(CV.px||40)*2)/2;cvBkPick(d.cvwcol,cvHm(h))}else cvBkPick(d.cvcell);return}
@@ -2144,25 +2185,25 @@ document.addEventListener('click',async e=>{
   if('cvmt' in d){cvMtPop(t);return}
   if(d.cvwho){CV.who=CV.who===d.cvwho?'':d.cvwho;render();return}
   if('cvpplo' in d){const o=!(CV.pplo??(()=>{try{return localStorage.getItem('cl.cv.ppl')==='1'}catch(x){return false}})());CV.pplo=o;try{localStorage.setItem('cl.cv.ppl',o?'1':'0')}catch(x){}render();return}
-  if(d.cvhelp){const j=S.jobs[d.cvhelp];if(!j)return;CV.hp={jid:j.id,who:cvSplit(j.surveyHelpers)};cvHelpPop(t);return}
+  if(d.cvhelp){cvFlClose();const j=S.jobs[d.cvhelp];if(!j)return;CV.hp={jid:j.id,who:cvSplit(j.surveyHelpers)};cvHelpPop(t);return}
   if(d.cvhp&&CV.hp){const L=CV.hp.who,i=L.indexOf(d.cvhp);i<0?L.push(d.cvhp):L.splice(i,1);cvHelpPop(null);return}
   if('cvhadd' in d&&CV.hp){const x=document.getElementById('cvhx');const v=x&&x.value.trim().slice(0,40);if(v&&!CV.hp.who.includes(v))CV.hp.who.push(v);cvHelpPop(null);return}
   if('cvhsave' in d&&CV.hp){const o=CV.hp;CV.hp=null;cvClose();try{await w('jobs/'+o.jid,{surveyHelpers:o.who.join(', ').slice(0,200),updatedAt:Date.now()});toast('บันทึกคนไปด้วยแล้ว'+(cvCfg().on?' · Google อัปเดตตาม':''))}catch(x){}return}
-  if(d.cvlink){CV.lq='';cvLinkPop(d.cvlink,t);return}
+  if(d.cvlink){cvFlClose();CV.lq='';cvLinkPop(d.cvlink,t);return}
   if(d.cvlk){const ev=cvFind(CV.lnk);if(!ev||!ev.g)return;const j=S.jobs[d.cvlk];const id='gl'+cvHash(ev.g.id);
     try{await w('appts/'+id,{link:true,gid:ev.g.id,jobId:d.cvlk,gn:ev.n.slice(0,200),gd:ev.d,gend:cvEnd(ev),createdAt:Date.now(),createdBy:S.me.id||null},'set');cvClose();cvMark('jobs/'+d.cvlk);toast('ลิงก์กับงาน “'+((j&&j.title)||'')+'” แล้ว')}catch(x){}return}
   if(d.cvunl){const L0=(S.appts||{})[d.cvunl];cvClose();try{await w('appts/'+d.cvunl,null,'delete');if(L0&&L0.jobId)cvMark('jobs/'+L0.jobId);toast('ยกเลิกลิงก์แล้ว')}catch(x){}return}
   if(d.cvconv){const ev=cvFind(d.cvconv);if(!ev)return;cvClose();cvStart(ev.d<today()?today():ev.d,ev.tm||'10:00',null,{title:ev.n,allday:!ev.tm,end:ev.end||'',t2:ev.g&&ev.g.tm2||cvHm(Math.min(19.5,(cvH(ev.tm)||10)+1)),note:ev.g&&ev.g.desc||'',more:true});return}
   if(d.cvdel){const a=(S.appts||{})[d.cvdel];if(!a)return;cvClose();if(!(await confirmBox('ยกเลิกคิวนี้?',`“${a.title||''}” ${fd(a.d)}${cvCfg().on&&a.gs!==false?' · นัดใน Google จะถูกลบด้วย':''}`,'ยกเลิกคิว')))return;
     try{await w('appts/'+d.cvdel,{trashedAt:Date.now(),trashedBy:S.me.id||null});undoable('ยกเลิกคิวแล้ว',()=>w('appts/'+d.cvdel,{trashedAt:null,trashedBy:null}),'กู้คืนแล้ว')}catch(x){}return}
-  if(d.cvedit){const a=(S.appts||{})[d.cvedit];if(!a)return;cvStart(a.d<today()?today():a.d,a.tm||'10:00',null,{id:d.cvedit,title:a.title||'',ty:a.ty||'',c:a.c||'',allday:!a.tm,end:a.end||'',t1:a.tm||'10:00',t2:a.tm2||cvHm((cvH(a.tm)||10)+1),gs:a.gs!==false,place:a.place||'',tel:a.tel||'',map:a.map||'',who:(a.who||[]).slice(),note:a.note||'',more:true});if(a.d<today())CV.qc.d=a.d;return}
+  if(d.cvedit){cvFlClose();const a=(S.appts||{})[d.cvedit];if(!a)return;cvStart(a.d<today()?today():a.d,a.tm||'10:00',null,{id:d.cvedit,title:a.title||'',ty:a.ty||'',c:a.c||'',allday:!a.tm,end:a.end||'',t1:a.tm||'10:00',t2:a.tm2||cvHm((cvH(a.tm)||10)+1),gs:a.gs!==false,place:a.place||'',tel:a.tel||'',map:a.map||'',who:(a.who||[]).slice(),note:a.note||'',more:true});if(a.d<today())CV.qc.d=a.d;return}
   if(!CV.qc&&!['cvgadd','cvtadd','cvsyncall'].some(k=>k in d))return;
   if('cvtpo' in d){cvReadQc();CV.tpo=!CV.tpo;CV.tpq='';cvQcPop(null);return}
   if(d.cvtpk){cvReadQc();if(d.cvtpk==='sv'){const q=CV.qc;cvClose();CV.qc=null;cvBkOpen(q.d,q.t1);return}CV.qc.ty=d.cvtpk;CV.qc.c='';CV.tpo=null;cvQcPop(null);return}
   if('cvtpn' in d){cvReadQc();const n=CV.tpq.trim();if(!n)return;const T=cvT(),id='u'+Date.now().toString(36);const grp=T.groups.find(g=>g.id==='off')?'off':(T.groups[0]||{}).id||'off';
     const nt={groups:T.groups.slice(),types:[...T.types,{id,n:n.slice(0,40),c:cvNextColor(),g:grp}]};CV.qc.ty=id;CV.qc.c='';CV.tpo=null;CV.tpq='';await cvSaveTypes(nt);cvQcPop(null);toast(`เพิ่มประเภท “${n}” แล้ว`);return}
   if(d.cvsw){cvReadQc();const t2=cvTY()[CV.qc.ty];CV.qc.c=t2&&t2.c===d.cvsw?'':d.cvsw;cvQcPop(null);return}
-  if('cvmore' in d){cvReadQc();CV.qc.more=true;cvQcPop(null);return}
+  if('cvmore' in d){cvReadQc();CV.qc.more=true;if(document.getElementById('cvfl')?.classList.contains('show')){CV.qc.dock=1;cvFlClose();if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.pr=()=>cvQcPop(null);CV.pr.k='qc';render();return}cvQcPop(null);return}
   if('cvsave' in d){cvSave();return}
   if(d.cvpp){cvReadQc();const L=CV.qc.who,i=L.indexOf(d.cvpp);i<0?L.push(d.cvpp):L.splice(i,1);cvQcPop(null);return}
   if('cvaddp' in d){cvReadQc();const x=document.getElementById('cvqx');const v=x&&x.value.trim();if(v&&!CV.qc.who.includes(v))CV.qc.who.push(v.slice(0,40));cvQcPop(null);return}
@@ -2187,6 +2228,10 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
     if(on&&!cvCfg().on&&!(await confirmBox('เปิดส่งนัดขึ้น Google?',`ตั้งแต่ ${fd(from)} นัดสำรวจ ติดตั้ง และคิวอื่นที่จอง/แก้ในเว็บ จะขึ้นในปฏิทิน Tasks EN Team ให้อัตโนมัติ (ทุกคนในกลุ่มอีเมลเห็น)`,'เปิดส่ง','pri'))){t.checked=false;return}
     try{await w('config/gcal',{on,from,updatedAt:Date.now(),by:S.me.id||null},'set');toast(on?'เปิดส่งขึ้น Google แล้ว':'ปิดส่งขึ้น Google แล้ว');cvMtPop(null)}catch(x){}return}
 });
+document.addEventListener('keydown',e=>{const fl=document.getElementById('cvfl');if(!fl||!fl.classList.contains('show')||!fl.contains(e.target)&&e.key!=='Escape')return;
+  if(e.key==='Escape'){if(CV.tpo){CV.tpo=null;cvReadQc();cvQcPop(null)}else cvClose();e.stopImmediatePropagation();return}
+  if(e.target.id==='cvtps'&&e.key==='Enter'){e.preventDefault();const b=fl.querySelector('[data-cvtpn]')||fl.querySelector('[data-cvtpk]');if(b)b.click();e.stopImmediatePropagation();return}
+  if(e.target.id==='cvqt'&&e.key==='Enter'){e.preventDefault();cvSave();e.stopImmediatePropagation()}},true);
 document.addEventListener('keydown',e=>{const p=document.getElementById('cvpop');if(!p||!p.classList.contains('show'))return;
   if(e.target.id==='cvtps'&&e.key==='Enter'){e.preventDefault();const b=p.querySelector('[data-cvtpn]')||p.querySelector('[data-cvtpk]');if(b)b.click();return}
   if(e.target.id==='cvqt'&&e.key==='Enter'){e.preventDefault();cvSave();return}
