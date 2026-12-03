@@ -2526,3 +2526,4 @@ main#app:focus{outline:none}
 .dbars .dbw>small{white-space:nowrap;display:flex;justify-content:center}
 /* 2 ธ.ค. (polish): มือถือแสดงชื่อเดือนเว้นเดือน — นับจากเดือนล่าสุด เพื่อให้เดือนปัจจุบันมีป้ายเสมอ (เดิมซ่อนเดือนปัจจุบัน) */
 @media (max-width:640px){.dbw:nth-child(even) small{visibility:visible}.dbw:nth-last-child(even) small{visibility:hidden}}
+.cvpn .cvwkh{margin-top:0}
