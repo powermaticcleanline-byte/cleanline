@@ -494,6 +494,18 @@ aside nav{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),trans
 #clg.cs .cs-ft svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
 @media (max-width:520px){#clg.cs .cs-card{padding:30px 22px 24px;border-radius:28px}#clg.cs .cs-clock{font-size:62px}}
 @media (prefers-reduced-motion:reduce){#clg.cs .cs-field,#clg.cs .cs-glint,#clg.cs .cs-sun,#clg.cs .cs-card{animation:none}}
+/* สรุปอุปกรณ์ (3 ธ.ค.) */
+.eqbar{align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}.eqpl{display:flex;align-items:center;gap:8px;font-weight:600}.eqpl select{width:auto}
+.eqs{margin-bottom:16px}
+table.eqt td.r,table.eqt th.r{text-align:right;font-variant-numeric:tabular-nums}table.eqt td.r0{color:var(--m2);width:56px;font-variant-numeric:tabular-nums}
+table.eqt td.z{color:var(--m2)}table.eqm td,table.eqm th{white-space:nowrap}
+.eqbw{min-width:160px}.eqbw small{margin-left:8px}.eqb{display:inline-block;vertical-align:middle;width:110px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.eqb i{display:block;height:100%;border-radius:99px;background:var(--leaf)}
+.eqd{font-weight:600;font-variant-numeric:tabular-nums;color:var(--m)}.eqd.up{color:var(--leaf)}.eqd.dn{color:var(--warnc)}
+.eqhot{color:var(--sun);font-weight:700}
+.eqx summary{cursor:pointer;list-style-position:inside}.eqx[open] summary{margin-bottom:6px}
+.eql{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}.eql li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+table.eqt th{white-space:nowrap}@media (max-width:900px){table.eqt{min-width:680px}table.eqt td{white-space:nowrap}.eql li{white-space:normal}}
+.eqwarn{margin:14px 0 0;color:var(--sun)}.eqwarn details{display:inline}.eqwarn summary{display:inline;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--t)}.eqwarn .eql{color:var(--t)}
 </style>
 </head>
 <body>
@@ -524,9 +536,9 @@ const QUEUE = [['regular','ประจำ'],['approval','ต้องขออ�
 const COLN = {jobs:'งาน',customers:'ลูกค้า',sites:'ไซต์',products:'สินค้า',members:'ผู้ใช้',services:'งานบริการ',messages:'ข้อความ',photos:'รูป',meters:'มิเตอร์',config:'ตั้งค่า',jobnos:'เลขใบงาน',forms:'แบบฟอร์ม',articles:'บทความ'};
 const FN = {name:'ชื่อ',phone:'เบอร์',role:'บทบาท',team:'ทีม',status:'สถานะ',title:'ชื่องาน',stage:'ขั้นงาน',history:'ประวัติ',surveyTeam:'ทีมสำรวจ',surveyor:'ผู้สำรวจ',supervisor:'ผู้คุมงาน',installTeam:'ทีมติดตั้ง',jobNo:'เลขใบงาน',queueDate:'วันนัด',queueTime:'เวลานัด',installDate:'วันติดตั้ง',sv:'ขั้นย่อยสำรวจ',request:'ความต้องการลูกค้า',proposals:'ที่เสนอ',equipment:'อุปกรณ์ที่ติด',checkins:'เช็กอิน',file:'ไฟล์',text:'ข้อความ',kind:'ประเภท',folderId:'โฟลเดอร์',folderUrl:'โฟลเดอร์'};
 const ACT = {new:'เพิ่ม',edit:'แก้ไข',del:'ลบ',login:'เข้าสู่ระบบ',import:'บันทึกรวด'};
-const TABS = [['home','ภาพรวม'],['users','ผู้ใช้และสิทธิ์'],['staff','รวมรายชื่อพนักงาน'],['docs','เอกสาร'],['cat','แคตตาล็อกสินค้า'],['price','ราคาวิเคราะห์โหลด'],['gdup','จับคู่นัด Google'],['logs','บันทึกการใช้งาน'],['backup','สำรอง / กู้ข้อมูล'],['system','ระบบ']];
+const TABS = [['home','ภาพรวม'],['eq','สรุปอุปกรณ์'],['users','ผู้ใช้และสิทธิ์'],['staff','รวมรายชื่อพนักงาน'],['docs','เอกสาร'],['cat','แคตตาล็อกสินค้า'],['price','ราคาวิเคราะห์โหลด'],['gdup','จับคู่นัด Google'],['logs','บันทึกการใช้งาน'],['backup','สำรอง / กู้ข้อมูล'],['system','ระบบ']];
 const TGRP = {users:'คนในระบบ',docs:'ข้อมูล',logs:'ระบบ'};
-const TIC = {staff:'<circle cx="12" cy="7" r="3"/><path d="M6 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M4.5 11.5a2.3 2.3 0 1 1 1-4.4M19.5 11.5a2.3 2.3 0 1 0-1-4.4"/>',gdup:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',cat:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',price:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',logs:'<path d="M4 6h16M4 12h16M4 18h10"/>',backup:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',system:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+const TIC = {eq:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',staff:'<circle cx="12" cy="7" r="3"/><path d="M6 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M4.5 11.5a2.3 2.3 0 1 1 1-4.4M19.5 11.5a2.3 2.3 0 1 0-1-4.4"/>',gdup:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',cat:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',price:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',logs:'<path d="M4 6h16M4 12h16M4 18h10"/>',backup:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',system:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'};
 const ic = k => `<svg class="ic" viewBox="0 0 24 24">${TIC[k]||''}</svg>`;
 /* เอกสาร (แบบฟอร์ม) และแคตตาล็อก — ช่องเหมือนเว็บแอดมินเดิม */
@@ -613,15 +625,19 @@ async function gLink(g,jobId){await S.db.doc('appts/gl'+gHash(g.id)).set({link:t
 const gFind=gid=>{const D=S.gcal[gMonth()];return D&&D.ev?D.ev.find(x=>x.id===gid):null};
 
 /* ---------- หน้าจอ ---------- */
+/* หัวหน้าจัดงาน (3 ธ.ค.): เข้า Console ได้เฉพาะหน้าสรุปอุปกรณ์ · ข้อมูลอื่นตัวกลางกันไว้ที่ฝั่งเซิร์ฟเวอร์อยู่แล้ว */
+const isSys=()=>!!(S.me&&S.me.role==='sysadmin');
+const myTabs=()=>isSys()?TABS:TABS.filter(([k])=>k==='eq');
 function render(){
+  if(!myTabs().some(([k])=>k===S.tab))S.tab=myTabs()[0][0];
   const pend=Object.keys(S.joinreq).length;
-  $('#nav').innerHTML=TABS.map(([k,l])=>`${TGRP[k]?`<div class="grp">${TGRP[k]}</div>`:''}<button data-tab="${k}" class="${S.tab===k?'on':''}"><svg viewBox="0 0 24 24">${TIC[k]}</svg>${l}${k==='users'&&pend?`<span class="n">${pend}</span>`:''}${k==='price'&&prDirty()?'<span class="n s" title="มีราคาที่ยังไม่ได้บันทึก">!</span>':''}</button>`).join('');
+  $('#nav').innerHTML=myTabs().map(([k,l])=>`${TGRP[k]?`<div class="grp">${TGRP[k]}</div>`:''}<button data-tab="${k}" class="${S.tab===k?'on':''}"><svg viewBox="0 0 24 24">${TIC[k]}</svg>${l}${k==='users'&&pend?`<span class="n">${pend}</span>`:''}${k==='price'&&prDirty()?'<span class="n s" title="มีราคาที่ยังไม่ได้บันทึก">!</span>':''}</button>`).join('');
   const bk0=S.backups&&S.backups[0],onl=new Set(Object.values(S.logs).filter(l=>l&&l.at>Date.now()-15*6e4&&l.by!==S.me.id).map(l=>l.by)).size;
-  $('#me').innerHTML=`<div class="sb-sys"><div><span>ตัวกลาง</span><b>${S.health?esc(S.health.version):'—'}</b></div><div><span>สำรองล่าสุด</span><b>${bk0?hm(bk0.at):'—'}</b></div><div><span>ออนไลน์</span><b>${onl} คน</b></div></div>
-   <div class="sb-me">${S.me.picture?`<img class="sb-av" src="${esc(S.me.picture)}" alt="" onerror="this.outerHTML='<span class=sb-av>${esc(ini(S.me.name))}</span>'">`:`<span class="sb-av">${esc(ini(S.me.name))}</span>`}<div><b>${esc(S.me.name)}</b><span class="em">ผู้ดูแลระบบ</span></div></div>
+  $('#me').innerHTML=`${isSys()?'':'<!--'}<div class="sb-sys"><div><span>ตัวกลาง</span><b>${S.health?esc(S.health.version):'—'}</b></div><div><span>สำรองล่าสุด</span><b>${bk0?hm(bk0.at):'—'}</b></div><div><span>ออนไลน์</span><b>${onl} คน</b></div></div>${isSys()?'':'-->'}
+   <div class="sb-me">${S.me.picture?`<img class="sb-av" src="${esc(S.me.picture)}" alt="" onerror="this.outerHTML='<span class=sb-av>${esc(ini(S.me.name))}</span>'">`:`<span class="sb-av">${esc(ini(S.me.name))}</span>`}<div><b>${esc(S.me.name)}</b><span class="em">${isSys()?'ผู้ดูแลระบบ':esc(ROLE[S.me.role]||'')}</span></div></div>
    <div class="sb-act"><a href="index.html" class="sb-b" title="เปิด Management"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="tx">เปิด Management</span></a><button id="out" class="sb-b sb-out" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></div>`;
   const M=$('#main');M.classList.toggle('fx',!!S.fx);
-  M.innerHTML=({staff:vStaff,gdup:vGdup,home:vHome,users:vUsers,docs:vDocs,cat:vCat,price:vPrice,logs:vLogs,backup:vBackup,system:vSystem})[S.tab]();
+  M.innerHTML=({eq:vEq,staff:vStaff,gdup:vGdup,home:vHome,users:vUsers,docs:vDocs,cat:vCat,price:vPrice,logs:vLogs,backup:vBackup,system:vSystem})[S.tab]();
   /* ตารางกว้างกว่าจอ (มือถือ): ให้เลื่อนในกรอบของตารางเอง ไม่ให้ทั้งหน้าเลื่อนซ้ายขวา */
   M.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.before(w);w.append(t)});
   /* ช่องที่ไม่มีชื่อ: ตั้งชื่อให้โปรแกรมอ่านจอจากหัวคอลัมน์ ข้อความในช่อง หรือตัวเลือกแรก */
@@ -1099,9 +1115,88 @@ function hideTip(){if(tipEl){tipEl.remove();tipEl=null}}
 document.addEventListener('mouseover',e=>{const d=e.target.closest&&e.target.closest('.dot');if(d)showTip(d);else hideTip()});
 document.addEventListener('focusin',e=>{const d=e.target.closest&&e.target.closest('.dot');if(d)showTip(d)});
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dot');if(d)showTip(d)},true);
+/* ---------- สรุปอุปกรณ์ (3 ธ.ค.) · ข้อมูลหลังติดตั้ง + ของที่ต้องใช้ในงานที่ตกลงแล้ว สำหรับคุยเรื่อง Stock ----------
+ * ติดตั้งแล้ว = มีวันที่ติดตั้งเสร็จ (equipment.commissionDate) หรืองานขั้น 7 ขึ้นไปที่มีวันติดตั้ง
+ * รอติดตั้ง  = งานที่ยังเปิดอยู่ ลูกค้าตกลงแล้ว (มีวันที่ตกลง หรือขั้น 5 ขึ้นไป) แต่ยังไม่ติดตั้งเสร็จ · ใช้ของตามแบบที่ 1 ของใบเสนอ */
+const EQ_P=[['3','3 เดือน'],['6','6 เดือน'],['12','12 เดือน'],['y','ปีนี้'],['all','ทั้งหมด']];
+const eqToday=()=>isoOf(new Date());
+const eqAdd=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return isoOf(d)};
+const eqMAdd=(k,n)=>{const d=new Date(k.slice(0,7)+'-01T00:00:00');d.setMonth(d.getMonth()+n);return isoOf(d)};
+const eqLive=j=>j&&!j.trashedAt&&!['cancelled','lost'].includes(j.status);
+const eqDoneDate=j=>{const e=j.equipment||{};return e.commissionDate||(+j.stage>=7?(j.installEnd||j.installDate||''):'')};
+const eqNum=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)&&n>0?n:0};
+const eqName=v=>String(v||'').trim();
+function eqRange(p){const t=eqToday();if(p==='all')return ['0000-00-00',t,null];if(p==='y')return [t.slice(0,4)+'-01-01',t,[(+t.slice(0,4)-1)+'-01-01',eqAdd(t.slice(0,4)+'-01-01',-1)]];
+  const m=+p,a=eqMAdd(t,-(m-1)).slice(0,8)+'01';return [a,t,[eqMAdd(a,-m),eqAdd(a,-1)]]}
+function eqCatOf(model){const m=eqName(model).toLowerCase();if(!m)return null;return Object.values(S.products||{}).find(p=>String(p.model||'').trim().toLowerCase()===m)||null}
+function eqInvUnits(e){const L=[];if(eqName(e.model))L.push(eqName(e.model));(Array.isArray(e.units)?e.units.slice(1):[]).forEach(u=>{if(eqName(u&&u.model))L.push(eqName(u.model))});return L}
+function eqData(p){const [a,b,prev]=eqRange(p),t=eqToday(),J=Object.entries(S.jobs||{}).map(([id,j])=>({id,...j})).filter(eqLive);
+  const done=J.map(j=>({j,d:eqDoneDate(j)})).filter(x=>x.d);
+  const inR=(x,r)=>r&&x.d>=r[0]&&x.d<=r[1];
+  const cur=done.filter(x=>inR(x,[a,b])),old=prev?done.filter(x=>inR(x,prev)):[];
+  const inv=new Map(),invOld=new Map(),acc=new Map();let units=0,panels=0,noModel=[];
+  const add=(M,k,n,jid)=>{const r=M.get(k)||{n:0,jobs:new Set()};r.n+=n;if(jid)r.jobs.add(jid);M.set(k,r)};
+  cur.forEach(({j})=>{const e=j.equipment||{},U=eqInvUnits(e);if(!U.length)noModel.push(j);U.forEach(m=>{add(inv,m,1,j.id);units++});panels+=eqNum(e.panels);
+    if(eqName(e.meter))add(acc,'Smart meter · '+eqName(e.meter),1,j.id);if(eqName(e.ct))add(acc,'CT · '+eqName(e.ct),1,j.id)});
+  old.forEach(({j})=>eqInvUnits(j.equipment||{}).forEach(m=>add(invOld,m,1)));
+  /* รอติดตั้ง */
+  const pend=J.filter(j=>(j.status||'active')==='active'&&!eqDoneDate(j)&&(j.agreedDate||+j.stage>=5));
+  const need=new Map(),d30=eqAdd(t,30);
+  const want=(kind,model,qty,j)=>{model=eqName(model);if(!model)return;const q=eqNum(qty)||1,k=kind+'|'+model,r=need.get(k)||{kind,model,n:0,soon:0,later:0,nodate:0,jobs:[]};
+    r.n+=q;const d=j.installDate||'';if(!d)r.nodate+=q;else if(d<=d30)r.soon+=q;else r.later+=q;r.jobs.push({j,q,d});need.set(k,r)};
+  let pendNoModel=[];
+  pend.forEach(j=>{if(!eqName(j.proposedModel))pendNoModel.push(j);want('อินเวอร์เตอร์',j.proposedModel,j.inverterQty,j);want('แบตเตอรี่',j.proposedBatteryModel,j.proposedBatteryQty,j);want('แผงโซลาร์',j.proposedPanelModel,j.proposedPanelQty,j)});
+  /* รายเดือน 12 เดือนล่าสุด · 5 รุ่นที่ติดตั้งมากที่สุดในช่วงนี้ */
+  const top=[...inv].sort((x,y)=>y[1].n-x[1].n).slice(0,5).map(x=>x[0]);
+  const months=[...Array(12)].map((_,i)=>eqMAdd(t,i-11).slice(0,7));
+  const mon=months.map(m=>{const r={m,tot:0,by:{}};done.filter(x=>x.d.slice(0,7)===m).forEach(({j})=>eqInvUnits(j.equipment||{}).forEach(md=>{r.tot++;r.by[md]=(r.by[md]||0)+1}));return r});
+  return {a,b,prev,cur,inv,invOld,acc,units,panels,noModel,pend,need,pendNoModel,top,mon}}
+const eqThM=m=>{const d=new Date(m+'-01T00:00:00');return d.toLocaleDateString('th-TH',{month:'short',year:'2-digit'})};
+const eqThD=k=>k?new Date(k+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
+const eqN=n=>Number(n||0).toLocaleString('th-TH');
+function vEq(){const p=S.eqp||'12',D=eqData(p),pl=(EQ_P.find(x=>x[0]===p)||[])[1];
+  const invL=[...D.inv].sort((x,y)=>y[1].n-x[1].n),max=invL.length?invL[0][1].n:1;
+  const tr=(m,n)=>{if(!D.prev)return '';const o=(D.invOld.get(m)||{n:0}).n;if(!o&&!n)return '';const df=n-o;return `<span class="eqd ${df>0?'up':df<0?'dn':''}" title="ช่วงก่อนหน้า ${o} เครื่อง">${df>0?'+'+df:df<0?df:'เท่าเดิม'}</span>`};
+  const kinds=['อินเวอร์เตอร์','แบตเตอรี่','แผงโซลาร์'],NL=[...D.need.values()].sort((x,y)=>kinds.indexOf(x.kind)-kinds.indexOf(y.kind)||y.n-x.n);
+  const brand=m=>{const c=eqCatOf(m);return c&&c.brand?`<small class="mut">${esc(c.brand)}</small>`:''};
+  const jobLine=x=>`<li><b>${esc(x.j.title||x.j.jobNo||x.j.id)}</b><span class="mut">${x.q} ชิ้น · ${x.d?'ติดตั้ง '+eqThD(x.d):'ยังไม่มีวันติดตั้ง'}${x.j.jobNo?' · '+esc(x.j.jobNo):''}</span></li>`;
+  return `<h1>สรุปอุปกรณ์</h1><p class="lead">รุ่นไหนติดตั้งไปเท่าไร และงานที่ลูกค้าตกลงแล้วต้องใช้ของอะไรอีก ใช้คุยเรื่องสั่งของและ Stock</p>
+  <div class="row eqbar"><label class="eqpl">ช่วงเวลา <select id="eqp">${EQ_P.map(([k,l])=>`<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></label>
+    <span class="mut">${p==='all'?'ทุกงานที่มีในระบบ':eqThD(D.a)+' – '+eqThD(D.b)}</span><span class="sp"></span><button class="btn l sm" data-eqcsv="1">ดาวน์โหลด Excel</button></div>
+  <div class="grid eqs"><div class="stat"><b>${eqN(D.cur.length)}</b><span>งานติดตั้งเสร็จ</span></div><div class="stat"><b>${eqN(D.units)}</b><span>อินเวอร์เตอร์ (เครื่อง)</span></div>
+    <div class="stat"><b>${eqN(D.panels)}</b><span>แผงโซลาร์ (แผ่น)</span></div><div class="stat"><b>${eqN(D.pend.length)}</b><span>งานตกลงแล้ว รอติดตั้ง</span></div></div>
+  <section class="card"><div class="hx"><h2>รุ่นอินเวอร์เตอร์ที่ติดตั้ง · ${esc(pl)}</h2><span class="sp"></span>${D.prev?'<span class="mut">ตัวเลขสีเทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน</span>':''}</div>
+   ${invL.length?`<table class="eqt"><thead><tr><th>อันดับ</th><th>รุ่น</th><th class="r">เครื่อง</th><th class="r">งาน</th><th>สัดส่วน</th><th class="r">เทียบช่วงก่อน</th></tr></thead><tbody>
+   ${invL.map(([m,r],i)=>`<tr><td class="r0">${i+1}</td><td><b>${esc(m)}</b> ${brand(m)}</td><td class="r"><b>${eqN(r.n)}</b></td><td class="r">${eqN(r.jobs.size)}</td><td class="eqbw"><span class="eqb"><i style="width:${Math.max(4,Math.round(r.n/max*100))}%"></i></span><small class="mut">${Math.round(r.n/Math.max(1,D.units)*100)}%</small></td><td class="r">${tr(m,r.n)}</td></tr>`).join('')}</tbody></table>`
+   :`<div class="empty">ยังไม่มีงานที่ติดตั้งเสร็จในช่วงนี้</div>`}
+   ${D.noModel.length?`<p class="eqwarn">มี ${D.noModel.length} งานที่ติดตั้งเสร็จแต่ยังไม่ได้กรอกรุ่นอินเวอร์เตอร์ จึงไม่ถูกนับในตารางนี้ <details><summary>ดูรายชื่องาน</summary><ul class="eql">${D.noModel.map(j=>`<li><b>${esc(j.title||j.jobNo||j.id)}</b><span class="mut">${eqThD(eqDoneDate(j))}</span></li>`).join('')}</ul></details></p>`:''}
+  </section>
+  <section class="card"><div class="hx"><h2>ต้องเตรียมของ · งานที่ตกลงแล้ว รอติดตั้ง</h2><span class="sp"></span><span class="mut">นับตามแบบที่ 1 ของใบเสนอ · ไม่ขึ้นกับช่วงเวลาที่เลือก</span></div>
+   ${NL.length?`<table class="eqt"><thead><tr><th>ประเภท</th><th>รุ่น</th><th class="r">ต้องใช้ทั้งหมด</th><th class="r">ติดตั้งใน 30 วัน</th><th class="r">หลังจากนั้น</th><th class="r">ยังไม่มีวัน</th></tr></thead><tbody>
+   ${NL.map(r=>`<tr><td>${esc(r.kind)}</td><td><details class="eqx"><summary><b>${esc(r.model)}</b> ${brand(r.model)}</summary><ul class="eql">${r.jobs.sort((x,y)=>(x.d||'9').localeCompare(y.d||'9')).map(jobLine).join('')}</ul></details></td><td class="r"><b>${eqN(r.n)}</b></td><td class="r ${r.soon?'eqhot':''}">${eqN(r.soon)}</td><td class="r">${eqN(r.later)}</td><td class="r">${eqN(r.nodate)}</td></tr>`).join('')}</tbody></table>`
+   :`<div class="empty">ไม่มีงานที่ตกลงแล้วและรอติดตั้ง</div>`}
+   ${D.pendNoModel.length?`<p class="eqwarn">มี ${D.pendNoModel.length} งานที่ตกลงแล้วแต่ใบเสนอยังไม่ระบุรุ่นอินเวอร์เตอร์ <details><summary>ดูรายชื่องาน</summary><ul class="eql">${D.pendNoModel.map(j=>`<li><b>${esc(j.title||j.jobNo||j.id)}</b><span class="mut">${j.installDate?'ติดตั้ง '+eqThD(j.installDate):'ยังไม่มีวันติดตั้ง'}</span></li>`).join('')}</ul></details></p>`:''}
+  </section>
+  <section class="card"><div class="hx"><h2>ติดตั้งรายเดือน · 12 เดือนล่าสุด</h2><span class="sp"></span><span class="mut">จำนวนอินเวอร์เตอร์ · แยก ${D.top.length} รุ่นที่ติดตั้งมากที่สุดในช่วงที่เลือก</span></div>
+   <table class="eqt eqm"><thead><tr><th>เดือน</th>${D.top.map(m=>`<th class="r">${esc(m)}</th>`).join('')}<th class="r">รุ่นอื่น</th><th class="r">รวม</th></tr></thead><tbody>
+   ${D.mon.slice().reverse().map(r=>{const o=r.tot-D.top.reduce((s,m)=>s+(r.by[m]||0),0);return `<tr><td>${eqThM(r.m)}</td>${D.top.map(m=>`<td class="r ${r.by[m]?'':'z'}">${r.by[m]||'–'}</td>`).join('')}<td class="r ${o?'':'z'}">${o||'–'}</td><td class="r"><b>${r.tot||'–'}</b></td></tr>`}).join('')}</tbody></table></section>
+  ${D.acc.size?`<section class="card"><div class="hx"><h2>อุปกรณ์ประกอบที่ติดตั้ง · ${esc(pl)}</h2></div><table class="eqt"><thead><tr><th>รายการ</th><th class="r">จำนวน</th></tr></thead><tbody>${[...D.acc].sort((x,y)=>y[1].n-x[1].n).map(([k,r])=>`<tr><td>${esc(k)}</td><td class="r"><b>${eqN(r.n)}</b></td></tr>`).join('')}</tbody></table></section>`:''}`}
+/* ดาวน์โหลด: ไฟล์ CSV (เปิดใน Excel ได้ ภาษาไทยไม่เพี้ยน) */
+function eqCsv(){const p=S.eqp||'12',D=eqData(p),pl=(EQ_P.find(x=>x[0]===p)||[])[1],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
+  L.push([q('สรุปอุปกรณ์ CLEANLINE'),q('ช่วง '+pl+(p==='all'?'':' ('+D.a+' ถึง '+D.b+')')),q('ดึงเมื่อ '+new Date().toLocaleString('th-TH'))].join(','),'');
+  L.push(q('รุ่นอินเวอร์เตอร์ที่ติดตั้ง'));L.push(['อันดับ','รุ่น','ยี่ห้อ','เครื่อง','งาน','ช่วงก่อนหน้า (เครื่อง)'].map(q).join(','));
+  [...D.inv].sort((x,y)=>y[1].n-x[1].n).forEach(([m,r],i)=>{const c=eqCatOf(m);L.push([i+1,m,c&&c.brand||'',r.n,r.jobs.size,D.prev?(D.invOld.get(m)||{n:0}).n:''].map(q).join(','))});
+  L.push('',q('ต้องเตรียมของ งานที่ตกลงแล้ว รอติดตั้ง (ตามแบบที่ 1 ของใบเสนอ)'));L.push(['ประเภท','รุ่น','ต้องใช้ทั้งหมด','ติดตั้งใน 30 วัน','หลังจากนั้น','ยังไม่มีวัน'].map(q).join(','));
+  [...D.need.values()].forEach(r=>L.push([r.kind,r.model,r.n,r.soon,r.later,r.nodate].map(q).join(',')));
+  L.push('',q('รายงานแยกงาน (รอติดตั้ง)'));L.push(['ประเภท','รุ่น','จำนวน','งาน','เลขงาน','วันติดตั้ง'].map(q).join(','));
+  [...D.need.values()].forEach(r=>r.jobs.forEach(x=>L.push([r.kind,r.model,x.q,x.j.title||'',x.j.jobNo||'',x.d||''].map(q).join(','))));
+  L.push('',q('ติดตั้งรายเดือน (อินเวอร์เตอร์)'));L.push(['เดือน',...D.top,'รุ่นอื่น','รวม'].map(q).join(','));
+  D.mon.forEach(r=>{const o=r.tot-D.top.reduce((s,m)=>s+(r.by[m]||0),0);L.push([r.m,...D.top.map(m=>r.by[m]||0),o,r.tot].map(q).join(','))});
+  const b=new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cleanline-equipment-'+eqToday()+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('ดาวน์โหลดแล้ว')}
+try{S.eqp=localStorage.getItem('cl.eqp')||''}catch(x){}
 /* ค้นหาด่วน (Ctrl+K / ⌘K) */
 const PAL_ACT=[['สำรองข้อมูลตอนนี้','backup'],['ปิดปรับปรุงระบบ','system'],['ตรวจสิทธิ์โฟลเดอร์ Drive','users'],['นำเข้าราคาจาก Excel','price']];
-function palItems(q){q=q.trim().toLowerCase();const it=[...TABS.map(([k,l])=>({t:l,k,sub:'เมนู'})),...PAL_ACT.map(([t,k])=>({t,k,sub:'คำสั่ง'})),
+function palItems(q){q=q.trim().toLowerCase();if(!isSys()){const it=myTabs().map(([k,l])=>({t:l,k,sub:'เมนู'}));return q?it.filter(x=>x.t.toLowerCase().includes(q)):it}const it=[...TABS.map(([k,l])=>({t:l,k,sub:'เมนู'})),...PAL_ACT.map(([t,k])=>({t,k,sub:'คำสั่ง'})),
   ...Object.values(S.members).map(m=>({t:m.name||m.email,k:'users',sub:(ROLE[m.role]||'ผู้ดูแลระบบ')})),...Object.values(S.joinreq).map(r=>({t:(r.name||r.email)+' (รออนุมัติ)',k:'users',sub:'คำขอ'}))];
   return (q?it.filter(x=>(x.t+' '+x.sub).toLowerCase().includes(q)):it).slice(0,12)}
 let palI=0;
@@ -1190,6 +1285,7 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-tab]'); if(!t) return;
   const d=t.dataset;
   if(d.tab){goTab(d.tab);return}
+  if(d.eqcsv){eqCsv();return}
   if(d.gm){const x=new Date(gMonth()+'T00:00:00');x.setMonth(x.getMonth()+ +d.gm);S.gm=isoOf(x);gLoad();return}
   if(d.greload!==undefined){gLoad(true);return}
   if(d.glink){const g=gFind(d.glink);if(!g)return;const r=gRows().rows.find(x=>x.g.id===g.id);const jid=S.gpick[g.id]||(r&&r.c[0].id);if(!jid)return;await run(()=>gLink(g,jid),'ลิงก์แล้ว');return}
@@ -1248,6 +1344,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==='eqp'){S.eqp=t.value;try{localStorage.setItem('cl.eqp',t.value)}catch(x){}render();return}
   const set=(id,k,v)=>{S.edit[id]={...(S.edit[id]||{}),[k]:v};render()};
   if(d.gsel){S.gpick[d.gsel]=t.value;return}
   if(d.ppshow){await ppSave({show:{...ppCfg().show,[d.ppshow]:t.checked}},(t.checked?'แสดง ':'ซ่อน ')+d.ppshow+(t.checked?' ในคิวแล้ว':' จากคิวแล้ว'));return}
@@ -1291,6 +1388,7 @@ CLGDB.connect('console').then(({db,me})=>{
   S.db=db;S.me=me;$('#app').hidden=false;
   const live=(col)=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());S[col]=o;if(col==='logs')pulseNew();
     const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&a.closest('main'))return; render()},e=>toast(e.message,true));
+  if(me.role!=='sysadmin'){live('products');live('jobs');render();return}
   live('members');live('joinreq');live('logs');live('forms');live('products');live('config');live('pricing');live('jobs');live('appts');live('customers');live('sites');
   render();loadHealth(true);loadBackups();
 }).catch(e=>{document.body.insertAdjacentHTML('beforeend',`<p style="padding:40px;text-align:center">${esc(e.message)}</p>`)});

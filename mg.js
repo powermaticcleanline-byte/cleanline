@@ -566,6 +566,7 @@ function render(){
 }
 const APPS=[
  {name:'CADabra',desc:'วาดผังแผงและแบบ SLD',href:()=>CADABRA,icon:'cad',bg:'#16171a',fg:'#dcfce7',draw:true},
+ {name:'สรุปอุปกรณ์',desc:'รุ่นขายดี · ของที่ต้องเตรียม',href:()=>'console.html',icon:'layers',bg:'#eaf6dd',fg:'#3d7a12',eq:true}, /* 3 ธ.ค.: หน้าสรุปอุปกรณ์ใน Console · ผู้ดูแลระบบ + หัวหน้าจัดงาน */
  {name:'EV Charger',desc:'กำลังพัฒนา',icon:'bolt',bg:'#eef0f3',fg:'#9a9ca3',soon:true}];
 let stickObs=null;
 function setupStick(){
@@ -577,7 +578,7 @@ function setupStick(){
 function mountApps(){
   const w=$('#appw');if(!w)return;
   w.innerHTML=`<button class="appbtn" id="appbtn" aria-label="เครื่องมือ" aria-haspopup="true" aria-expanded="${!!S.apps}" title="เครื่องมือ">${'<i></i>'.repeat(9)}</button>
-    ${S.apps?`<div class="apppan" role="menu" aria-label="เครื่องมือ"><div class="apph">เครื่องมือของแผนก</div><div class="appg">${APPS.filter(a=>!a.draw||canDraw()).map(a=>a.soon
+    ${S.apps?`<div class="apppan" role="menu" aria-label="เครื่องมือ"><div class="apph">เครื่องมือของแผนก</div><div class="appg">${APPS.filter(a=>(!a.draw||canDraw())&&(!a.eq||['sysadmin','dispatch'].includes(S.me&&S.me.role))).map(a=>a.soon
       ?`<span class="appi soon" aria-disabled="true"><span class="ic" style="background:${a.bg}">${svg(a.icon,a.fg,2)}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>`
       :`<a class="appi" role="menuitem" href="${esc(a.href())}" target="_blank" rel="noopener"><span class="ic" style="background:${a.bg}">${svg(a.icon,a.fg,2)}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></a>`).join('')}</div></div>`:''}`;
 }
