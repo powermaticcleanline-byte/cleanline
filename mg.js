@@ -231,6 +231,8 @@ function celebrate(t,sub){document.getElementById('cele')?.remove();const rm=mat
   document.body.insertAdjacentHTML('beforeend',`<div id="cele" role="status"><div class="cf">${cf}</div><span class="ceok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>${esc(t)}</b><span>${esc(sub)}</span></div></div>`);
   const el=document.getElementById('cele');el.onclick=()=>el.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)},3800)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-undo]'))doUndo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eqrp],[data-eqrcsv],[data-eqrpdf]');if(!b)return;const d=b.dataset;
+  if(d.eqrp){S.eqrp=d.eqrp;try{localStorage.setItem('cl.eqrp',d.eqrp)}catch(x){}render();return}if(d.eqrcsv){eqrCsv();return}if(d.eqrpdf){eqrPrint()}});
 /* เว็บกลางนี้เป็นของแอดมินเท่านั้น: เซลส์ใช้ LINE, วิศวกรใช้แอปมือถือ (ตรรกะบทบาทอื่นเก็บไว้ในโค้ดเพื่อส่งต่อ IT) */
 function myRole(){const r=S.me&&S.me.role;return r==='sysadmin'?'admin':(r==='dispatch'?'dispatch':'admin')}
 const isSys=()=>!!(S.me&&S.me.role==='sysadmin');
@@ -508,7 +510,7 @@ function tour(){if(tourSeen()||document.getElementById('tour')||route()!=='today
 let drwFrom=null;
 /* ย้อนกลับแบบ Gmail: ← / Back ของเบราว์เซอร์ / Esc กลับไปหน้าเดิม ตัวกรองและตำแหน่งเลื่อนยังอยู่ */
 const NAV={prev:'',inApp:false,scr:{},fromJob:''};
-const ROUTE_NAME={today:'ภาพรวม',jobs:'รายการงาน',service:'งานบริการ',queue:'ปฏิทินงาน',customers:'ลูกค้า',meter:'สมาร์ทมิเตอร์'};
+const ROUTE_NAME={today:'ภาพรวม',equip:'สรุปอุปกรณ์',jobs:'รายการงาน',service:'งานบริการ',queue:'ปฏิทินงาน',customers:'ลูกค้า',meter:'สมาร์ทมิเตอร์'};
 function backTo(){return NAV.inApp&&NAV.prev&&!NAV.prev.startsWith('job-')?NAV.prev:(S.f&&S.f.mine?'jobs':'jobs')}
 function backLabel(){const r=backTo();return 'กลับไป'+(ROUTE_NAME[r]||'รายการงาน')}
 async function jobBack(){if(S.dirty&&S.dirty.size&&!await confirmBox('ทิ้งการแก้ไข?','ข้อมูลที่แก้ในหน้านี้ยังไม่ได้บันทึก','ทิ้ง','pri'))return;S.dirty.clear();S.edit=null;
@@ -546,6 +548,7 @@ function render(){
   else if(r==='service')h=viewJobs('service');
   else if(r==='kb')h=viewKb();
   else if(r==='meter')h=viewMeter();
+  else if(r==='equip')h=viewEquipRpt();
   else if(r==='trash')h=viewTrash();
   else if(r==='kb-new')h=viewKbEdit('');
   else if(r.startsWith('kb-edit-'))h=viewKbEdit(r.slice(8));
@@ -566,7 +569,6 @@ function render(){
 }
 const APPS=[
  {name:'CADabra',desc:'วาดผังแผงและแบบ SLD',href:()=>CADABRA,icon:'cad',bg:'#16171a',fg:'#dcfce7',draw:true},
- {name:'สรุปอุปกรณ์',desc:'รุ่นขายดี · ของที่ต้องเตรียม',href:()=>'console.html',icon:'layers',bg:'#eaf6dd',fg:'#3d7a12',eq:true}, /* 3 ธ.ค.: หน้าสรุปอุปกรณ์ใน Console · ผู้ดูแลระบบ + หัวหน้าจัดงาน */
  {name:'EV Charger',desc:'กำลังพัฒนา',icon:'bolt',bg:'#eef0f3',fg:'#9a9ca3',soon:true}];
 let stickObs=null;
 function setupStick(){
@@ -578,7 +580,7 @@ function setupStick(){
 function mountApps(){
   const w=$('#appw');if(!w)return;
   w.innerHTML=`<button class="appbtn" id="appbtn" aria-label="เครื่องมือ" aria-haspopup="true" aria-expanded="${!!S.apps}" title="เครื่องมือ">${'<i></i>'.repeat(9)}</button>
-    ${S.apps?`<div class="apppan" role="menu" aria-label="เครื่องมือ"><div class="apph">เครื่องมือของแผนก</div><div class="appg">${APPS.filter(a=>(!a.draw||canDraw())&&(!a.eq||['sysadmin','dispatch'].includes(S.me&&S.me.role))).map(a=>a.soon
+    ${S.apps?`<div class="apppan" role="menu" aria-label="เครื่องมือ"><div class="apph">เครื่องมือของแผนก</div><div class="appg">${APPS.filter(a=>!a.draw||canDraw()).map(a=>a.soon
       ?`<span class="appi soon" aria-disabled="true"><span class="ic" style="background:${a.bg}">${svg(a.icon,a.fg,2)}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>`
       :`<a class="appi" role="menuitem" href="${esc(a.href())}" target="_blank" rel="noopener"><span class="ic" style="background:${a.bg}">${svg(a.icon,a.fg,2)}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></a>`).join('')}</div></div>`:''}`;
 }
@@ -708,11 +710,114 @@ function renderSide(r){
     ${SG('งานโซลาร์',SN('queue','#queue','cal','ปฏิทินงาน')+SN('jobs','#jobs','list','รายการงาน','data-mine="0"')+SN('mine','#mine','inbox','งานที่รอดำเนินการ','data-mine="1"',mine))}
     ${SG('หลังการขาย',SN('service','#service','wrench','งานบริการหลังการขาย'))}
     ${SG('ยืม-คืนอุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์'))}
+    ${canEquip()?SG('รายงาน',SN('equip','#equip','layers','สรุปอุปกรณ์')):''}
     ${SG('คลังข้อมูล',SN('form','#kb','file','แบบฟอร์มเอกสาร','data-kbt="form"')+SN('eq','#products','layers','แคตตาล็อกสินค้า','data-kbt="eq"')+(Object.keys(TRASH_COLS).some(canTrash)?SN('trash','#trash','trash','ถังขยะ','',trashList().length||''):''))}
     <div class="sft"><button type="button" class="sbtog" data-sbtog="1" aria-expanded="${!document.body.classList.contains('sbmin')}" title="${document.body.classList.contains('sbmin')?'ขยายเมนู':'ย่อเมนู'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="sbar" d="M15 10l-2 2 2 2"/></svg><span>ย่อเมนู</span></button></div>`;
   $('#nav2').innerHTML='';
 }
 function topbar(){return ''}
+/* ---------- สรุปอุปกรณ์ (3 ธ.ค. ผู้ใช้: หัวหน้าจัดงานเอาไปคุยเรื่อง Stock กับผู้ใหญ่ · ดูทางการ โหลดไปทำรายงานประชุมได้) ----------
+ * ติดตั้งแล้ว = มีวันที่ติดตั้งเสร็จ (equipment.commissionDate) หรืองานขั้น 7 ขึ้นไปที่มีวันติดตั้ง
+ * รอติดตั้ง  = งานที่ยังเปิดอยู่ ลูกค้าตกลงแล้ว (มีวันที่ตกลง หรือขั้น 5 ขึ้นไป) แต่ยังไม่ติดตั้งเสร็จ · ใช้ของตามแบบที่ 1 ของใบเสนอ
+ * ดาวน์โหลด PDF = หน้าพิมพ์ A4 (เบราว์เซอร์ให้เลือก "บันทึกเป็น PDF") · Excel = CSV ภาษาไทยไม่เพี้ยน */
+const canEquip=()=>['sysadmin','dispatch'].includes(S.me&&S.me.role);
+const EQR_P=[['3','3 เดือน'],['6','6 เดือน'],['12','12 เดือน'],['y','ปีนี้'],['all','ทั้งหมด']];
+const EQR_C=['#2f6d0f','#7ec242','#2f6fb5','#d99a1e','#8a5cc2'];
+const eqrMAdd=(k,n)=>{const d=new Date(k.slice(0,7)+'-01T00:00:00');d.setMonth(d.getMonth()+n);return isoOf(d)};
+const eqrDone=j=>{const e=j.equipment||{};return e.commissionDate||(+j.stage>=7?(j.installEnd||j.installDate||''):'')};
+const eqrNum=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)&&n>0?n:0};
+const eqrNm=v=>String(v||'').trim();
+const eqrInv=e=>{const L=[];if(eqrNm(e.model))L.push(eqrNm(e.model));(Array.isArray(e.units)?e.units.slice(1):[]).forEach(u=>{if(eqrNm(u&&u.model))L.push(eqrNm(u.model))});return L};
+const eqrCat=m=>{m=eqrNm(m).toLowerCase();return m?Object.values(S.products||{}).find(p=>String(p.model||'').trim().toLowerCase()===m)||null:null};
+const eqrD=k=>k?cvD(k).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
+const eqrM=m=>cvD(m+'-01').toLocaleDateString('th-TH',{month:'short',year:'2-digit'});
+const eqrN=n=>Number(n||0).toLocaleString('th-TH');
+function eqrRange(p){const t=today();if(p==='all')return [null,t,null];if(p==='y'){const y=t.slice(0,4);return [y+'-01-01',t,[(+y-1)+'-01-01',(+y-1)+t.slice(4)]]}
+  const m=+p,a=eqrMAdd(t,-(m-1));return [a,t,[eqrMAdd(a,-m),isoAdd(a,-1)]]}
+function eqrData(p){const [a,b,prev]=eqrRange(p),t=today(),J=Object.values(S.jobs||{}).filter(j=>j&&!j.trashedAt&&!['cancelled','lost'].includes(j.status));
+  const done=J.map(j=>({j,d:eqrDone(j)})).filter(x=>x.d),inR=(x,r)=>r&&(!r[0]||x.d>=r[0])&&x.d<=r[1];
+  const cur=done.filter(x=>inR(x,[a,b])),old=prev?done.filter(x=>inR(x,prev)):[];
+  const inv=new Map(),invOld=new Map(),acc=new Map();let units=0,panels=0;const noModel=[];
+  const add=(M,k,jid)=>{const r=M.get(k)||{n:0,jobs:new Set()};r.n++;if(jid)r.jobs.add(jid);M.set(k,r)};
+  cur.forEach(({j})=>{const e=j.equipment||{},U=eqrInv(e);if(!U.length)noModel.push(j);U.forEach(m=>{add(inv,m,j.id);units++});panels+=eqrNum(e.panels);
+    if(eqrNm(e.meter))add(acc,'Smart meter · '+eqrNm(e.meter),j.id);if(eqrNm(e.ct))add(acc,'CT · '+eqrNm(e.ct),j.id)});
+  old.forEach(({j})=>eqrInv(j.equipment||{}).forEach(m=>add(invOld,m)));
+  const pend=J.filter(j=>(j.status||'active')==='active'&&!eqrDone(j)&&(j.agreedDate||+j.stage>=5)),d30=isoAdd(t,30),need=new Map(),pendNoModel=[];
+  const want=(kind,model,qty,j)=>{model=eqrNm(model);if(!model)return;const q=eqrNum(qty)||1,k=kind+'|'+model,r=need.get(k)||{kind,model,n:0,soon:0,later:0,nodate:0,jobs:[]};
+    r.n+=q;const d=j.installDate||'';if(!d)r.nodate+=q;else if(d<=d30)r.soon+=q;else r.later+=q;r.jobs.push({j,q,d});need.set(k,r)};
+  pend.forEach(j=>{if(!eqrNm(j.proposedModel))pendNoModel.push(j);want('อินเวอร์เตอร์',j.proposedModel,j.inverterQty,j);want('แบตเตอรี่',j.proposedBatteryModel,j.proposedBatteryQty,j);want('แผงโซลาร์',j.proposedPanelModel,j.proposedPanelQty,j)});
+  const invL=[...inv].sort((x,y)=>y[1].n-x[1].n),top=invL.slice(0,5).map(x=>x[0]);
+  const mon=[...Array(12)].map((_,i)=>eqrMAdd(t,i-11).slice(0,7)).map(m=>{const r={m,tot:0,by:{}};done.filter(x=>x.d.slice(0,7)===m).forEach(({j})=>eqrInv(j.equipment||{}).forEach(md=>{r.tot++;r.by[md]=(r.by[md]||0)+1}));return r});
+  const kinds=['อินเวอร์เตอร์','แบตเตอรี่','แผงโซลาร์'];
+  return {a,b,prev,cur,invL,invOld,acc:[...acc].sort((x,y)=>y[1].n-x[1].n),units,panels,noModel,pend,pendNoModel,top,mon,
+    need:[...need.values()].sort((x,y)=>kinds.indexOf(x.kind)-kinds.indexOf(y.kind)||y.n-x.n)}}
+function eqrMonChart(D,W=1000,H=270){const pl=34,pr=8,pt=28,pb=30,mx=Math.max(1,...D.mon.map(r=>r.tot)),st=Math.max(1,Math.ceil(mx/4)),top=st*Math.ceil(mx/st),cw=(W-pl-pr)/12,bw=Math.min(34,cw*.56);
+  const y=v=>pt+(H-pt-pb)*(1-v/top);let g='';for(let v=0;v<=top;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="eqg"/><text x="${pl-8}" y="${y(v)+5}" text-anchor="end" class="eqax">${v}</text>`;
+  const bars=D.mon.map((r,i)=>{const x=pl+cw*i+(cw-bw)/2;let acc=0,s='';const seg=(n,c,lab)=>{if(!n)return;const y0=y(acc+n),h=y(acc)-y0;s+=`<rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1)}" rx="3" fill="${c}"><title>${esc(eqrM(r.m))} · ${esc(lab)} ${n} เครื่อง</title></rect>`;acc+=n};
+    D.top.forEach((m,k)=>seg(r.by[m]||0,EQR_C[k],m));seg(r.tot-D.top.reduce((a,m)=>a+(r.by[m]||0),0),'#c9ced6','รุ่นอื่น');
+    return s+(r.tot?`<text x="${x+bw/2}" y="${y(r.tot)-6}" text-anchor="middle" class="eqv">${r.tot}</text>`:'')+`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" class="eqax">${esc(eqrM(r.m))}</text>`}).join('');
+  return `<div class="eqmcw"><svg class="eqmc" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟจำนวนอินเวอร์เตอร์ที่ติดตั้งรายเดือน 12 เดือนล่าสุด">${g}${bars}</svg></div>
+   <div class="eqlg">${D.top.map((m,k)=>`<span><i style="background:${EQR_C[k]}"></i>${esc(m)}</span>`).join('')}<span><i style="background:#c9ced6"></i>รุ่นอื่น</span></div>`}
+function viewEquipRpt(){if(!canEquip())return '<div class="card empty">หน้านี้สำหรับหัวหน้าจัดงานและผู้ดูแลระบบ</div>';
+  const p=S.eqrp=S.eqrp||(()=>{try{return localStorage.getItem('cl.eqrp')||'12'}catch(x){return '12'}})(),D=eqrData(p),pl=(EQR_P.find(x=>x[0]===p)||[])[1];
+  const rng=p==='all'?'ทุกงานที่มีในระบบ':eqrD(D.a)+' – '+eqrD(D.b),max=D.invL.length?D.invL[0][1].n:1;
+  const dlt=(m,n)=>{if(!D.prev)return '';const o=(D.invOld.get(m)||{n:0}).n,df=n-o;return `<span class="eqdl ${df>0?'up':df<0?'dn':''}" title="ช่วงก่อนหน้า ${o} เครื่อง">${df>0?'▲ '+df:df<0?'▼ '+(-df):'เท่าเดิม'}</span>`};
+  const acts=`<div class="seg eqps" role="group" aria-label="ช่วงเวลา">${EQR_P.map(([k,l])=>`<button type="button" class="${k===p?'on':''}" data-eqrp="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>
+    <button type="button" class="btn" data-eqrcsv="1">${svg('file','currentColor',2)}Excel</button><button type="button" class="btn pri" data-eqrpdf="1">${svg('doc','currentColor',2)}ดาวน์โหลด PDF</button>`;
+  return `<div class="eqr">
+  ${pageHead('สรุปอุปกรณ์','รุ่นที่ติดตั้งและของที่ต้องเตรียม · ใช้วางแผนสั่งของและรายงานประชุม',acts)}
+  <p class="eqrng">ช่วงข้อมูล <b>${esc(pl)}</b> · ${esc(rng)}</p>
+  <div class="eqk">${[[D.cur.length,'งานติดตั้งเสร็จ','งาน'],[D.units,'อินเวอร์เตอร์ที่ติดตั้ง','เครื่อง'],[D.panels,'แผงโซลาร์ที่ติดตั้ง','แผ่น'],[D.pend.length,'งานตกลงแล้ว รอติดตั้ง','งาน']].map(([n,l,u])=>`<div class="card eqkc"><span>${l}</span><b>${eqrN(n)}<small>${u}</small></b></div>`).join('')}</div>
+   <section class="card pad eqc"><h2>รุ่นอินเวอร์เตอร์ที่ติดตั้ง</h2><p class="eqsub">${D.prev?'ลูกศรเทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน':'ทุกงานที่มีในระบบ'}</p>
+    ${D.invL.length?`<ol class="eqrk">${D.invL.map(([m,r],i)=>`<li><span class="eqn">${i+1}</span><span class="eqm"><b>${esc(m)}</b></span><span class="eqbar"><i style="width:${Math.max(3,Math.round(r.n/max*100))}%"></i></span><span class="eqq"><b>${eqrN(r.n)}</b> เครื่อง</span><span class="eqpc">${Math.round(r.n/Math.max(1,D.units)*100)}%</span>${dlt(m,r.n)}</li>`).join('')}</ol>`:emp('layers','ยังไม่มีงานที่ติดตั้งเสร็จในช่วงนี้')}
+    ${D.noModel.length?`<p class="eqw">${svg('warn','currentColor',2)}มี ${D.noModel.length} งานติดตั้งเสร็จแต่ยังไม่ได้กรอกรุ่นอินเวอร์เตอร์ จึงไม่ถูกนับ · ${D.noModel.slice(0,4).map(j=>`<a href="#job-${esc(j.id)}">${esc(j.title||j.jobNo||j.id)}</a>`).join(', ')}${D.noModel.length>4?' และอีก '+(D.noModel.length-4)+' งาน':''}</p>`:''}
+   </section>
+  <section class="card pad eqc"><h2>ติดตั้งรายเดือน · 12 เดือนล่าสุด</h2><p class="eqsub">จำนวนอินเวอร์เตอร์ แยก ${D.top.length} รุ่นที่ติดตั้งมากที่สุดในช่วงที่เลือก</p>${eqrMonChart(D)}</section>
+  <section class="card pad eqc eqneed"><h2>ของที่ต้องเตรียม · งานที่ลูกค้าตกลงแล้ว รอติดตั้ง</h2><p class="eqsub">${eqrN(D.pend.length)} งาน · นับตามแบบที่ 1 ของใบเสนอ · ไม่ขึ้นกับช่วงเวลาที่เลือก</p>
+   ${D.need.length?`<div class="tw"><table class="eqtb"><thead><tr><th>ประเภท</th><th>รุ่น</th><th class="r">ต้องใช้ทั้งหมด</th><th class="r">ติดตั้งใน 30 วัน</th><th class="r">หลังจากนั้น</th><th class="r">ยังไม่มีวันติดตั้ง</th></tr></thead><tbody>
+   ${D.need.map(r=>`<tr><td>${esc(r.kind)}</td><td><details class="eqx"><summary><b>${esc(r.model)}</b></summary><ul>${r.jobs.sort((x,y)=>(x.d||'9').localeCompare(y.d||'9')).map(x=>`<li><a href="#job-${esc(x.j.id)}">${esc(x.j.title||x.j.jobNo||x.j.id)}</a> · ${x.q} ชิ้น · ${x.d?'ติดตั้ง '+eqrD(x.d):'ยังไม่มีวันติดตั้ง'}</li>`).join('')}</ul></details></td><td class="r"><b>${eqrN(r.n)}</b></td><td class="r ${r.soon?'hot':''}">${eqrN(r.soon)}</td><td class="r">${eqrN(r.later)}</td><td class="r">${eqrN(r.nodate)}</td></tr>`).join('')}</tbody></table></div>`:emp('check','ไม่มีงานที่ตกลงแล้วและรอติดตั้ง')}
+   ${D.pendNoModel.length?`<p class="eqw">${svg('warn','currentColor',2)}มี ${D.pendNoModel.length} งานที่ตกลงแล้วแต่ใบเสนอยังไม่ระบุรุ่นอินเวอร์เตอร์ · ${D.pendNoModel.slice(0,4).map(j=>`<a href="#job-${esc(j.id)}">${esc(j.title||j.jobNo||j.id)}</a>`).join(', ')}${D.pendNoModel.length>4?' และอีก '+(D.pendNoModel.length-4)+' งาน':''}</p>`:''}
+  </section>
+  <p class="eqft">ข้อมูลจากระบบ CLEANLINE Management · ติดตั้งแล้ว = งานที่มีวันที่ติดตั้งเสร็จ · ของที่ต้องเตรียม = งานที่ลูกค้าตกลงแล้วแต่ยังไม่ติดตั้ง</p>
+  </div>`}
+/* ดาวน์โหลด PDF: เปิดหน้ารายงาน A4 แยก (พื้นขาว ตัวหนังสือพอดีกระดาษ) แล้วสั่งพิมพ์ → เลือก "บันทึกเป็น PDF" */
+function eqrPrint(){const p=S.eqrp||'12',D=eqrData(p),pl=(EQR_P.find(x=>x[0]===p)||[])[1],rng=p==='all'?'ทุกงานที่มีในระบบ':eqrD(D.a)+' – '+eqrD(D.b),max=D.invL.length?D.invL[0][1].n:1;
+  const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาตป๊อปอัปแล้วลองอีกครั้ง',true);return}
+  const dl=(m,n)=>{if(!D.prev)return '';const o=(D.invOld.get(m)||{n:0}).n,df=n-o;return df>0?'▲ '+df:df<0?'▼ '+(-df):'เท่าเดิม'};
+  const css=`@page{size:A4 portrait;margin:14mm 13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   body{margin:0;font-family:'Noto Sans Thai Looped',system-ui,sans-serif;color:#16171d;font-size:10.5pt;line-height:1.5;background:#fff}
+   .pg{max-width:184mm;margin:0 auto;padding:0}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #16171d;padding-bottom:8px;margin-bottom:14px}
+   h1{font-size:19pt;margin:0;line-height:1.25}.org{font-size:10.5pt;color:#3a4150}.meta{text-align:right;font-size:9.5pt;color:#3a4150}
+   .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.k div{border:1px solid #d9dde3;border-radius:10px;padding:8px 10px}.k span{display:block;font-size:9.5pt;color:#525c6e}.k b{font-size:18pt}.k small{font-size:9.5pt;color:#525c6e;margin-left:4px}
+   section{border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}h2{font-size:12.5pt;margin:0}.sub{margin:2px 0 8px;font-size:9.5pt;color:#525c6e}
+   table{width:100%;border-collapse:collapse}th{font-size:9.5pt;font-weight:600;color:#525c6e;text-align:left;padding:5px 6px;border-bottom:1px solid #d9dde3}td{padding:5px 6px;border-bottom:1px solid #eef0f3}tr:last-child td{border-bottom:0}.r{text-align:right;font-variant-numeric:tabular-nums}
+   .bar{height:7px;border-radius:9px;background:#eef0f3;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:#7ec242;border-radius:9px}tr.t1 .bar i{background:#2f6d0f}.up{color:#2f6d0f;font-weight:600}.dn{color:#b42318;font-weight:600}.hot{color:#a15c00;font-weight:700}
+   svg{width:100%;height:auto;display:block}.eqg{stroke:#e6e8ec}.eqax{fill:#525c6e;font-size:13px}.eqv{fill:#16171d;font-size:13px;font-weight:700}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:9.5pt;margin-top:6px}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+   .w{font-size:9.5pt;color:#7a4a00;background:#fff7e6;border-radius:8px;padding:6px 8px;margin-top:8px}footer{font-size:9pt;color:#6b727e;margin-top:6px}
+   .tool{position:fixed;top:12px;right:12px;display:flex;gap:8px}.tool button{font:inherit;font-size:11pt;padding:8px 16px;border-radius:99px;border:1px solid #d9dde3;background:#fff;cursor:pointer}.tool button.p{background:#16171d;color:#fff;border-color:#16171d}@media print{.tool{display:none}}@media screen{body{background:#eef0f3}.pg{background:#fff;padding:14mm 13mm;margin:20px auto;box-shadow:0 2px 12px rgba(0,0,0,.08)}}`;
+  const chart=eqrMonChart(D,720,200).replace(/class="eqlg"/,'class="lg"').replace(/<span><i style="background:([^"]+)"><\/i>/g,'<span><i style="background:$1"></i>');
+  const html=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานสรุปอุปกรณ์ ${esc(today())}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap"><style>${css}</style></head><body>
+  <div class="tool"><button onclick="window.close()">ปิด</button><button class="p" onclick="window.print()">บันทึกเป็น PDF / พิมพ์</button></div><div class="pg">
+  <header><div><h1>รายงานสรุปอุปกรณ์</h1><div class="org">CLEANLINE · แผนก Energy</div></div><div class="meta">ช่วงข้อมูล ${esc(pl)}<br>${esc(rng)}<br>จัดทำ ${esc(new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}))}</div></header>
+  <div class="k">${[[D.cur.length,'งานติดตั้งเสร็จ','งาน'],[D.units,'อินเวอร์เตอร์ที่ติดตั้ง','เครื่อง'],[D.panels,'แผงโซลาร์ที่ติดตั้ง','แผ่น'],[D.pend.length,'งานตกลงแล้ว รอติดตั้ง','งาน']].map(([n,l,u])=>`<div><span>${l}</span><b>${eqrN(n)}</b><small>${u}</small></div>`).join('')}</div>
+  <section><h2>รุ่นอินเวอร์เตอร์ที่ติดตั้ง</h2><p class="sub">${D.prev?'เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน':'ทุกงานที่มีในระบบ'}</p>
+   ${D.invL.length?`<table><thead><tr><th>อันดับ</th><th>รุ่น</th><th style="width:30%"></th><th class="r">เครื่อง</th><th class="r">สัดส่วน</th>${D.prev?'<th class="r">เทียบช่วงก่อน</th>':''}</tr></thead><tbody>${D.invL.map(([m,r],i)=>{const t=dl(m,r.n);return `<tr class="${i?'':'t1'}"><td>${i+1}</td><td><b>${esc(m)}</b></td><td><div class="bar"><i style="width:${Math.max(3,Math.round(r.n/max*100))}%"></i></div></td><td class="r"><b>${eqrN(r.n)}</b></td><td class="r">${Math.round(r.n/Math.max(1,D.units)*100)}%</td>${D.prev?`<td class="r ${t[0]==='▲'?'up':t[0]==='▼'?'dn':''}">${t}</td>`:''}</tr>`}).join('')}</tbody></table>`:'<p class="sub">ยังไม่มีงานที่ติดตั้งเสร็จในช่วงนี้</p>'}
+   ${D.noModel.length?`<div class="w">มี ${D.noModel.length} งานติดตั้งเสร็จแต่ยังไม่ได้กรอกรุ่นอินเวอร์เตอร์ จึงไม่ถูกนับ</div>`:''}</section>
+  <section><h2>ติดตั้งรายเดือน · 12 เดือนล่าสุด</h2><p class="sub">จำนวนอินเวอร์เตอร์ แยก ${D.top.length} รุ่นที่ติดตั้งมากที่สุด</p>${chart}</section>
+  <section><h2>ของที่ต้องเตรียม · งานที่ลูกค้าตกลงแล้ว รอติดตั้ง</h2><p class="sub">${eqrN(D.pend.length)} งาน · นับตามแบบที่ 1 ของใบเสนอ</p>
+   ${D.need.length?`<table><thead><tr><th>ประเภท</th><th>รุ่น</th><th class="r">ต้องใช้ทั้งหมด</th><th class="r">ใน 30 วัน</th><th class="r">หลังจากนั้น</th><th class="r">ยังไม่มีวัน</th></tr></thead><tbody>${D.need.map(r=>`<tr><td>${esc(r.kind)}</td><td><b>${esc(r.model)}</b></td><td class="r"><b>${eqrN(r.n)}</b></td><td class="r ${r.soon?'hot':''}">${eqrN(r.soon)}</td><td class="r">${eqrN(r.later)}</td><td class="r">${eqrN(r.nodate)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">ไม่มีงานที่ตกลงแล้วและรอติดตั้ง</p>'}
+   ${D.pendNoModel.length?`<div class="w">มี ${D.pendNoModel.length} งานที่ตกลงแล้วแต่ใบเสนอยังไม่ระบุรุ่นอินเวอร์เตอร์</div>`:''}</section>
+  <footer>ข้อมูลจากระบบ CLEANLINE Management · ติดตั้งแล้ว = งานที่มีวันที่ติดตั้งเสร็จ · ของที่ต้องเตรียม = งานที่ลูกค้าตกลงแล้วแต่ยังไม่ติดตั้ง</footer></div>
+  <script>(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){setTimeout(function(){window.print()},300)})<\/script></body></html>`;
+  w.document.open();w.document.write(html);w.document.close()}
+function eqrCsv(){const p=S.eqrp||'12',D=eqrData(p),pl=(EQR_P.find(x=>x[0]===p)||[])[1],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[],row=a=>L.push(a.map(q).join(','));
+  row(['รายงานสรุปอุปกรณ์ CLEANLINE','ช่วง '+pl+(D.a?' ('+D.a+' ถึง '+D.b+')':''),'ดึงเมื่อ '+new Date().toLocaleString('th-TH')]);L.push('');
+  row(['รุ่นอินเวอร์เตอร์ที่ติดตั้ง']);row(['อันดับ','รุ่น','เครื่อง','งาน','สัดส่วน %','ช่วงก่อนหน้า (เครื่อง)']);
+  D.invL.forEach(([m,r],i)=>{row([i+1,m,r.n,r.jobs.size,Math.round(r.n/Math.max(1,D.units)*100),D.prev?(D.invOld.get(m)||{n:0}).n:''])});
+  L.push('');row(['ติดตั้งรายเดือน (อินเวอร์เตอร์)']);row(['เดือน',...D.top,'รุ่นอื่น','รวม']);D.mon.forEach(r=>row([r.m,...D.top.map(m=>r.by[m]||0),r.tot-D.top.reduce((a,m)=>a+(r.by[m]||0),0),r.tot]));
+  L.push('');row(['ของที่ต้องเตรียม (งานที่ตกลงแล้ว รอติดตั้ง · ตามแบบที่ 1 ของใบเสนอ)']);row(['ประเภท','รุ่น','ต้องใช้ทั้งหมด','ติดตั้งใน 30 วัน','หลังจากนั้น','ยังไม่มีวันติดตั้ง']);D.need.forEach(r=>row([r.kind,r.model,r.n,r.soon,r.later,r.nodate]));
+  L.push('');row(['แยกตามงาน']);row(['ประเภท','รุ่น','จำนวน','งาน','เลขงาน','วันติดตั้ง']);D.need.forEach(r=>r.jobs.forEach(x=>row([r.kind,r.model,x.q,x.j.title||'',x.j.jobNo||'',x.d||''])));
+  const b=new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cleanline-equipment-'+today()+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('ดาวน์โหลด Excel แล้ว')}
 /* ภาพรวมใช้นัดชุดเดียวกับหน้าปฏิทิน (ผู้ใช้ 28 พ.ย. 06:06): งาน + คิวอื่น + นัดใน Google (ลิงก์แล้ว = งาน) · ไม่รวมวันหยุด */
 function ovEv(k,AE){const TY=cvTY();return cvSortT(AE.filter(e=>cvOn(e,k))).map(e=>{const c=e.lj?e.lkind:e.k==='p'?'s':e.k==='s'||e.k==='i'?e.k:'o';const jid=e.src==='job'?e.j.id:e.lj||'';
   const of=cvDiff(e.d,cvEnd(e))+1,day=cvDiff(e.d,k)+1;

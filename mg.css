@@ -2527,3 +2527,29 @@ main#app:focus{outline:none}
 /* 2 ธ.ค. (polish): มือถือแสดงชื่อเดือนเว้นเดือน — นับจากเดือนล่าสุด เพื่อให้เดือนปัจจุบันมีป้ายเสมอ (เดิมซ่อนเดือนปัจจุบัน) */
 @media (max-width:640px){.dbw:nth-child(even) small{visibility:visible}.dbw:nth-last-child(even) small{visibility:hidden}}
 .cvpn .cvwkh{margin-top:0}
+/* ---------- สรุปอุปกรณ์ (3 ธ.ค.) · หน้าจอ + พิมพ์ A4 ---------- */
+.eqr .eqrng{margin:6px 0 18px;color:#525c6e}
+.eqps button{min-height:40px}
+.eqk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.eqkc{padding:18px 20px;display:flex;flex-direction:column;gap:6px}.eqkc>span{color:#525c6e;font-size:15px}.eqkc b{font-size:34px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:#16171d}.eqkc b small{font-size:15px;font-weight:500;color:#525c6e;margin-left:6px}
+.eqg2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.eqc{margin-bottom:16px}.eqg2 .eqc{margin-bottom:0}.eqc h2{font-size:18px;margin:0}.eqsub{margin:4px 0 16px;color:#525c6e;font-size:14px}
+.eqrk{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.eqrk li{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(80px,1fr) 92px 44px 76px;align-items:center;gap:12px}
+.eqn{width:28px;height:28px;border-radius:50%;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:14px;color:#16171d}.eqrk li:first-child .eqn{background:#2f6d0f;color:#fff}
+.eqm{min-width:0;display:flex;flex-direction:column}.eqm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqm small,.eqtb small{color:#525c6e;font-size:14px}
+.eqbar{height:10px;border-radius:99px;background:#eef0f3;overflow:hidden}.eqbar i{display:block;height:100%;border-radius:99px;background:#7ec242}.eqrk li:first-child .eqbar i{background:#2f6d0f}
+.eqq{text-align:right;font-variant-numeric:tabular-nums;color:#525c6e;font-size:14px}.eqq b{font-size:17px;color:#16171d}
+.eqpc{text-align:right;color:#525c6e;font-size:14px;font-variant-numeric:tabular-nums}
+.eqdl{text-align:right;font-size:14px;font-weight:600;color:#525c6e;white-space:nowrap}.eqdl.up{color:#2f6d0f}.eqdl.dn{color:#b42318}
+.eqst{display:flex;height:16px;border-radius:99px;overflow:hidden;gap:2px;margin:4px 0 16px}.eqst i{display:block;height:100%}
+.eqbl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.eqbl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 48px;gap:10px;align-items:center}.eqbl li>i{width:12px;height:12px;border-radius:3px}.eqbl b{font-variant-numeric:tabular-nums}.eqbl em{font-style:normal;color:#525c6e;text-align:right;font-size:14px}
+.eqmc{width:100%;height:auto;display:block}.eqmc .eqg{stroke:#e6e8ec;stroke-width:1}.eqmcw{overflow-x:auto}.eqmc .eqax{fill:#525c6e;font-size:14px;font-family:inherit}.eqmc .eqv{fill:#16171d;font-size:14px;font-weight:700;font-family:inherit}
+.eqlg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:14px;color:#3a4150}.eqlg span{display:inline-flex;align-items:center;gap:6px}.eqlg i{width:12px;height:12px;border-radius:3px}
+.eqtb{width:100%;border-collapse:collapse}.eqtb th{text-align:left;font-size:14px;font-weight:600;color:#525c6e;padding:10px 12px;border-bottom:1px solid #e6e8ec;white-space:nowrap}.eqtb td{padding:12px;border-bottom:1px solid #eef0f3;vertical-align:top}
+.eqtb .r{text-align:right;font-variant-numeric:tabular-nums}.eqtb td.hot{color:#a15c00;font-weight:700}.eqtb tr:last-child td{border-bottom:0}
+.eqx summary{cursor:pointer}.eqx ul{margin:8px 0 2px;padding-left:18px;display:grid;gap:4px;color:#3a4150;font-size:14px}.eqx a{color:#2f6d0f}
+.eqw{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4a00;font-size:14px}.eqw svg{width:18px;height:18px;flex:none;margin-top:2px}.eqw a{color:#7a4a00;font-weight:600}
+.eqft{color:#6b727e;font-size:14px;margin:4px 0 24px}
+@media (max-width:1100px){.eqk{grid-template-columns:repeat(2,minmax(0,1fr))}.eqg2{grid-template-columns:1fr}}
+@media (max-width:640px){.eqmc{min-width:720px}.eqrk li{grid-template-columns:28px minmax(0,1fr) auto;row-gap:6px}.eqrk .eqbar{grid-column:2/4}.eqrk .eqpc,.eqrk .eqdl{display:none}.eqkc b{font-size:28px}.eqtb{min-width:620px}.ph .pha{flex-wrap:wrap}}

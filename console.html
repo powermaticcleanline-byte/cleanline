@@ -1167,25 +1167,25 @@ function vEq(){const p=S.eqp||'12',D=eqData(p),pl=(EQ_P.find(x=>x[0]===p)||[])[1
     <div class="stat"><b>${eqN(D.panels)}</b><span>แผงโซลาร์ (แผ่น)</span></div><div class="stat"><b>${eqN(D.pend.length)}</b><span>งานตกลงแล้ว รอติดตั้ง</span></div></div>
   <section class="card"><div class="hx"><h2>รุ่นอินเวอร์เตอร์ที่ติดตั้ง · ${esc(pl)}</h2><span class="sp"></span>${D.prev?'<span class="mut">ตัวเลขสีเทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน</span>':''}</div>
    ${invL.length?`<table class="eqt"><thead><tr><th>อันดับ</th><th>รุ่น</th><th class="r">เครื่อง</th><th class="r">งาน</th><th>สัดส่วน</th><th class="r">เทียบช่วงก่อน</th></tr></thead><tbody>
-   ${invL.map(([m,r],i)=>`<tr><td class="r0">${i+1}</td><td><b>${esc(m)}</b> ${brand(m)}</td><td class="r"><b>${eqN(r.n)}</b></td><td class="r">${eqN(r.jobs.size)}</td><td class="eqbw"><span class="eqb"><i style="width:${Math.max(4,Math.round(r.n/max*100))}%"></i></span><small class="mut">${Math.round(r.n/Math.max(1,D.units)*100)}%</small></td><td class="r">${tr(m,r.n)}</td></tr>`).join('')}</tbody></table>`
+   ${invL.map(([m,r],i)=>`<tr><td class="r0">${i+1}</td><td><b>${esc(m)}</b></td><td class="r"><b>${eqN(r.n)}</b></td><td class="r">${eqN(r.jobs.size)}</td><td class="eqbw"><span class="eqb"><i style="width:${Math.max(4,Math.round(r.n/max*100))}%"></i></span><small class="mut">${Math.round(r.n/Math.max(1,D.units)*100)}%</small></td><td class="r">${tr(m,r.n)}</td></tr>`).join('')}</tbody></table>`
    :`<div class="empty">ยังไม่มีงานที่ติดตั้งเสร็จในช่วงนี้</div>`}
    ${D.noModel.length?`<p class="eqwarn">มี ${D.noModel.length} งานที่ติดตั้งเสร็จแต่ยังไม่ได้กรอกรุ่นอินเวอร์เตอร์ จึงไม่ถูกนับในตารางนี้ <details><summary>ดูรายชื่องาน</summary><ul class="eql">${D.noModel.map(j=>`<li><b>${esc(j.title||j.jobNo||j.id)}</b><span class="mut">${eqThD(eqDoneDate(j))}</span></li>`).join('')}</ul></details></p>`:''}
   </section>
   <section class="card"><div class="hx"><h2>ต้องเตรียมของ · งานที่ตกลงแล้ว รอติดตั้ง</h2><span class="sp"></span><span class="mut">นับตามแบบที่ 1 ของใบเสนอ · ไม่ขึ้นกับช่วงเวลาที่เลือก</span></div>
    ${NL.length?`<table class="eqt"><thead><tr><th>ประเภท</th><th>รุ่น</th><th class="r">ต้องใช้ทั้งหมด</th><th class="r">ติดตั้งใน 30 วัน</th><th class="r">หลังจากนั้น</th><th class="r">ยังไม่มีวัน</th></tr></thead><tbody>
-   ${NL.map(r=>`<tr><td>${esc(r.kind)}</td><td><details class="eqx"><summary><b>${esc(r.model)}</b> ${brand(r.model)}</summary><ul class="eql">${r.jobs.sort((x,y)=>(x.d||'9').localeCompare(y.d||'9')).map(jobLine).join('')}</ul></details></td><td class="r"><b>${eqN(r.n)}</b></td><td class="r ${r.soon?'eqhot':''}">${eqN(r.soon)}</td><td class="r">${eqN(r.later)}</td><td class="r">${eqN(r.nodate)}</td></tr>`).join('')}</tbody></table>`
+   ${NL.map(r=>`<tr><td>${esc(r.kind)}</td><td><details class="eqx"><summary><b>${esc(r.model)}</b></summary><ul class="eql">${r.jobs.sort((x,y)=>(x.d||'9').localeCompare(y.d||'9')).map(jobLine).join('')}</ul></details></td><td class="r"><b>${eqN(r.n)}</b></td><td class="r ${r.soon?'eqhot':''}">${eqN(r.soon)}</td><td class="r">${eqN(r.later)}</td><td class="r">${eqN(r.nodate)}</td></tr>`).join('')}</tbody></table>`
    :`<div class="empty">ไม่มีงานที่ตกลงแล้วและรอติดตั้ง</div>`}
    ${D.pendNoModel.length?`<p class="eqwarn">มี ${D.pendNoModel.length} งานที่ตกลงแล้วแต่ใบเสนอยังไม่ระบุรุ่นอินเวอร์เตอร์ <details><summary>ดูรายชื่องาน</summary><ul class="eql">${D.pendNoModel.map(j=>`<li><b>${esc(j.title||j.jobNo||j.id)}</b><span class="mut">${j.installDate?'ติดตั้ง '+eqThD(j.installDate):'ยังไม่มีวันติดตั้ง'}</span></li>`).join('')}</ul></details></p>`:''}
   </section>
   <section class="card"><div class="hx"><h2>ติดตั้งรายเดือน · 12 เดือนล่าสุด</h2><span class="sp"></span><span class="mut">จำนวนอินเวอร์เตอร์ · แยก ${D.top.length} รุ่นที่ติดตั้งมากที่สุดในช่วงที่เลือก</span></div>
    <table class="eqt eqm"><thead><tr><th>เดือน</th>${D.top.map(m=>`<th class="r">${esc(m)}</th>`).join('')}<th class="r">รุ่นอื่น</th><th class="r">รวม</th></tr></thead><tbody>
    ${D.mon.slice().reverse().map(r=>{const o=r.tot-D.top.reduce((s,m)=>s+(r.by[m]||0),0);return `<tr><td>${eqThM(r.m)}</td>${D.top.map(m=>`<td class="r ${r.by[m]?'':'z'}">${r.by[m]||'–'}</td>`).join('')}<td class="r ${o?'':'z'}">${o||'–'}</td><td class="r"><b>${r.tot||'–'}</b></td></tr>`}).join('')}</tbody></table></section>
-  ${D.acc.size?`<section class="card"><div class="hx"><h2>อุปกรณ์ประกอบที่ติดตั้ง · ${esc(pl)}</h2></div><table class="eqt"><thead><tr><th>รายการ</th><th class="r">จำนวน</th></tr></thead><tbody>${[...D.acc].sort((x,y)=>y[1].n-x[1].n).map(([k,r])=>`<tr><td>${esc(k)}</td><td class="r"><b>${eqN(r.n)}</b></td></tr>`).join('')}</tbody></table></section>`:''}`}
+  `}
 /* ดาวน์โหลด: ไฟล์ CSV (เปิดใน Excel ได้ ภาษาไทยไม่เพี้ยน) */
 function eqCsv(){const p=S.eqp||'12',D=eqData(p),pl=(EQ_P.find(x=>x[0]===p)||[])[1],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
   L.push([q('สรุปอุปกรณ์ CLEANLINE'),q('ช่วง '+pl+(p==='all'?'':' ('+D.a+' ถึง '+D.b+')')),q('ดึงเมื่อ '+new Date().toLocaleString('th-TH'))].join(','),'');
-  L.push(q('รุ่นอินเวอร์เตอร์ที่ติดตั้ง'));L.push(['อันดับ','รุ่น','ยี่ห้อ','เครื่อง','งาน','ช่วงก่อนหน้า (เครื่อง)'].map(q).join(','));
-  [...D.inv].sort((x,y)=>y[1].n-x[1].n).forEach(([m,r],i)=>{const c=eqCatOf(m);L.push([i+1,m,c&&c.brand||'',r.n,r.jobs.size,D.prev?(D.invOld.get(m)||{n:0}).n:''].map(q).join(','))});
+  L.push(q('รุ่นอินเวอร์เตอร์ที่ติดตั้ง'));L.push(['อันดับ','รุ่น','เครื่อง','งาน','ช่วงก่อนหน้า (เครื่อง)'].map(q).join(','));
+  [...D.inv].sort((x,y)=>y[1].n-x[1].n).forEach(([m,r],i)=>{L.push([i+1,m,r.n,r.jobs.size,D.prev?(D.invOld.get(m)||{n:0}).n:''].map(q).join(','))});
   L.push('',q('ต้องเตรียมของ งานที่ตกลงแล้ว รอติดตั้ง (ตามแบบที่ 1 ของใบเสนอ)'));L.push(['ประเภท','รุ่น','ต้องใช้ทั้งหมด','ติดตั้งใน 30 วัน','หลังจากนั้น','ยังไม่มีวัน'].map(q).join(','));
   [...D.need.values()].forEach(r=>L.push([r.kind,r.model,r.n,r.soon,r.later,r.nodate].map(q).join(',')));
   L.push('',q('รายงานแยกงาน (รอติดตั้ง)'));L.push(['ประเภท','รุ่น','จำนวน','งาน','เลขงาน','วันติดตั้ง'].map(q).join(','));
