@@ -2563,6 +2563,7 @@ main#app:focus{outline:none}
 /* หน้างาน (UX review 4 ธ.ค. ข้อ 4): ปุ่มบนหัวตรงแนวชื่องาน · การ์ดขั้นปัจจุบันอยู่ใต้แท็บ · มือถือปักหมุด/โฟลเดอร์อยู่ในเมนู ⋯ */
 @media (min-width:641px){.ph:has(>.jhd){align-items:center}.mnu.mobonly{display:none!important}.mnu-p .mob{display:none!important}}
 .jtw>.jtabs+.sec.cur{margin-top:0}
+.jtw>.sec.cur{margin-bottom:16px}
 @media (max-width:640px){.pha>.pnbtn,.pha>.pfold{display:none!important}}
 /* งานบริการ (UX review 4 ธ.ค. ข้อ 9): ตัวเลข 2 ใบอยู่ขวาของหัวกล่อง · รายการเต็มกว้าง · เงาล่างบอกว่าเลื่อนต่อได้ (หายเมื่อเลื่อนสุด) */
 .sahd{flex-wrap:wrap;align-items:center;gap:12px 24px}
