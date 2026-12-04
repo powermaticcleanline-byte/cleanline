@@ -2295,7 +2295,7 @@ function cvBkPanel(inPn){const f=S.nf||(S.nf={});const team=myTeam()||(myRole()=
 /* ---- พอดีหน้าจอ (จอคอม) ---- */
 function cvFit(){const el=document.getElementById('cvw');if(!el)return;if(cvMob()){el.style.height='';return}
   const top=el.getBoundingClientRect().top+scrollY;el.style.height=Math.max(420,innerHeight-top-14)+'px';
-  let ch=false;const wk=el.querySelector('.cvwk');if(wk){const hh=wk.clientHeight,cmp=hh<96;const m=Math.max(1,cmp?Math.floor((hh-27)/21):Math.floor((hh-31)/23));if(m!==CV.maxl||cmp!==CV.cmp){CV.maxl=m;CV.cmp=cmp;ch=true}}
+  let ch=false;const wk=el.querySelector('.cvwk');if(wk){const hh=wk.clientHeight,cmp=hh<96;const m=Math.max(1,cmp?Math.floor((hh-27)/21):Math.floor((hh-31)/25));if(m!==CV.maxl||cmp!==CV.cmp){CV.maxl=m;CV.cmp=cmp;ch=true}}
   const wb=el.querySelector('.cvwb');if(wb){const px=Math.max(26,Math.floor(wb.clientHeight/13));if(px!==CV.px){CV.px=px;ch=true}}
   el.querySelectorAll('[data-ind="1"]').forEach(x=>x.indeterminate=true);
   if(CV.newId){const n=el.querySelector(`[data-cvev="${CSS.escape(CV.newId)}"]`);if(n){n.classList.add('cvnew');CV.newId=''}}

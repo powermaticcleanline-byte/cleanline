@@ -421,7 +421,7 @@ html.framed .land{min-height:calc(var(--ph) - 44px)}
 .cbar{display:flex;align-items:center;gap:8px}.cbar .tch{flex:1;margin:0 0 8px}
 .cgridw{background:var(--sf);border-radius:22px;box-shadow:var(--sh);padding:8px 8px 8px;margin-bottom:12px;touch-action:pan-y}.cgr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .cw{text-align:center;font-size:12px;color:var(--mut);padding:2px 0 8px}.cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 4px;border-radius:12px;min-height:50px}
-.cd b{font-size:16px;font-weight:500;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}.cd.co b{color:#c4c9d2}.cd.cs b{color:#dc2626}.cd.co.cs b{color:#f3b4b4}.cd.ct b{box-shadow:inset 0 0 0 2px var(--acc);color:var(--accTx);font-weight:600}
+.cd b{font-size:16px;font-weight:500;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}.cd.co b{color:#70757a;font-weight:400}.cd.cs b{color:#dc2626}.cd.co.cs b{color:#f3b4b4}.cd.ct b{box-shadow:inset 0 0 0 2px var(--acc);color:var(--accTx);font-weight:600}
 .cd.con b{background:var(--acc);color:#fff;box-shadow:none}.cdots{display:flex;gap:4px;height:6px}.cdots i,.clg i{width:6px;height:6px;border-radius:50%;display:inline-block}.cd small{position:absolute;top:2px;right:3px;font-size:12px;color:var(--mut)}
 .cdots .s,.clg .s{background:#4f9a12}.cdots .p,.clg .p{background:#f59e0b}.cdots .i,.clg .i{background:#6366f1}.clg{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--ink2);margin-top:8px}.clg i{margin-right:4px}
 .ca{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--ln)}.ca:last-child{border:0}.cat{width:62px;flex:none;font-weight:600;font-size:14px;color:var(--accTx)}.ca.i .cat{color:#6366f1}.ca.p .cat{color:#c2570c}
@@ -640,7 +640,7 @@ textarea[data-msgin]{min-height:44px}
 .hm.intro>*{animation:hmIn .45s cubic-bezier(.23,1,.32,1) both}
 .hm.intro>*:nth-child(2){animation-delay:70ms}.hm.intro>*:nth-child(3){animation-delay:140ms}.hm.intro>*:nth-child(4){animation-delay:210ms}
 @keyframes hmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.nxs{display:flex;gap:4px;margin:12px 0 4px;padding:0;background:none;width:100%}
+.nxs{display:flex;gap:4px;margin:12px 0 4px;padding:0;background:none;width:100%;position:relative} .nxs::before{content:"";position:absolute;inset:-18px 0}
 .nxs i{flex:1;height:8px;border-radius:4px;background:#e8eaf0}
 .nxs i.ok{background:var(--acc)}
 .nxl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
@@ -861,9 +861,9 @@ html.desk .dev{display:none}
 .wk7h{display:flex;align-items:baseline;flex-wrap:wrap;margin:0 2px 10px}.wk7h b{font-size:16px;font-weight:600}.wk7h span{font-size:14px;color:#3d7c0e;font-weight:600}
 .wk7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .wk7d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border:0;border-radius:14px;background:#f4f6f1;font:inherit;color:inherit;cursor:pointer;min-width:0}
-.wk7d small{font-size:14px;color:#6b7280;line-height:1.2;white-space:nowrap}.wk7d b{font-size:20px;font-weight:600;line-height:1.15}
+.wk7d small{font-size:14px;color:#5f6672;line-height:1.2;white-space:nowrap}.wk7d b{font-size:20px;font-weight:600;line-height:1.15}
 .wk7d em{font-style:normal;font-size:14px;font-weight:600;line-height:1.2;padding:1px 4px;border-radius:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.wk7d em.f{color:#3d7c0e}.wk7d em.o{color:#9aa1ab;font-weight:500}
+.wk7d em.f{color:#3d7c0e}.wk7d em.o{color:#6b7280;font-weight:500}
 .wk7d em.dt{display:flex;gap:3px;height:19px;align-items:center;padding:0}.wk7d em.dt i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .wk7d.bs{background:#e3efd3;color:#1f4d05}.wk7d.bs small{color:#3f6b1f}
 .wk7d.bi{background:#16171d;color:#fff}.wk7d.bi small{color:#c9ccd3}
@@ -884,7 +884,7 @@ html.desk .dni svg{width:19px;height:19px}
 html.desk .dni:hover{background:#f3f5f0}
 html.desk .dni.on{background:#edf6e1;color:#3d7c0e;font-weight:600}
 html.desk .dni .bd,html.desk .dib .bd{font-size:14px;min-width:22px;height:22px}
-html.desk .dsh{font-size:14px;color:#80858f;padding:16px 12px 6px}
+html.desk .dsh{font-size:14px;color:#636873;padding:16px 12px 6px}
 html.desk .dtop{left:var(--side);height:var(--topb);padding:0 32px 0 32px;background:linear-gradient(#e6e8ec 70%,rgba(230,232,236,0))}
 html.desk .dq{height:48px;background:rgba(255,255,255,.85);border:1px solid #80858f;box-shadow:inset 0 1px 0 #fff,0 8px 16px -10px rgba(0,0,0,.35);color:#5b606b}
 html.desk .dq:hover{background:#fff}
@@ -920,19 +920,24 @@ html.desk .wkb-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:
 html.desk .wkb-c{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:10px;border-radius:16px;background:#f6f7f4;min-width:0}
 html.desk .wkb-c.t{box-shadow:inset 0 0 0 2px #3d7c0e;background:#fff}
 html.desk .wkb-c.off{background:transparent;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
-html.desk .wkb-h{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}html.desk .wkb-h small{font-size:14px;color:#6b7280}html.desk .wkb-h b{font-size:20px;font-weight:700;margin-left:auto}
+html.desk .wkb-h{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}html.desk .wkb-h small{font-size:14px;color:#5f6672}html.desk .wkb-h b{font-size:20px;font-weight:700;margin-left:auto}
 html.desk .wkb-c.t .wkb-h small{color:#3d7c0e;font-weight:600}
 html.desk .wkb-e{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:7px 9px;font:inherit;cursor:pointer;background:#e3efd3;color:#1f4d05}
 html.desk .wkb-e.i{background:#16171d;color:#fff}
 html.desk .wkb-e small{display:block;font-size:14px;opacity:.8;line-height:1.3}
 html.desk .wkb-e span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35}
 html.desk .wkb-e:hover{filter:brightness(.96)}html.desk .wkb-e:focus-visible{outline:2px solid #3d7c0e;outline-offset:2px}
-html.desk .wkb-n{margin:auto 0;text-align:center;font-size:15px;font-weight:600;color:#3d7c0e}html.desk .wkb-c.off .wkb-n{color:#9aa1ab;font-weight:500}
+html.desk .wkb-n{margin:auto 0;text-align:center;font-size:15px;font-weight:600;color:#3d7c0e}html.desk .wkb-c.off .wkb-n{color:#6b7280;font-weight:500}
 html.desk .wrap.dhm{min-height:0}
+
+/* 4 ธ.ค. audit: ข้ามไปเนื้อหา · แท็บรายการงาน */
+.skip{position:fixed;top:12px;left:12px;z-index:100001;padding:10px 16px;border-radius:12px;border:0;background:#16171d;color:#fff;font:inherit;font-size:15px;font-weight:600;transform:translateY(-200%);cursor:pointer}.skip:focus-visible{transform:none;outline:3px solid #7ec242;outline-offset:2px}
+html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 </style>
 <link rel="stylesheet" media="(min-width:1024px)" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 </head>
 <body>
+<button type="button" class="skip" onclick="var m=document.getElementById('app');m.tabIndex=-1;m.focus();m.scrollIntoView()">ข้ามไปเนื้อหา</button>
 <div id="spl" aria-hidden="true"><style>
 #spl{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
  background:radial-gradient(120% 70% at 50% 0%,#b5e54a 0%,#93d209 55%,#7cbc0a 100%);font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;color:#16171d;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
@@ -1175,7 +1180,7 @@ const avatar=(n,cls='')=>`<span class="av ${n?avc(n):'none'} ${cls}" aria-hidden
 const modeChip=()=>'<span class="mode live">ออนไลน์</span>';
 function topBar(title,{back=false,right=''}={}){
   return `<header class="top solid"><div class="in">${back?`<button class="ib" data-back aria-label="ย้อนกลับ">${ic('back')}</button>`:'<span style="width:44px"></span>'}
-   <div class="ttl">${esc(title)}</div>${right||modeChip()}</div></header>`;
+   <div class="ttl" role="heading" aria-level="1">${esc(title)}</div>${right||modeChip()}</div></header>`;
 }
 function emptyMascot(t,sub,btn){return `<div class="lse lsm"><img src="mascot-wave.webp" alt="" width="112" height="118" loading="lazy"><b>${t}</b>${sub?`<span>${sub}</span>`:''}${btn||''}</div>`}
 function emptyBox(t,d,icon='check'){return `<div class="card empty"><div class="eic">${ic(icon)}</div><b>${t}</b>${d||''}</div>`}
@@ -2200,7 +2205,7 @@ function viewToday(){
   return `<div class="hb hb2"><div class="hbin">
     <div class="hbt"><button class="hbav" data-go="#me" aria-label="โปรไฟล์ของฉัน">${meAv(u,'hav')}</button><div class="hbn"><small>${esc(fdLong(T))}</small></div>
      <button class="hbi" data-go="#noti" aria-label="การแจ้งเตือน${nNew?' ใหม่ '+nNew+' เรื่อง':''}">${ic('bell')}${nNew?`<span class="bd">${nNew}</span>`:''}</button></div>
-    <div class="hrow"><div><p class="hgreet">${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'เย็นแล้ว เหนื่อยไหม'}</p><p class="hname">${esc(u.name||'')}</p>
+    <div class="hrow"><div><p class="hgreet">${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'เย็นแล้ว เหนื่อยไหม'}</p><p class="hname" role="heading" aria-level="1">${esc(u.name||'')}</p>
      <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div>
      <div class="masc"><span class="mhearts"></span><span class="mbub" aria-live="polite"></span><div class="mrig${S.hmPose==='wave'?'':' posed'}" data-masc data-pose="${S.hmPose}" role="img" aria-label="มาสคอต CLEANLINE แตะเพื่อคุยด้วย">${MRIG}<img class="pz" src="${MPOSE[S.hmPose]}" alt="" draggable="false"></div></div></div></div></div>
    <div id="hmini" aria-hidden="true"><img src="${MPOSE[S.hmPose]}" alt=""><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
@@ -2233,7 +2238,7 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
    <div class="dcols"><div class="dcol">
     <section class="dsec"><h2>${D.length?'งานวันนี้':'งานถัดไป'}</h2>${day.length?`<ol class="dday">${day.map(card).join('')}</ol>`:'<p class="dmut">ไม่มีงานนัดที่รออยู่ · งานใหม่จะขึ้นที่นี่ทันที</p>'}</section>
     ${pendBanner()}
-    <section class="dsec"><div class="dtabs" role="tablist">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}<span class="dsp"></span><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
+    <section class="dsec"><div class="dtabs"><div class="dtabg" role="tablist" aria-label="รายการงาน">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div><span class="dsp"></span><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
      ${list.length?`<table class="dtbl"><thead><tr><th>งาน</th><th>เลขงาน</th><th>พื้นที่</th><th>สถานะ</th><th>วันนัด</th>${all?'<th>ผู้รับผิดชอบ</th>':''}</tr></thead><tbody>${list.map(j=>{const s=sOf(j),st=statusOf(j);return `<tr data-go="${destOf(j)}" tabindex="0"><td class="nm">${esc(j.title||s.label||'')}${unread(j)?' <i class="nd2"></i>':''}</td><td class="mu">${esc(j.jobNo?'#'+j.jobNo:'—')}</td><td class="mu">${esc(s.area||'')}</td><td><span class="pill ${pc(st.c)}">${esc(st.t.replace(/^ขั้น \d+ · /,''))}</span></td><td class="mu">${esc(whenOf(j))}</td>${all?`<td class="mu">${esc(assignee(j)||'—')}</td>`:''}</tr>`}).join('')}</tbody></table>`
       :`<p class="dmut">${tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง'}${!all?' · <button class="lk" data-scope="all">ดูงานของทุกคน</button>':''}</p>`}</section>
    </div><div class="dcol">
@@ -2939,8 +2944,8 @@ function calcAll(){
   C3.forEach(x=>{if(!x[1])return;const k=opts.findIndex(y=>y[1]===x[1]);if(k<0)opts.push(x);else if(x[0]==='แนะนำ')opts[k]=x});
   return {I,bill,R,opts,roofN:roofN<99?roofN:0,kwCap};
 }
-const tnum=(k,lab,unit,ph)=>`<label class="fl"><span>${lab}</span><span class="tinp"><input id="t-${k}" data-t="${k}" type="number" inputmode="decimal" value="${esc(TV(k,''))}" placeholder="${esc(ph||'')}"><em>${unit}</em></span></label>`;
-const tstep=(k,lab,min,max)=>{const mx=max!=null&&isFinite(max),v=mx?Math.min(+TV(k,min)||0,max):TV(k,min);return `<div class="tst"><span>${lab}</span><div class="qs"><button type="button" data-tstep="${k}" data-d="-1" data-min="${min}"${mx?` data-max="${max}"`:''}>−</button><input id="t-${k}" data-t="${k}" type="number" inputmode="numeric" value="${esc(v)}"${mx?` max="${max}" data-tmax="${max}"`:''}><button type="button" data-tstep="${k}" data-d="1" data-min="${min}"${mx?` data-max="${max}" ${+v>=max?'disabled':''}`:''}>+</button></div></div>`};
+const tnum=(k,lab,unit,ph)=>`<label class="fl"><span>${lab}</span><span class="tinp"><input id="t-${k}" data-t="${k}" aria-label="${lab}" type="number" inputmode="decimal" value="${esc(TV(k,''))}" placeholder="${esc(ph||'')}"><em>${unit}</em></span></label>`;
+const tstep=(k,lab,min,max)=>{const mx=max!=null&&isFinite(max),v=mx?Math.min(+TV(k,min)||0,max):TV(k,min);return `<div class="tst"><span>${lab}</span><div class="qs"><button type="button" data-tstep="${k}" data-d="-1" aria-label="ลด${lab}" data-min="${min}"${mx?` data-max="${max}"`:''}>−</button><input id="t-${k}" data-t="${k}" aria-label="${lab}" type="number" inputmode="numeric" value="${esc(v)}"${mx?` max="${max}" data-tmax="${max}"`:''}><button type="button" data-tstep="${k}" data-d="1" aria-label="เพิ่ม${lab}" data-min="${min}"${mx?` data-max="${max}" ${+v>=max?'disabled':''}`:''}>+</button></div></div>`};
 function toolCalc(ctx){
   calcCtx(ctx);const j=ctx&&C().jobs[ctx],mode=TV('mode','pkg'),P=S.api.listProducts(),ph=TV('ph','1'),sys=TV('sys','On Grid');
   const both=j&&j.request?.govSubsidy===true&&j.request?.taxDeduction===true,props=j?draftOf(j).props:[];
