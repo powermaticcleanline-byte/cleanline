@@ -2594,4 +2594,11 @@ main#app:focus{outline:none}
  .eqps{max-width:100%;overflow-x:auto;scrollbar-width:none}.eqps button{flex:none}
  .ph>*{min-width:0;max-width:100%}
 }
+/* แคตตาล็อกบนมือถือ: ปุ่มหมวดพอดีแถว ไม่ต้องเลื่อน (จอ ≥ 380px) · ตัวเลขในปุ่มไม่เป็นกล่อง · "N รุ่น" ชิดซ้าย */
+@media (max-width:640px){
+ .pdtb .seg{-webkit-mask-image:none;mask-image:none}
+ .pdtb .seg button{flex:1 1 auto;padding:0 8px;font-size:14px}
+ .pdtb .seg button .n{background:none!important;padding:0;margin-left:4px;opacity:.8}
+ .pdtb .pdcnt{justify-self:start;text-align:left;width:100%}
+}
 
