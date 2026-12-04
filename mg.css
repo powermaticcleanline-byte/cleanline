@@ -2576,4 +2576,12 @@ main#app:focus{outline:none}
 .cvmf.cvmfd{display:flex;flex-wrap:wrap;gap:8px}
 .cvmf.cvmfd>.btn{flex:1 1 0;justify-content:center;margin:0}
 .cvmf.cvmfd>.btn.pri{flex-basis:100%}
+/* ลิงก์ดูอินเวอร์เตอร์ใต้ชื่องาน */
+.jplant{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.jplant b{margin-left:8px}
+.jplant .jpno{font-size:15px}
+.jinv{display:inline-flex;flex-wrap:wrap;gap:4px 16px}
+.jinvl{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:15px;font-weight:600;color:#3d7c0e;text-decoration:none}
+.jinvl:hover{text-decoration:underline}
+.jinvl svg{width:16px;height:16px}
 
