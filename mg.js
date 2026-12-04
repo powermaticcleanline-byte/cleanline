@@ -378,7 +378,7 @@ function feedCard(j,e){let box=$('#feed');if(!box){document.body.insertAdjacentH
   box.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260)},6000)}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fdj]');if(f){location.hash='job-'+f.dataset.fdj;f.remove()}});
 /* Ctrl+K: ค้นงาน + ไปหน้าต่าง ๆ + จองคิว ในช่องเดียว */
-const CK_CMD=[['ภาพรวม','#today','home'],['ปฏิทินงาน','#queue','cal'],['รายการงาน','#jobs','list','data-mine="0"'],['งานที่รอดำเนินการ','#mine','inbox','data-mine="1"'],['จองคิวสำรวจใหม่','#new','plus'],['งานบริการ','#service','wrench'],['สมาร์ทมิเตอร์','#meter','bolt'],['แบบฟอร์มเอกสาร','#kb','file','data-kbt="form"'],['แคตตาล็อกสินค้า','#products','layers','data-kbt="eq"'],['ตั้งค่า','#settings','gear'],['Console · ตั้งค่าระบบ','console.html','gear','','console'],['Man · งานหน้างาน','engineer.html','pin','','engineer']];
+const CK_CMD=[['ภาพรวม','#today','home'],['ปฏิทินงาน','#queue','cal'],['รายการงาน','#jobs','list','data-mine="0"'],['รายการงาน · รอฉัน','#mine','inbox','data-mine="1"'],['จองคิวสำรวจใหม่','#new','plus'],['งานบริการ','#service','wrench'],['สมาร์ทมิเตอร์','#meter','bolt'],['แบบฟอร์มเอกสาร','#kb','file','data-kbt="form"'],['แคตตาล็อกสินค้า','#products','layers','data-kbt="eq"'],['ตั้งค่า','#settings','gear'],['Console · ตั้งค่าระบบ','console.html','gear','','console'],['Man · งานหน้างาน','engineer.html','pin','','engineer']];
 function cmdk(){if($('#cmdk'))return;document.body.insertAdjacentHTML('beforeend',`<div id="cmdk" role="dialog" aria-modal="true" aria-label="ค้นหาและสั่งงาน"><div class="ck"><label class="cki">${svg('search','currentColor',2)}<input id="cki" placeholder="พิมพ์ชื่อลูกค้า เลขงาน เบอร์ หรือคำสั่ง" autocomplete="off" role="combobox" aria-controls="ckl" aria-expanded="true"></label><div class="ckl" id="ckl" role="listbox"></div><div class="ckf"><span><kbd>↑↓</kbd>เลือก</span><span><kbd>Enter</kbd>เปิด</span><span><kbd>Esc</kbd>ปิด</span></div></div></div>`);
   const back=document.activeElement;const ov=$('#cmdk'),inp=$('#cki'),L=$('#ckl');let items=[],on=0;
   const draw=()=>{const q=inp.value.trim().toLowerCase();
@@ -530,7 +530,7 @@ function render(){
   if(r.startsWith('job-')&&S.dirty.size){S.held=true;const b=$('#heldNote');if(b)b.hidden=false;return}
   const act=document.activeElement,aid=act?.id,sel=act?.selectionStart;
   const cvd=r==='queue'?cvDockEl():null,cvst=cvd?cvd.scrollTop:null;if(cvd&&CV.qc)cvReadQc(); /* 4.45 แผงขวา: เก็บค่าที่พิมพ์ค้าง + ตำแหน่งเลื่อน ก่อนวาดใหม่ */
-  renderSide(r);try{const mb=document.querySelector('#mnav [data-mmore]'),n=document.querySelector('#nav1 a[href="#mine"] i')?.textContent||'';if(mb){let e=mb.querySelector('.mmb');if(n){if(!e){e=document.createElement('i');e.className='mmb';mb.appendChild(e)}e.textContent=n;mb.setAttribute('aria-label','อื่นๆ · งานรอดำเนินการ '+n)}else if(e){e.remove();mb.removeAttribute('aria-label')}}}catch(x){}
+  renderSide(r);try{const mb=document.querySelector('#mnav [data-mh="jobs"]'),n=document.querySelector('#nav1 a[href="#jobs"] i')?.textContent||'';if(mb){let e=mb.querySelector('.mmb');if(n){if(!e){e=document.createElement('i');e.className='mmb';mb.appendChild(e)}e.textContent=n;mb.setAttribute('aria-label','งาน · รอคุณ '+n)}else if(e){e.remove();mb.removeAttribute('aria-label')}}}catch(x){}
   /* 27 พ.ย.: หน้าปฏิทินพับเมนูซ้ายเป็นค่าเริ่มต้น (ออกจากหน้าแล้วคืนแบบเดิม · ถ้ากดขยายเองในหน้านี้ ใช้ตามที่กด) */
   if(r!=='queue'&&document.getElementById('cvpop')?.classList.contains('show'))cvClose();
   if(r==='queue'){if(!S.cvMinR){S.cvMinR=1;if(!document.body.classList.contains('sbmin')){document.body.classList.add('sbmin');S.cvAutoMin=1}}}
@@ -695,12 +695,12 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&!t.isContentEditable){const g=$('#gq');if(g){e.preventDefault();g.focus()}}
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-gall]')){gAll();return}if(!e.target.closest('.gsw')){const b=$('#gqr');if(b&&!b.hidden)b.hidden=true}else if(e.target.closest('[data-osel]')){const b=$('#gqr');if(b)b.hidden=true;const g=$('#gq');if(g)g.value=''}},true);
-function navIs(r,k){const kbt=S.f.kqt||'form';return k==='today'?r==='today':k==='jobs'?((r==='jobs'||r.startsWith('job-'))&&!S.f.mine):k==='mine'?(r==='mine'||(r==='jobs'&&S.f.mine)):k==='queue'?(r==='queue'||r==='new'):k==='form'?(r.startsWith('kb')&&kbt==='form'):k==='eq'?(r==='products'||(r==='kb'&&kbt==='eq')):r===k}
+function navIs(r,k){const kbt=S.f.kqt||'form';return k==='today'?r==='today':k==='jobs'?(r==='jobs'||r==='mine'||r.startsWith('job-')):k==='mine'?(r==='mine'||(r==='jobs'&&S.f.mine)):k==='queue'?(r==='queue'||r==='new'):k==='form'?(r.startsWith('kb')&&kbt==='form'):k==='eq'?(r==='products'||(r==='kb'&&kbt==='eq')):r===k}
 try{if(localStorage.getItem('cl.sbmin')==='1')document.body.classList.add('sbmin')}catch(x){}
 function renderSide(r){
   if(isSales())return sideSales(r);
   const mine=mineJobs().length;const kqt=S.f.kqt||'form';
-  const is=k=>k==='today'?r==='today':k==='jobs'?((r==='jobs'||r.startsWith('job-'))&&!S.f.mine):k==='mine'?(r==='mine'||(r==='jobs'&&S.f.mine)):k==='queue'?(r==='queue'||r==='new'):k==='form'?(r.startsWith('kb')&&kqt==='form'):k==='eq'?(r==='kb'&&kqt==='eq'):r===k;
+  const is=k=>k==='today'?r==='today':k==='jobs'?(r==='jobs'||r==='mine'||r.startsWith('job-')):k==='mine'?(r==='mine'||(r==='jobs'&&S.f.mine)):k==='queue'?(r==='queue'||r==='new'):k==='form'?(r.startsWith('kb')&&kqt==='form'):k==='eq'?(r==='kb'&&kqt==='eq'):r===k;
   const L=(k,href,t,x='',n='')=>`<a href="${href}" class="pnl ${is(k)?'on':''}" ${is(k)?'aria-current="page"':''} ${x}><span>${t}</span>${n?`<i>${n}</i>`:''}</a>`;
   const G=(ic,t,items)=>`<div class="png"><div class="pngh">${svg(ic,'currentColor',2)}<span>${t}</span></div><div class="pngi">${items}</div></div>`;
   const N=(k,href,ic,t,x='',n='')=>`<a href="${href}" class="nvi ${is(k)?'on':''}" ${is(k)?'aria-current="page"':''} ${x}>${svg(ic,'currentColor',2)}<span>${t}</span>${n?`<i>${n}</i>`:''}</a>`;
@@ -710,11 +710,10 @@ function renderSide(r){
   const SG=(t,items)=>`<div class="sgp"><div class="sgt">${t}</div>${items}</div>`;
   $('#nav1').innerHTML=`<a class="sbr" href="#today" aria-label="CLEANLINE Management · หน้าภาพรวม">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><em class="sbm" aria-hidden="true">CL</em></a>
     ${SN('today','#today','home','ภาพรวม')}
-    ${SG('งานโซลาร์',SN('queue','#queue','cal','ปฏิทินงาน')+SN('jobs','#jobs','list','รายการงาน','data-mine="0"')+SN('mine','#mine','inbox','งานที่รอดำเนินการ','data-mine="1"',mine))}
-    ${SG('หลังการขาย',SN('service','#service','wrench','งานบริการ'))}
-    ${SG('ยืม-คืนอุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์'))}
-    ${canEquip()?SG('รายงาน',SN('equip','#equip','layers','สรุปอุปกรณ์')):''}
-    ${SG('คลังข้อมูล',SN('form','#kb','file','แบบฟอร์มเอกสาร','data-kbt="form"')+SN('eq','#products','layers','แคตตาล็อกสินค้า','data-kbt="eq"')+(Object.keys(TRASH_COLS).some(canTrash)?SN('trash','#trash','trash','ถังขยะ','',trashList().length||''):'')+SN('settings','#settings','gear','ตั้งค่า'))}
+    ${SG('งาน',SN('queue','#queue','cal','ปฏิทินงาน')+SN('jobs','#jobs','list','รายการงาน','data-mine="0"',mine)+SN('service','#service','wrench','งานบริการ'))}
+    ${SG('อุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์')+(canEquip()?SN('equip','#equip','layers','สรุปอุปกรณ์'):''))}
+    ${SG('คลังข้อมูล',SN('form','#kb','file','แบบฟอร์มเอกสาร','data-kbt="form"')+SN('eq','#products','layers','แคตตาล็อกสินค้า','data-kbt="eq"'))}
+    <div class="sgp sgend">${Object.keys(TRASH_COLS).some(canTrash)?SN('trash','#trash','trash','ถังขยะ','',trashList().length||''):''}${SN('settings','#settings','gear','ตั้งค่า')}</div>
     <div class="sft"><button type="button" class="sbtog" data-sbtog="1" aria-expanded="${!document.body.classList.contains('sbmin')}" title="${document.body.classList.contains('sbmin')?'ขยายเมนู':'ย่อเมนู'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="sbar" d="M15 10l-2 2 2 2"/></svg><span>ย่อเมนู</span></button></div>`;
   $('#nav2').innerHTML='';
 }
@@ -995,11 +994,12 @@ function viewJobs(mode){
   const BOARD=false;
   const nF=(SV?['svst','inv','team','eng']:['phase','team','eng']).filter(k=>fhas(f[k])).length;const filtered=SV?(nF||f.q):(nF||f.q);
   const thf=(k,l)=>`<button type="button" class="thf ${fhas(f[k])?'on':''}" data-thf="${k}" aria-haspopup="true" aria-label="กรอง${l}${fhas(f[k])?' (กรองอยู่)':''}">${l}${svg(fhas(f[k])?'funnel':'chev','currentColor',2.2)}</button>`;
-  return pageHead(SV?'งานบริการ':f.mine?'งานที่รอดำเนินการ':'รายการงาน',BOARD?'งานที่กำลังดำเนินการ แยกตามขั้นตอน':sub,SV?'':`${allMonths||BOARD?'':monthNav('jmo')}${newBtn()}`)+``+`
+  return pageHead(SV?'งานบริการ':'รายการงาน',BOARD?'งานที่กำลังดำเนินการ แยกตามขั้นตอน':sub,SV?'':`${allMonths||BOARD?'':monthNav('jmo')}${newBtn()}`)+``+`
   ${true?'':`<div class="scards s5 c3" role="tablist" aria-label="สถานะ">${cards.map(([k,t,ic,c,note])=>`<button role="tab" aria-selected="${status===k}" class="scd ${status===k?'on':''}" ${SV?'data-sst':'data-status'}="${k}"><span class="sci ${c}">${svg(ic,'currentColor',2)}</span><span><small>${t}</small><b>${cnt[k]||0}</b>${note?`<em>${note}</em>`:''}</span></button>`).join('')}</div>`}
   ${SV?svcAlert():''}
   <section class="card tq">
     <div class="tqb">
+      ${SV?'':`<div class="seg jmseg" role="group" aria-label="แสดงงาน"><button type="button" class="${f.mine?'':'on'}" aria-pressed="${!f.mine}" data-jmine="0">ทั้งหมด</button><button type="button" class="${f.mine?'on':''}" aria-pressed="${!!f.mine}" data-jmine="1">รอฉัน${mineJobs().length?`<span class="n">${mineJobs().length}</span>`:''}</button></div>`}
       <label class="jsrch">${svg('search','currentColor',2)}<input id="jq" type="search" placeholder="ชื่อไซต์, สถานที่, เลขที่ใบงาน, S/N…" value="${esc(f.q)}" aria-label="ค้นหางาน" autocomplete="off"></label>
       ${`<button type="button" class="btn sm tqf ${SV?'svc':''} ${nF?'on':''}" data-thf="${SV?'svall':'all'}">${svg('funnel','currentColor',2)}ตัวกรอง${nF?` <span class="n">${nF}</span>`:''}</button>`}
       ${filtered&&(nF||f.q)?`<button class="btn sm ghost" data-clear="1">ล้างตัวกรอง</button>`:''}
@@ -2650,7 +2650,7 @@ async function saveMeterNow(){const v=readF('mtN');const E=$('#mtNE');const dev=
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   if(e.target.closest('.ibs a'))return;
-  if(e.target.closest('a.mi[target]'))return;const t=e.target.closest('[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
+  if(e.target.closest('a.mi[target]'))return;const t=e.target.closest('[data-jmine],[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
   if(!t)return;
   if(t.dataset.cnp){S.f.cnp=!S.f.cnp;render();return}
   if(t.dataset.mpop){const k=t.dataset.mpop;if(S.mp&&S.mp.key===k){S.mp=null}else{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(S.f[k]||0));S.mp={key:k,y:d.getFullYear()}}render();return}
@@ -2675,6 +2675,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.qm!==undefined){const v=+t.dataset.qm;S.f.qm=v===0?0:(S.f.qm||0)+v;render();return}
   if(t.dataset.qd){S.f.qd=t.dataset.qd;return}
   if(t.dataset.phase!==undefined){if(t.tagName==='BUTTON'){e.preventDefault();S.f.phase=S.f.phase===t.dataset.phase?'':t.dataset.phase;S.f.limit=40;S.f.pg=0;render()}else{S.f.phase=t.dataset.phase;S.f.status='active';S.f.mine=false;S.f.phAll=true}return}
+  if(t.dataset.jmine){if(t.dataset.jmine==='1'){S.f.mine=true;S.f.phase='';S.f.status='active';if(route()==='mine')render();else location.hash='mine'}else{S.f.mine=false;S.f.status='all';if(route()==='jobs')render();else location.hash='jobs'}return}
   if(t.dataset.mine==='0'){S.f.mine=false;S.f.status='all';if(route()==='jobs')render();return}
   if(t.dataset.mine){S.f.mine=true;S.f.phase='';S.f.status='active';if(route()==='jobs')render();return}
   if(t.dataset.minetoggle){S.f.mine=!S.f.mine;render();return}
