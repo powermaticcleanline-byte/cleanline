@@ -1535,7 +1535,7 @@ body.sbmin .tb.pmbar{--hp:max(32px,calc((100vw - 104px - 1600px)/2 + 32px))}
 .pdtb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pdtb .jsrch{flex:0 1 280px}
 .pdcnt{margin-left:auto}
-.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:8px 20px 24px}
+.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px;padding:8px 20px 24px}
 .pdc{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,50,.05),0 10px 24px -18px rgba(30,40,60,.35);transition:transform .15s,box-shadow .15s}
 .pdc:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,30,50,.06),0 18px 32px -18px rgba(30,40,60,.45)}
 .pdc:focus-visible{outline:2px solid #458c10;outline-offset:2px}
@@ -2549,7 +2549,8 @@ main#app:focus{outline:none}
 .eqtb{width:100%;border-collapse:collapse}.eqtb th{text-align:left;font-size:14px;font-weight:600;color:#525c6e;padding:10px 12px;border-bottom:1px solid #e6e8ec;white-space:nowrap}.eqtb td{padding:12px;border-bottom:1px solid #eef0f3;vertical-align:top}
 .eqtb .r{text-align:right;font-variant-numeric:tabular-nums}.eqtb td.hot{color:#a15c00;font-weight:700}.eqtb tr:last-child td{border-bottom:0}
 .eqx summary{cursor:pointer}.eqx ul{margin:8px 0 2px;padding-left:18px;display:grid;gap:4px;color:#3a4150;font-size:14px}.eqx a{color:#2f6d0f}
-.eqw{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4a00;font-size:14px}.eqw svg{width:18px;height:18px;flex:none;margin-top:2px}.eqw a{color:#7a4a00;font-weight:600}
+/* กล่องเตือนในสรุปอุปกรณ์ · เดิมชื่อ .eqw ชนกับการ์ดแคตตาล็อกสินค้า (.card.eqw) ทำให้รายการสินค้าไปกองคอลัมน์ขวา */
+.eqwarn{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4a00;font-size:14px}.eqwarn svg{width:18px;height:18px;flex:none;margin-top:2px}.eqwarn a{color:#7a4a00;font-weight:600}
 .eqft{color:#6b727e;font-size:14px;margin:4px 0 24px}
 @media (max-width:1100px){.eqk{grid-template-columns:repeat(2,minmax(0,1fr))}.eqg2{grid-template-columns:1fr}}
 @media (max-width:640px){.eqmc{min-width:720px}.eqrk li{grid-template-columns:28px minmax(0,1fr) auto;row-gap:6px}.eqrk .eqbar{grid-column:2/4}.eqrk .eqpc,.eqrk .eqdl{display:none}.eqkc b{font-size:28px}.eqtb{min-width:620px}.ph .pha{flex-wrap:wrap}}
