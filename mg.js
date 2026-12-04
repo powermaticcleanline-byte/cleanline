@@ -1596,7 +1596,7 @@ function viewJob(id){
   const hist=[...(j.history||[])].reverse();
   /* การ์ดขวา: แท็บ ใบงาน · ไทม์ไลน์ · อื่นๆ (แบบเดียวกับแท็บการ์ดซ้าย) */
   if(S.rtabJob!==j.id){S.rtabJob=j.id;S.rtab='w'}
-  const RT=[['w',j.status==='active'?'ใบงาน':'สถานะ',0],['t','ไทม์ไลน์',hist.length],...(other?[['o','อื่นๆ',(other.match(/<section/g)||[]).length]]:[])];
+  const RT=[['w',j.status==='active'?'ใบงาน':'สถานะ',0],['t','ไทม์ไลน์',hist.length],...(other?[['o',(other.match(/<section/g)||[]).length===1&&other.includes('aria-label="งานของไซต์นี้"')?'งานของไซต์':'เพิ่มเติม',(other.match(/<section/g)||[]).length]]:[])];
   if(!RT.some(x=>x[0]===S.rtab))S.rtab='w';
   const tlPanel=`<div class="rtl">${hist.slice(0,30).map(h=>{const who=esc(nm(h.by)),tx=esc(hText(h.text));return `<div><time>${fdt(h.at)}</time><span><b>${who}</b> · ${tx}</span></div>`}).join('')||'<span class="sub">ยังไม่มีบันทึก</span>'}</div>
         <div class="rnote"><label class="search" for="note"><input id="note" placeholder="เพิ่มบันทึก"></label><button class="btn sm" data-act="note">เพิ่ม</button></div>`;
@@ -1606,8 +1606,10 @@ function viewJob(id){
       <div class="jmeta"><span class="jno">#${esc(j.jobNo||'ยังไม่มีเลข')}</span>${j.salesTeam?teamTag(j.salesTeam):''}${j.request?.systemType?`<span class="pill gy">${esc(j.request.systemType)}</span>`:''}</div>
       <h1>${esc(j.title||c.name||'งานใหม่')}</h1>${badTitle(j.title)&&autoTitle(c)&&!isSales()?`<button type="button" class="lnk" data-act="fixtitle" style="display:block;margin:2px 0 6px">ใช้ชื่อลูกค้าเป็นชื่องาน · ${esc(autoTitle(c))}</button>`:''}
       <p>${esc([realName(c),s.area,j.proposedKw?j.proposedKw+' kW':'',s.phase?s.phase+' เฟส':'',s.utility].filter(Boolean).join(' · ')||'ยังไม่มีข้อมูลไซต์')}</p>${j.equipment&&j.equipment.plantName?`<p class="jplant">Plant <b>${esc(j.equipment.plantName)}</b></p>`:''}</div></div>
-    <div class="pha">${navCtl(j.id)}${pinBtn(j)}${j.folderUrl&&safeUrl(j.folderUrl)?`<button class="btn" data-files="${esc(j.id)}">${svg('file','#16171a')}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button class="btn" data-mkfolder="${esc(j.id)}">${svg('file','#16171a')}สร้างโฟลเดอร์งาน</button>`:'')}${j.installForm&&j.installForm.pdf&&safeUrl(j.installForm.pdf.url)?`<a class="btn" href="${esc(safeUrl(j.installForm.pdf.url))}" target="_blank" rel="noopener">${svg('file','#16171a')}ใบงานติดตั้ง (PDF)</a>`:''}${isImp(j)&&!isSales()?`<button class="btn" data-impedit="${esc(j.id)}">${svg('pen','currentColor',2)}แก้ไขข้อมูลงานนำเข้า</button>`:''}${canDraw()?`<a class="btn" href="${CADABRA}" target="_blank" rel="noopener">${svg('cad','#16171a')}เปิดแบบใน CADabra</a>`:''}${(()=>{const fx=j.folderUrl&&safeUrl(j.folderUrl)&&myRole()==='admin'&&j.folderId,cx=j.status==='active'&&j.stage<=ST.SURVEY&&canCancel(),dx=myRole()==='admin'&&S.db;
-      return mnu([fx?mi(`data-fname="${esc(j.id)}"`,'pen','เปลี่ยนชื่อโฟลเดอร์'):'',fx&&(cx||dx)?'<hr>':'',cx?mi('data-act="cancel"','xc','ยกเลิกคิว',1):'',dx?mi(`data-jdel="${esc(j.id)}"`,'trash','ย้ายไปถังขยะ',1):''].filter(x=>x!=='<hr>'||fx&&(cx||dx)),'อื่นๆ')})()}</div></div>
+    <div class="pha">${navCtl(j.id)}${pinBtn(j)}${j.folderUrl&&safeUrl(j.folderUrl)?`<button class="btn pfold" data-files="${esc(j.id)}">${svg('file','#16171a')}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button class="btn pfold" data-mkfolder="${esc(j.id)}">${svg('file','#16171a')}สร้างโฟลเดอร์งาน</button>`:'')}${j.installForm&&j.installForm.pdf&&safeUrl(j.installForm.pdf.url)?`<a class="btn" href="${esc(safeUrl(j.installForm.pdf.url))}" target="_blank" rel="noopener">${svg('file','#16171a')}ใบงานติดตั้ง (PDF)</a>`:''}${isImp(j)&&!isSales()?`<button class="btn" data-impedit="${esc(j.id)}">${svg('pen','currentColor',2)}แก้ไขข้อมูลงานนำเข้า</button>`:''}${canDraw()?`<a class="btn" href="${CADABRA}" target="_blank" rel="noopener">${svg('cad','#16171a')}เปิดแบบใน CADabra</a>`:''}${(()=>{const fx=j.folderUrl&&safeUrl(j.folderUrl)&&myRole()==='admin'&&j.folderId,cx=j.status==='active'&&j.stage<=ST.SURVEY&&canCancel(),dx=myRole()==='admin'&&S.db;
+      const pn=pins().includes(j.id),mb=`<button type="button" class="mi mob" role="menuitem" data-pin="${esc(j.id)}" aria-pressed="${pn}">${svg('star','currentColor',2)}${pn?'เอาหมุดออก':'ปักหมุด'}</button>`+(j.folderUrl&&safeUrl(j.folderUrl)?`<button type="button" class="mi mob" role="menuitem" data-files="${esc(j.id)}">${svg('file','currentColor',2)}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button type="button" class="mi mob" role="menuitem" data-mkfolder="${esc(j.id)}">${svg('file','currentColor',2)}สร้างโฟลเดอร์งาน</button>`:''));
+      const real=[fx?mi(`data-fname="${esc(j.id)}"`,'pen','เปลี่ยนชื่อโฟลเดอร์'):'',fx&&(cx||dx)?'<hr>':'',cx?mi('data-act="cancel"','xc','ยกเลิกคิว',1):'',dx?mi(`data-jdel="${esc(j.id)}"`,'trash','ย้ายไปถังขยะ',1):''].filter(x=>x&&(x!=='<hr>'||fx&&(cx||dx)));
+      const m=mnu([mb,real.length?'<hr class="mob">':'',...real],'อื่นๆ');return real.length?m:m.replace('<details class="mnu"','<details class="mnu mobonly"')})()}</div></div>
   ${j.status==='active'?`<section class="card jst">
     <div class="jsc"><span class="sub">ขั้นปัจจุบัน</span><span class="pill ${PHC2[phaseOf(n)?.k]||'gy'} big${S.stAnim&&S.stAnim.id===j.id?' pp':''}">${esc(st.name)}</span></div>
     <div class="jsc"><span class="sub">ผู้รับผิดชอบ</span><b>${mineNow?'คุณ':esc(ownerOf(j))}</b></div>
@@ -1617,8 +1619,7 @@ function viewJob(id){
   </section>`:`<section class="card jst"><div class="jsc"><span class="sub">สถานะ</span>${stOf(j)==='cancelled'?'<span class="pill gy big">ยกเลิก</span>':j.status==='lost'?'<span class="pill gy big">ลูกค้ายังไม่ตกลง</span>':'<span class="pill ok big">ปิดงานแล้ว · ดูแลหลังการขาย</span>'}</div></section>`}
   <div class="banner" id="heldNote" hidden>งานนี้มีการอัปเดตระหว่างแก้ไข บันทึกหรือยกเลิกเพื่อดูข้อมูลล่าสุด</div>
   <div class="cols">
-    <div class="colL">${curSecs.size?[...curSecs].map(id=>{const sec=SECTIONS.find(x=>x.id===id);return secForm(sec,j,c,s,true)}).join(''):''}
-      ${summaryCard(j,c,s,curSecs)}</div>
+    <div class="colL">${summaryCard(j,c,s,curSecs,curSecs.size?[...curSecs].map(id=>{const sec=SECTIONS.find(x=>x.id===id);return secForm(sec,j,c,s,true)}).join(''):'')}</div>
     <div class="colR"><div class="rtw">
       <div class="jtabs rtabs" role="tablist" aria-label="การ์ดงาน">${RT.map(([k,l,n2])=>`<button role="tab" data-rtab="${k}" aria-selected="${S.rtab===k}" class="${S.rtab===k?'on':''}">${l}${n2?`<i>${n2}</i>`:''}</button>`).join('')}</div>
       <div class="rbody" role="tabpanel">${S.rtab==='t'?tlPanel:S.rtab==='o'?other:right}</div>
@@ -1766,10 +1767,10 @@ function showVal([k,l,t],v){
   if(k==='phase')return v+' เฟส';
   return String(v);
 }
-function summaryCard(j,c,s,curSecs){
+function summaryCard(j,c,s,curSecs,cur=''){
   const n=j.status==='active'?j.stage:99;
   const secs=SECTIONS.filter(sec=>!curSecs.has(sec.id)&&(sec.id==='pm'?j.status==='done':Math.min(...sec.stages)<=n));
-  if(!secs.length)return '';
+  if(!secs.length)return cur;
   const JT=[['ov','ภาพรวม',['cust','loc','order']],['sv','สำรวจ',['wo','site','req','survey']],['ins','ติดตั้ง',['install','eq']],['doc','ขนานไฟ',['docs']],['pm','ตรวจเช็คประจำปี',['pm']]];   // แท็บตามที่ผู้ใช้กำหนด · ภาพรวม = ลูกค้า ตำแหน่ง ผู้แจ้งงาน
   if(S.jtabJob!==j.id){S.jtabJob=j.id;S.jtab='ov'}
   if(S.edit){const ge=JT.find(g=>g[2].includes(S.edit));if(ge)S.jtab=ge[0]}
@@ -1784,7 +1785,8 @@ function summaryCard(j,c,s,curSecs){
     const canEd=!!S.db&&secEditable(sec,j);
     return `<div class="sblk"><div class="sh"><h3>${esc(sec.title)}</h3>${canEd?`<button class="lnk" data-edit="${sec.id}">แก้ไข</button>`:''}</div>${rows?`<div class="kvg">${rows}</div>`:'<span class="sub">ยังไม่มีข้อมูล</span>'}</div>`;
   }).join('');
-  return `${jtabs?'<div class="jtw">':''}${jtabs}<section class="card pad sumcard${jtabs?' hastab':''}" aria-label="ข้อมูลงาน"><h2 style="margin:0;font-size:16px">ข้อมูลงาน${j.status==='active'?'<span class="sub" style="font-weight:400;margin-left:8px">จากขั้นที่ผ่านมา</span>':''}</h2>${blocks}</section>${jtabs?'</div>':''}`;
+  const curOn=cur&&jtab==='ov';   // การ์ดขั้นปัจจุบัน: อยู่ใต้แท็บ ขึ้นเฉพาะแท็บภาพรวม (UX review 4 ธ.ค. ข้อ 4 · ผู้ใช้เลือกแบบ ข)
+  return `${jtabs?'<div class="jtw">':''}${jtabs}${curOn?cur:''}<section class="card pad sumcard${jtabs&&!curOn?' hastab':''}" aria-label="ข้อมูลงาน"><h2 style="margin:0;font-size:16px">ข้อมูลงาน${j.status==='active'?'<span class="sub" style="font-weight:400;margin-left:8px">จากขั้นที่ผ่านมา</span>':''}</h2>${blocks}</section>${jtabs?'</div>':''}`;
 }
 
 /* ---------- new job ---------- */
@@ -3068,7 +3070,7 @@ document.addEventListener('click',async e=>{
     try{await pushHist(j,ev('edit','ขอใช้ '+who+' สำรวจงานนี้: '+why),{queueUnlock:who});toast('ปลดให้เลือก '+who+' แล้ว (เฉพาะงานนี้)')}catch(x){}return}
   if(t.id==='pfdelphoto'){await saveProfile('');return}
   if(t.id==='signout'){CLGDB.user.signOut();return}
-  if(t.dataset.jtab){S.jtab=t.dataset.jtab;render();return}
+  if(t.dataset.jtab){if(t.dataset.jtab!=='ov'&&[...document.querySelectorAll('.colL .sec.cur[data-sec]')].some(x=>S.dirty.has(x.dataset.sec)))return toast('บันทึกการ์ดขั้นปัจจุบันก่อนเปลี่ยนแท็บ');S.jtab=t.dataset.jtab;render();return}
   if(t.dataset.files){const jj=S.jobs[t.dataset.files]||{};if(window.CLGDB&&CLGDB.files&&S.db)CLGDB.files.open(t.dataset.files,jj.title||'',jj.folderUrl);else if(jj.folderUrl)window.open(jj.folderUrl,'_blank','noopener');return}
   if(t.dataset.mkfolder){t.disabled=true;try{const r=await S.db.folder(t.dataset.mkfolder);t.disabled=false;if(!r.id){toast('ยังสร้างโฟลเดอร์ไม่ได้ ต้องอัปเดตตัวกลางเป็น 1.2.7');return}toast('สร้างโฟลเดอร์งานแล้ว');S.db.refresh();const jj=S.jobs[t.dataset.mkfolder]||{};if(window.CLGDB&&CLGDB.files)CLGDB.files.open(t.dataset.mkfolder,jj.title||'',r.url);else if(r.url)location.href=r.url}catch(x){toast(x.message);t.disabled=false}}
 });
@@ -3181,7 +3183,7 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-nfk]');if(
   if(e.target.closest('[data-nfnext]')){S.nfDone=null;render();scrollTo(0,0);$('#n-first')?.focus()}});
 addEventListener('hashchange',()=>{if(location.hash!=='#new')S.nfDone=null});
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gosec]');if(!b)return;const id=b.dataset.gosec;const el=(id&&document.querySelector(`[data-edit="${CSS.escape(id)}"]`)?.closest('section,.sec,.ngrp,div'))||document.querySelector('.colL');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});const f=el.querySelector('input,select,textarea,[data-edit]');setTimeout(()=>f?.focus({preventScroll:true}),400)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gosec]');if(!b)return;if(S.jtab&&S.jtab!=='ov'&&document.querySelector('.colL')&&!document.querySelector('.colL .sec.cur')){S.jtab='ov';render()}const id=b.dataset.gosec;const el=(id&&document.querySelector(`[data-edit="${CSS.escape(id)}"]`)?.closest('section,.sec,.ngrp,div'))||document.querySelector('.colL');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});const f=el.querySelector('input,select,textarea,[data-edit]');setTimeout(()=>f?.focus({preventScroll:true}),400)}});
 
 /* ข้อ 7: กดป้ายสถานะในแถว = กรองเฉพาะสถานะนั้น (แบบป้ายใน Gmail) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pillf]');if(!b)return;e.preventDefault();e.stopPropagation();S.f.phase=[b.dataset.pillf];S.f.pg=0;if(route()!=='jobs'){S.f.mine=false;S.f.status='all';S.f.jmo=0;location.hash='jobs';return}render();toast('แสดงเฉพาะสถานะนี้ · กด "ล้างตัวกรอง" เพื่อดูทั้งหมด')},true);

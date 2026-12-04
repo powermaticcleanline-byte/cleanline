@@ -2560,4 +2560,8 @@ main#app:focus{outline:none}
 .jmseg button{height:36px!important;font-size:15px}
 .jmseg button .n{margin-left:6px;font-weight:700;padding:1px 8px!important;border-radius:999px!important;font-size:14px}
 @media (max-width:640px){.jmseg{display:flex!important;width:100%;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}.jmseg button{flex:1 1 0!important;justify-content:center}}
+/* หน้างาน (UX review 4 ธ.ค. ข้อ 4): ปุ่มบนหัวตรงแนวชื่องาน · การ์ดขั้นปัจจุบันอยู่ใต้แท็บ · มือถือปักหมุด/โฟลเดอร์อยู่ในเมนู ⋯ */
+@media (min-width:641px){.ph:has(>.jhd){align-items:center}.mnu.mobonly{display:none!important}.mnu-p .mob{display:none!important}}
+.jtw>.jtabs+.sec.cur{margin-top:0}
+@media (max-width:640px){.pha>.pnbtn,.pha>.pfold{display:none!important}}
 
