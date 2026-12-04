@@ -2354,7 +2354,7 @@ function arow(j,mine){
 const route=()=>(location.hash||'#today').slice(1);
 let rq=0;const schedule=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(route().startsWith('ic-')&&(S.sigDown||document.activeElement?.matches?.('#app input:not([type=file]),#app textarea'))){S.deferR=1;return}render()})};
 document.addEventListener('focusout',()=>{if(S.deferR){S.deferR=0;setTimeout(schedule,0)}});
-const TOOLS=[['cal','today','ปฏิทิน','ki-b'],['calc','sun','จำลองระบบ','ki-o'],['drone','nav','เข็มทิศโดรน','ki-v'],['route','pin','เส้นทางวันนี้','ki-g'],['spec','box','สเปกสินค้า','ki-m'],['load','bolt','วิเคราะห์โหลด','ki-v']];
+const TOOLS=[['cal','today','ปฏิทินงาน','ki-b'],['calc','sun','จำลองระบบ','ki-o'],['drone','nav','เข็มทิศโดรน','ki-v'],['route','pin','เส้นทางวันนี้','ki-g'],['spec','box','แคตตาล็อกสินค้า','ki-m'],['load','bolt','วิเคราะห์โหลด','ki-v']];
 const TV=(k,d)=>S.t[k]??d;
 const tchips=(k,opts,cur)=>`<div class="chips2 tch">${opts.map(([v,t])=>`<button class="${String(cur)===String(v)?'on':''}" data-tv="${k}" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>`;
 const fmt=(v,d=0)=>Number(v).toLocaleString('th-TH',{maximumFractionDigits:d,minimumFractionDigits:d});
