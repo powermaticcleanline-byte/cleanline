@@ -2564,4 +2564,16 @@ main#app:focus{outline:none}
 @media (min-width:641px){.ph:has(>.jhd){align-items:center}.mnu.mobonly{display:none!important}.mnu-p .mob{display:none!important}}
 .jtw>.jtabs+.sec.cur{margin-top:0}
 @media (max-width:640px){.pha>.pnbtn,.pha>.pfold{display:none!important}}
+/* งานบริการ (UX review 4 ธ.ค. ข้อ 9): ตัวเลข 2 ใบอยู่ขวาของหัวกล่อง · รายการเต็มกว้าง · เงาล่างบอกว่าเลื่อนต่อได้ (หายเมื่อเลื่อนสุด) */
+.sahd{flex-wrap:wrap;align-items:center;gap:12px 24px}
+.sahd .sub{display:block;margin-top:4px}
+.sahd .salq{margin:0;display:flex;gap:10px}
+.sahd .hs-qc{min-width:150px;padding:10px 16px;gap:4px}
+.sahd .hs-qc b{font-size:28px}
+.sal>.sall.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+@media (max-width:640px){.sahd .salq{width:100%}.sahd .hs-qc{flex:1 1 0;min-width:0}}
+/* ปฏิทิน แผงวันที่เลือก: ปุ่มรองแบ่งแถวเท่ากัน · + สร้างนัด เต็มแถวล่าง (UX review 4 ธ.ค. ข้อ 12) */
+.cvmf.cvmfd{display:flex;flex-wrap:wrap;gap:8px}
+.cvmf.cvmfd>.btn{flex:1 1 0;justify-content:center;margin:0}
+.cvmf.cvmfd>.btn.pri{flex-basis:100%}
 

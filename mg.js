@@ -563,10 +563,14 @@ function render(){
   if(!S.purgeDone&&S.loaded.jobs&&S.me&&Object.keys(TRASH_COLS).some(canTrash)){S.purgeDone=1;setTimeout(autoPurge,4000)}
   phWrap(app);if(r==='today'&&S.loaded.jobs&&!tourSeen())setTimeout(tour,700);
   mountApps();
+  document.querySelectorAll('.sal>.sall').forEach(salMore);
   setupStick();
   ntfCheck();
   if(aid){const el=document.getElementById(aid);if(el){el.focus();try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}
 }
+/* รายการงานบริการ: ยังเลื่อนต่อได้ → ขอบล่างจาง (หายเมื่อเลื่อนสุด) */
+function salMore(l){l.classList.toggle('more',l.scrollTop+l.clientHeight<l.scrollHeight-4)}
+document.addEventListener('scroll',e=>{const l=e.target;if(l&&l.matches&&l.matches('.sal>.sall'))salMore(l)},true);
 const APPS=[
  {name:'CADabra',desc:'วาดผังแผงและแบบ SLD',href:()=>CADABRA,icon:'cad',bg:'#16171a',fg:'#dcfce7',draw:true},
  {name:'Console',desc:'ตั้งค่าระบบ',href:()=>'console.html',icon:'gear',bg:'#16171a',fg:'#fff',page:'console',same:true},
@@ -881,9 +885,9 @@ function svcAlert(){
       <span class="saw"><small>ครบ ${fd(due)}</small>${when(dLeft(due))}</span>
       <span class="saa">${j.siteId?`<button class="btn sm" data-svnew="PM" data-sid="${esc(j.siteId)}">บันทึกตรวจเช็ก</button>`:''}</span></div>`)];
   return `<section class="card sal" aria-label="งานบริการที่กำลังจะมาถึง">
-    <div class="phd"><div class="ptl">${svg('bell','currentColor',2)}งานบริการที่กำลังจะมาถึง<span class="tdn">${rows.length}</span></div><span class="sub">แจ้งซ่อมที่ยังไม่ปิด และตรวจเช็กที่ครบภายใน 60 วัน</span></div>
-    <div class="salg"><div class="salq"><div class="hs-qc"><b class="${cm.length?'':'z'}">${cm.length}</b><span>แจ้งซ่อมยังไม่ปิด</span></div><div class="hs-qc"><b class="${pm.length?'':'z'}">${pm.length}</b><span>ครบตรวจเช็กใน 60 วัน</span></div></div>
-    <div class="sall">${rows.join('')||`<div class="tde">${svg('check','currentColor',2)}<b>ไม่มีงานบริการที่ต้องทำเร็ว ๆ นี้</b><span>ระบบจะเตือนเมื่อมีไซต์ครบตรวจเช็กภายใน 60 วัน หรือมีแจ้งซ่อมเข้ามา</span></div>`}</div></div>
+    <div class="phd sahd"><div><div class="ptl">${svg('bell','currentColor',2)}งานบริการที่กำลังจะมาถึง<span class="tdn">${rows.length}</span></div><span class="sub">แจ้งซ่อมที่ยังไม่ปิด และตรวจเช็กที่ครบภายใน 60 วัน</span></div>
+      <div class="salq"><div class="hs-qc"><b class="${cm.length?'':'z'}">${cm.length}</b><span>แจ้งซ่อมยังไม่ปิด</span></div><div class="hs-qc"><b class="${pm.length?'':'z'}">${pm.length}</b><span>ครบตรวจเช็กใน 60 วัน</span></div></div></div>
+    <div class="sall">${rows.join('')||`<div class="tde">${svg('check','currentColor',2)}<b>ไม่มีงานบริการที่ต้องทำเร็ว ๆ นี้</b><span>ระบบจะเตือนเมื่อมีไซต์ครบตรวจเช็กภายใน 60 วัน หรือมีแจ้งซ่อมเข้ามา</span></div>`}</div>
   </section>`;
 }
 /* แดชบอร์ด: สำรวจเทียบติดตั้ง 12 เดือน + เส้นทางปีนี้ */
@@ -2094,8 +2098,10 @@ function cvLanes(w0,w6,ev){const bars=ev.filter(e=>!e.tm&&e.d<=w6&&cvEnd(e)>=w0)
   const lanes=[];bars.forEach(e=>{const s=e.d<w0?w0:e.d,en=cvEnd(e)>w6?w6:cvEnd(e);let li=lanes.findIndex(L=>L.every(o=>o.en<s||o.s>en));if(li<0){lanes.push([]);li=lanes.length-1}lanes[li].push({e,s,en})});return lanes}
 const cvAg=e=>e.src==='job'||e.lj?agCls(e.j):'';
 const cvDrag=e=>e.src==='ap'&&cvCanAp();
-function cvRow(e){const c=cvCol(e);return `<button class="cvev ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${e.k==='p'?'pe':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+(e.tm||'')+' '+e.n)}"><i class="${cvGray(e)?'g':''}" style="background:${c}"></i>${e.tm?`<b>${esc(e.tm)}</b>`:''}<span>${esc(e.n)}</span></button>`}
-function cvBar(e,w0,w6,col,row,span){const c=cvCol(e),n=cvDiff(e.d,cvEnd(e))+1;return `<button class="cvbar ${e.d<w0?'cl':''} ${cvEnd(e)>w6?'cr':''} ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${cvAg(e)}" style="grid-column:${col}/span ${span};grid-row:${row};background:${cvGray(e)?'#fff':c};color:${cvGray(e)?'#475467':cvInk(c)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+e.n)}">${esc(e.n)}${n>1&&e.k==='i'?` <em>(${n} วัน)</em>`:''}</button>`}
+/* ช่องวันในมุมมองเดือนแคบ: ตัด "บ้านคุณ" "บ้าน" "งาน" ข้างหน้าชื่อนัด (ชี้เมาส์ยังเห็นชื่อเต็ม · UX review 4 ธ.ค. ข้อ 12) */
+const cvShort=n=>{const t=String(n||'').replace(/^(บ้านคุณ|บ้าน|งาน)\s*/,'');return t||String(n||'')};
+function cvRow(e,sh){const c=cvCol(e);return `<button class="cvev ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${e.k==='p'?'pe':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+(e.tm||'')+' '+e.n)}"><i class="${cvGray(e)?'g':''}" style="background:${c}"></i>${e.tm?`<b>${esc(e.tm)}</b>`:''}<span>${esc(sh?cvShort(e.n):e.n)}</span></button>`}
+function cvBar(e,w0,w6,col,row,span){const c=cvCol(e),n=cvDiff(e.d,cvEnd(e))+1;return `<button class="cvbar ${e.d<w0?'cl':''} ${cvEnd(e)>w6?'cr':''} ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${cvAg(e)}" style="grid-column:${col}/span ${span};grid-row:${row};background:${cvGray(e)?'#fff':c};color:${cvGray(e)?'#475467':cvInk(c)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+e.n)}">${esc(row==='auto'?e.n:cvShort(e.n))}${n>1&&e.k==='i'?` <em>(${n} วัน)</em>`:''}</button>`}
 function cvMonth(){
   const cur=cvD(S.f.cvm),y=cur.getFullYear(),m=cur.getMonth(),first=isoOf(new Date(y,m,1)),st=cvMon(first),nW=Math.ceil((cvDiff(st,first)+new Date(y,m+1,0).getDate())/7);
   const ev=cvAll().filter(cvShown),t=today(),MAXL=CV.maxl||4;let html='';
@@ -2104,7 +2110,7 @@ function cvMonth(){
     let fg=days.map((k,i)=>{const c=cvCap(k);return `<div class="cvdh ${cvD(k).getMonth()!==m?'o':''} ${k===t?'t':''}" style="grid-column:${i+1};grid-row:1"><button class="cvdn" data-cvday="${k}" aria-label="ดูทั้งวัน ${fd(k)}">${cvD(k).getDate()===1?TM[cvD(k).getMonth()]+' ':''}${cvD(k).getDate()}</button>${cvCapShow(c)?`<span class="cvcap ${c.c}" title="คิวสำรวจ${c.why?' · '+esc(c.why):''}">${c.t}</span>`:''}</div>`}).join('');
     lanes.slice(0,nl).forEach((L,li)=>L.forEach(({e,s,en})=>{fg+=cvBar(e,w0,w6,cvDiff(w0,s)+1,li+2,cvDiff(s,en)+1)}));
     fg+=days.map((k,i)=>{const L=cvSortT(ev.filter(e=>e.tm&&e.d===k));const hb=lanes.slice(nl).flat().filter(o=>o.s<=k&&o.en>=k).length;const room=Math.max(1,MAXL-nl);const sh=L.length+hb>room?L.slice(0,room-1):L;const more=L.length-sh.length+hb;
-      return `<div class="cvdl" style="grid-column:${i+1};grid-row:${nl+2}">${sh.map(cvRow).join('')}${more?`<button class="cvmore" data-cvday="${k}">${sh.length||nl?'อีก ':''}${more} รายการ</button>`:''}</div>`}).join('');
+      return `<div class="cvdl" style="grid-column:${i+1};grid-row:${nl+2}">${sh.map(e=>cvRow(e,1)).join('')}${more?`<button class="cvmore" data-cvday="${k}">${sh.length||nl?'อีก ':''}${more} รายการ</button>`:''}</div>`}).join('');
     html+=`<div class="cvwk"><div class="cvbg">${bg}</div><div class="cvfg">${fg}</div></div>`}
   return `<div class="cvmo ${CV.cmp?'cmp':''}"><div class="cvwd">${['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'].map(x=>`<div>${x}</div>`).join('')}</div><div class="cvwks">${html}</div></div>`}
 function cvWeek(){const w0=cvMon(S.f.qsel),w6=isoAdd(w0,6),days=[...Array(7)].map((_,i)=>isoAdd(w0,i)),H0=7,H1=20,PX=CV.px||40,t=today();const ev=cvAll().filter(cvShown);
@@ -2166,7 +2172,7 @@ function cvDayPop(k,anchor){const L=cvSortT(cvAll().filter(e=>cvShown(e)&&cvOn(e
   cvOpen(`${dk?`<div class="cvpnd"><b class="cvpndn">${dd.getDate()}</b><div class="cvpndt"><b>${k===t?'วันนี้ · ':''}วัน${TD[dd.getDay()]}</b><span>${TMF[dd.getMonth()]} ${dd.getFullYear()+543}</span></div>${c?`<span class="cvpndc ${c.c}" title="คิวสำรวจ">สำรวจ ${esc(c.t)}</span>`:''}</div>${c&&c.why?`<p class="cvcapl">${esc(c.why)}</p>`:''}`:`<div class="cvph"><b class="cvpt">${fd(k)}</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>${c?`<p class="cvcapl">คิวสำรวจ <b class="${c.c}">${c.t}</b>${c.why?' · '+esc(c.why):''}</p>`:''}`}
    ${''/* 2 ธ.ค. 20:14 ผู้ใช้: ไม่ต้องแสดงคิวสำรวจรายคน (นาว ว่าง 1 · แพน ว่าง 2 …) ในแผงวัน */}
    <div class="cvdl pop">${L.map(e=>e.tm?cvRow(e):cvBar(e,k,k,1,'auto',1)).join('')||'<p class="cvnote">ไม่มีนัด</p>'}</div>${dk?`<div class="cvpph" style="margin-top:14px"><b>ใครว่าง</b></div>${cvFreeHtml(k,1)}`:''}
-   ${k>=t?`<div class="cvmf">${adm&&cvD(k).getDay()!==0?`<button class="btn sm" data-qclose="${k}" data-cvclose>${cl?'เปิดรับคิว':'ปิดรับคิวสำรวจ'}</button>`:''}${cvCanBk()&&cvBkOk(k)?`<button class="btn sm" data-cvbk="${k}">จองคิวสำรวจ</button>`:''}${cvCanAp()?`<button class="btn sm pri" data-cvnew="${k}">+ สร้างนัด</button>`:''}</div>`:''}`,anchor)}
+   ${k>=t?`<div class="cvmf cvmfd">${adm&&cvD(k).getDay()!==0?`<button class="btn sm" data-qclose="${k}" data-cvclose>${cl?'เปิดรับคิว':'ปิดรับคิวสำรวจ'}</button>`:''}${cvCanBk()&&cvBkOk(k)?`<button class="btn sm" data-cvbk="${k}">จองคิวสำรวจ</button>`:''}${cvCanAp()?`<button class="btn sm pri" data-cvnew="${k}">+ สร้างนัด</button>`:''}</div>`:''}`,anchor)}
 /* เลือกงานที่จะลิงก์ */
 const CV_STOP=new Set(['survey','solar','installation','install','ติดตั้ง','สำรวจ','เซอร์เวย์','คุณ','บ้าน','ทีม','ที่อยู่','เลขที่','หมู่บ้าน','แผน','ลูกค้า','งาน','และ','ระบบ','kw','kwp']);
 function cvToks(t){return String(t||'').toLowerCase().replace(/[*()\[\]:;,.+\/|"'“”]/g,' ').split(/\s+/).map(x=>x.replace(/^คุณ/,'')).filter(x=>x.length>=2&&!CV_STOP.has(x))}
