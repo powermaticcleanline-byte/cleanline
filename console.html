@@ -49,6 +49,9 @@ h1{line-height:1.2;margin:0 0 4px}
 .pill.gray{background:rgba(255,255,255,.12);color:var(--t)}
 .tw{overflow-x:auto;overscroll-behavior-x:contain}
 table{width:100%;border-collapse:collapse}
+/* ผู้ใช้และสิทธิ์ (5 ธ.ค.): ตารางกว้างกว่าจอ ≤1400 → ปุ่มบันทึก/ระงับ/ลบ ถูกตัดหาย · เลื่อนข้างได้ + คอลัมน์ปุ่มติดขวาเสมอ */
+.tsc{overflow-x:auto;margin:0 -6px;padding:0 6px}.utb td:last-child,.utb th:last-child{position:sticky;right:0;background:#0c2531;box-shadow:-10px 0 14px -10px rgba(0,0,0,.6);z-index:1}
+.utb .uin{width:120px}.utb .uph{width:100px}.utb tr.dirty td:last-child{background:#16301f}.utb select{max-width:160px}.utb .upg{display:block;margin-top:4px;color:var(--m2);font-size:13px;white-space:nowrap}.utb tr.dirty td{background:rgba(182,227,90,.07)}
 th{text-align:left;font-size:14px;color:var(--m2);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle}
 tr:last-child td{border-bottom:0}
@@ -658,22 +661,21 @@ function vUsers(){
   const P=S.edit;
   return `<h1>ผู้ใช้และสิทธิ์</h1><p class="lead">อนุมัติ ตั้งบทบาท ระงับบัญชี · สิทธิ์โฟลเดอร์ Drive ปรับตามบทบาทอัตโนมัติ</p>
   <section class="card"><h2>รออนุมัติ ${pend.length?`<span class="pill bad">${pend.length}</span>`:''}</h2>
-  ${pend.length?`<table><thead><tr><th>บัญชี Google</th><th>ขอเมื่อ</th><th>ชื่อที่แสดง</th><th>บทบาท</th><th>ลงคิวสำรวจ / ทีมขาย</th><th></th></tr></thead><tbody>
+  ${pend.length?`<div class="tsc"><table class="utb"><thead><tr><th>บัญชี Google</th><th>ขอเมื่อ</th><th>ชื่อที่แสดง</th><th>บทบาท</th><th>ลงคิวสำรวจ / ทีมขาย</th><th></th></tr></thead><tbody>
   ${pend.map(r=>{const e=P[r.id]||{};const role=e.role||'';return `<tr><td>${who(r)}</td><td class="mut">${fdt(r.at)}</td>
     <td><input type="text" data-pname="${r.id}" value="${esc(e.name??r.name??'')}"></td><td>${roleSel(r.id,role,'data-prole')}</td><td>${teamSel(r.id,e.queue||'','data-pteam',role,e.team||'')}</td>
-    <td class="row" style="flex-wrap:nowrap"><button class="btn g sm" data-approve="${r.id}" ${role&&!S.busy?'':'disabled'}>อนุมัติ</button><button class="btn l sm" data-reject="${r.id}" ${S.busy?'disabled':''}>ไม่อนุมัติ</button></td></tr>`}).join('')}
-  </tbody></table>`:`<div class="empty">ไม่มีคำขอใหม่</div>`}</section>
+    <td><div class="row" style="flex-wrap:nowrap"><button class="btn g sm" data-approve="${r.id}" ${role&&!S.busy?'':'disabled'}>อนุมัติ</button><button class="btn l sm" data-reject="${r.id}" ${S.busy?'disabled':''}>ไม่อนุมัติ</button></div></td></tr>`}).join('')}
+  </tbody></table></div>`:`<div class="empty">ไม่มีคำขอใหม่</div>`}</section>
   <section class="card"><h2>ผู้ใช้ทั้งหมด <span class="pill gray">${mem.length} คน</span><span class="sp"></span><button class="btn l sm" data-shares ${S.busy?'disabled':''}>ตรวจสิทธิ์โฟลเดอร์ Drive</button></h2>
   ${S.shares?`<div class="ok" style="margin-bottom:12px">ตรวจแล้ว · เพิ่ม ${S.shares.added.length} · เปลี่ยน ${S.shares.changed.length} · ถอน ${S.shares.removed.length}${S.shares.removed.length?' ('+esc(S.shares.removed.join(', '))+')':''}</div>`:''}
-  ${mem.length?`<table><thead><tr><th>ผู้ใช้</th><th>ชื่อที่แสดง</th><th>เบอร์</th><th>บทบาท</th><th>ลงคิวสำรวจ / ทีมขาย</th><th>ใช้หน้า / โฟลเดอร์</th><th></th></tr></thead><tbody>
+  ${mem.length?`<div class="tsc"><table class="utb"><thead><tr><th>ผู้ใช้</th><th>ชื่อที่แสดง</th><th>เบอร์</th><th>บทบาท · ใช้หน้า</th><th>ลงคิวสำรวจ / ทีมขาย</th><th></th></tr></thead><tbody>
   ${mem.map(m=>{const e=P[m.id]||{};const role=e.role??m.role;const sus=m.status==='suspended';const dirty=['name','phone','role','queue','team'].some(k=>k in e&&e[k]!==(m[k]||''));
-    return `<tr style="${sus?'opacity:.55':''}"><td>${who(m)}</td>
-    <td><input type="text" data-mname="${m.id}" value="${esc(e.name??m.name??'')}"></td><td><input type="tel" data-mphone="${m.id}" value="${esc(e.phone??m.phone??'')}" style="width:120px"></td>
-    <td>${roleSel(m.id,role,'data-mrole')}</td><td>${teamSel(m.id,e.queue??m.queue??'','data-mteam',role,e.team??m.team??'')}</td>
-    <td class="mut">${sus?'<span class="pill bad">ระงับอยู่</span>':esc(ROLE_PAGE[role]||'-')}</td>
-    <td class="row" style="flex-wrap:nowrap;justify-content:flex-end">${dirty?`<button class="btn g sm" data-save="${m.id}" ${S.busy?'disabled':''}>บันทึก</button>`:''}
-      <button class="btn l sm" data-sus="${m.id}" ${S.busy?'disabled':''}>${sus?'เปิดใช้':'ระงับ'}</button><button class="btn l sm" data-del="${m.id}" title="ลบผู้ใช้" ${S.busy?'disabled':''}>ลบ</button></td></tr>`}).join('')}
-  </tbody></table>`:'<div class="empty">ยังไม่มีผู้ใช้</div>'}
+    return `<tr class="${dirty?'dirty':''}" style="${sus?'opacity:.55':''}"><td>${who(m)}</td>
+    <td><input type="text" class="uin" data-mname="${m.id}" value="${esc(e.name??m.name??'')}"></td><td><input type="tel" data-mphone="${m.id}" value="${esc(e.phone??m.phone??'')}" class="uph"></td>
+    <td>${roleSel(m.id,role,'data-mrole')}<small class="upg">${sus?'<span class="pill bad">ระงับอยู่</span>':esc(ROLE_PAGE[role]||'-')}</small></td><td>${teamSel(m.id,e.queue??m.queue??'','data-mteam',role,e.team??m.team??'')}</td>
+    <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${dirty?`<button class="btn g sm" data-save="${m.id}" ${S.busy?'disabled':''}>บันทึก</button>`:''}
+      <button class="btn l sm" data-sus="${m.id}" ${S.busy?'disabled':''}>${sus?'เปิดใช้':'ระงับ'}</button><button class="btn l sm" data-del="${m.id}" title="ลบผู้ใช้" ${S.busy?'disabled':''}>ลบ</button></div></td></tr>`}).join('')}
+  </tbody></table></div>`:'<div class="empty">ยังไม่มีผู้ใช้</div>'}
   <p class="mut" style="margin:12px 0 0">ลงคิวสำรวจ: ประจำ = เลือกได้ตอนจองคิว · ต้องขออนุมัติ = แสดงสีเทา ขอใช้ได้ทีละงาน</p></section>`;
 }
 /* รวมรายชื่อพนักงาน (ผู้ใช้ 28 พ.ย. 00:26): คนที่ใช้แอป (members · แก้ที่ผู้ใช้และสิทธิ์) + คนที่ไม่ใช้แอป config/staff {list:[{id,n,team}]} (แก้ที่นี่) · Management อ่านไปใช้ในตัวเลือกคนและคิวรายคน */
