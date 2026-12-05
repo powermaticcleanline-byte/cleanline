@@ -2691,16 +2691,19 @@ function toolDrone(ctx){
   const D=S.dr,j=ctx&&C().jobs[ctx];
   if(!D)return `<section class="card dpick">${ic('cam')}<b>เลือกรูปหลังคาจากโดรน</b><small>ถ่ายตรงลง (กล้องก้ม 90°) · รูปจาก DJI จะหมุนเข็มทิศให้เองจากข้อมูลในรูป</small>
     <label class="btn pri" style="position:relative;overflow:hidden;width:100%;margin-top:8px">เลือกรูป<input type="file" accept="image/*" data-drone style="position:absolute;inset:0;opacity:0"></label></section>
+    <section class="card dpick"><span style="font-size:28px;line-height:1">☀</span><b>เข็มทิศแนวแดดสด</b><small>ใช้หน้างาน ยังไม่ต้องมีรูป · โดมแนวแดดหมุนตามมือถือ ใช้ GPS ตรงจุดที่ยืน</small>
+    <button class="btn" style="width:100%;margin-top:8px" data-dlive>เปิดเข็มทิศสด</button></section>
     <p class="hint" style="text-align:center">${j?'จะบันทึกรูปพร้อมเข็มทิศเข้าใบสำรวจ '+esc(j.title):'เปิดจากใบสำรวจเพื่อบันทึกรูปเข้างาน'}</p>`;
   const A=D.arrows.map(a=>(Math.atan2(a.x2-a.x1,-(a.y2-a.y1))*180/Math.PI+D.yaw+360)%360);
+  if(D.live)return `<div class="dsrc ${D.hd?'ok':''}" id="dlv">${ic(D.hd?'check':'swap')}<span>${D.hd?`หัวมือถือหัน ${Math.round(D.yaw)}° · ถ้าทิศเพี้ยน หมุนมือถือเป็นเลข 8 แล้วลองใหม่`:(D.err||'กำลังรอเข็มทิศมือถือ…')}</span></div>
+   <section class="dwrap"><canvas id="dcv" data-dcv></canvas></section>
+   ${sunCtl(D,j)}
+   <button class="lk" style="display:block;margin:8px auto" data-dnew>ปิดเข็มทิศสด</button>`;
   return `<div class="dsrc ${D.auto?'ok':''}">${ic(D.auto?'check':'swap')}<span>${D.auto?`ทิศจากข้อมูลโดรน: หัวกล้องหัน ${Math.round(D.yaw)}°`:'รูปนี้ไม่มีข้อมูลทิศ — หมุนเข็มทิศให้ตรงทิศเหนือ'}</span></div>
    <div class="seg2"><button class="${D.mode!=='sun'?'on':''}" data-dmode="roof">วัดทิศหลังคา</button><button class="${D.mode==='sun'?'on':''}" data-dmode="sun">ทางเดินแดด</button></div>
    <section class="dwrap"><canvas id="dcv" data-dcv></canvas></section>
-   ${D.mode==='sun'?`<div class="dsun"><div class="dsi" id="dsi"></div>
-    <div class="drot"><input type="date" value="${D.sd}" data-dsd aria-label="วันที่"><input type="range" min="5" max="19" step="0.25" value="${D.sh}" data-dsh aria-label="เวลา"></div>
-    <div class="dlg"><span><i style="background:#facc15"></i>วันที่เลือก</span><span><i style="background:#a855f7"></i>21 มิ.ย. / 21 ธ.ค.</span><span><i style="background:#10b981"></i>21 มี.ค. / 23 ก.ย.</span><span><i style="background:#f97316"></i>ขึ้น–ตก</span></div>
-    <p class="hint" style="margin:8px 2px">แตะรูปเพื่อย้ายจุดกลางไปตำแหน่งที่จะวางแผง · ${{gps:'พิกัดจาก GPS ในรูป',checkin:'พิกัดจากเช็กอินหน้างาน',site:'พิกัดไซต์',bkk:'ไม่มี GPS ในรูป ใช้พิกัดกรุงเทพฯ (คลาดเคลื่อนเล็กน้อยในไทย)'}[D.loc.src]} ${D.loc.lat.toFixed(4)}, ${D.loc.lng.toFixed(4)}</p></div>
-    ${j?`<button class="btn pri" style="width:100%;margin-top:4px" data-dsave>${ic('cam')}บันทึกรูปเข้าใบสำรวจ (หลังคา)</button>`:''}
+   ${D.mode==='sun'?`${D.auto?'':`<div class="drot"><span>หมุน</span><input type="range" min="0" max="359" value="${Math.round(D.yaw)}" data-dyaw aria-label="ทิศหัวรูป"><b id="dyv">${Math.round(D.yaw)}°</b></div>`}
+    ${sunCtl(D,j)}
    <button class="lk" style="display:block;margin:8px auto" data-dnew>เปลี่ยนรูป</button>`:`
    ${D.auto?'':`<div class="drot"><span>หมุน</span><input type="range" min="0" max="359" value="${Math.round(D.yaw)}" data-dyaw aria-label="ทิศหัวรูป"><b id="dyv">${Math.round(D.yaw)}°</b></div>`}
    <p class="hint" style="margin:8px 2px">ลากนิ้วบนหลังคาจาก<b>สันหลังคาลงชายคา</b> เพื่อวัดทิศที่หลังคาหัน (สูงสุด 3 ด้าน)</p>
@@ -2709,6 +2712,28 @@ function toolDrone(ctx){
     ${j?`<button class="btn pri" style="width:100%;margin-top:8px" data-dsave>${ic('cam')}บันทึกรูปเข้าใบสำรวจ (หลังคา)</button>`:''}`:''}
    <button class="lk" style="display:block;margin:8px auto" data-dnew>เปลี่ยนรูป</button>`}`;
 }
+function sunCtl(D,j){return `<div class="dsun"><div class="dsi" id="dsi"></div>
+    <div class="drot"><input type="date" value="${D.sd}" data-dsd aria-label="วันที่"><input type="range" min="5" max="19" step="0.25" value="${D.sh}" data-dsh aria-label="เวลา"></div>
+    <div class="drot"><span>เอียง</span><input type="range" min="0" max="65" value="${D.tilt}" data-dtl aria-label="มุมเอียงโดม"><span>ขนาด</span><input type="range" min="50" max="160" value="${Math.round(D.sz*100)}" data-dsz aria-label="ขนาดวง"></div>
+    <div class="dlg"><span><i style="background:#ffc21a"></i>วันที่เลือก</span><span><i style="background:#b394ff"></i>21 มิ.ย. / 21 ธ.ค.</span><span><i style="background:#2fc79a"></i>20 มี.ค. / 23 ก.ย.</span><span><i style="background:rgba(58,60,50,.7)"></i>แถบแนวแดดทั้งปี</span></div>
+    <p class="hint" style="margin:8px 2px">${D.live?'':'แตะรูปเพื่อย้ายจุดกลางไปตำแหน่งที่จะวางแผง · '}${{gps:'พิกัดจาก GPS ในรูป',here:'พิกัดจาก GPS มือถือตอนนี้',checkin:'พิกัดจากเช็กอินหน้างาน',site:'พิกัดไซต์',bkk:'ไม่มี GPS ใช้พิกัดกรุงเทพฯ (คลาดเคลื่อนเล็กน้อยในไทย)'}[D.loc.src]} ${D.loc.lat.toFixed(4)}, ${D.loc.lng.toFixed(4)}</p></div>
+    ${j?`<button class="btn pri" style="width:100%;margin-top:4px" data-dsave>${ic('cam')}บันทึกรูปเข้าใบสำรวจ (หลังคา)</button>`:''}`}
+/* เข็มทิศสด: หัวมือถือ = D.yaw (ทิศที่ขอบบนจอหันไป) */
+let dlvOn=0,dlvRaf=0;
+function dlvHead(e){const D=S.dr;if(!D||!D.live||!route().startsWith('tool-drone'))return;let h=null;
+  if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+  h=(h+((screen.orientation&&screen.orientation.angle)||window.orientation||0)+360)%360;
+  const was=D.hd;D.yaw=was?(D.yaw+(((h-D.yaw+540)%360)-180)*.25+360)%360:h;D.hd=1;
+  if(!was){render();return}if(!dlvRaf)dlvRaf=requestAnimationFrame(()=>{dlvRaf=0;droneDraw();const s=$('#dlv span');if(s)s.textContent=`หัวมือถือหัน ${Math.round(S.dr.yaw)}° · ถ้าทิศเพี้ยน หมุนมือถือเป็นเลข 8 แล้วลองใหม่`})}
+async function droneLive(){
+  const ctx=route().startsWith('tool-drone-')?route().slice(11):'';
+  let deny=0;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')deny=1}}catch(e){}
+  S.dr={im:null,live:1,yaw:0,auto:true,arrows:[],ctx,mode:'sun',hd:0};sunInit(S.dr,null,null);if(deny)S.dr.err='ยังไม่ได้อนุญาตเข็มทิศ · กดปิดแล้วเปิดใหม่ แล้วกดอนุญาต';S.dr.c={x:.5,y:.53};S.dr.tilt=35;S.dr.sz=.92;
+  const n=new Date();S.dr.sh=Math.min(19,Math.max(5,n.getHours()+Math.round(n.getMinutes()/15)/4));
+  if(!dlvOn){dlvOn=1;window.addEventListener('deviceorientationabsolute',dlvHead);window.addEventListener('deviceorientation',dlvHead)}
+  setTimeout(()=>{const D=S.dr;if(D&&D.live&&!D.hd){D.err='มือถือเครื่องนี้ไม่ส่งค่าเข็มทิศให้เว็บ · ใช้แบบเลือกรูปแทน';render()}},4000);
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const D=S.dr;if(!D||!D.live)return;D.loc={lat:p.coords.latitude,lng:p.coords.longitude,src:'here'};render()},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  render()}
 async function droneLoad(file){
   try{let yaw=0,auto=false;const buf=new Uint8Array(await file.slice(0,262144).arrayBuffer());let t='';for(let i=0;i<buf.length;i+=8192)t+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
     const g=k=>{const m=t.match(new RegExp(k+'="?\\s*([+-]?[\\d.]+)'));return m?+m[1]:null},gy=g('GimbalYawDegree')??g('FlightYawDegree'),gp=g('GimbalPitchDegree');
@@ -2724,27 +2749,48 @@ function sunAt(ms,lat,lng){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,
 const sunMs=(ds,h)=>{const [y,m,d]=ds.split('-').map(Number);return Date.UTC(y,m-1,d)+(h-7)*36e5};
 function sunInit(D,loc,dt){const j=D.ctx&&C().jobs[D.ctx],ck=(j?.checkins||[]).find(c=>c.lat),st=j&&sOf(j);
   D.loc=loc||(ck?{lat:ck.lat,lng:ck.lng,src:'checkin'}:st?.lat?{lat:+st.lat,lng:+st.lng,src:'site'}:{lat:13.75,lng:100.5,src:'bkk'});
-  const n=new Date();D.sd=dt?.d||`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;D.sh=dt?.h??10;D.c=D.c||{x:.5,y:.5};D.mode=D.mode||'roof'}
-function sunRiseSet(D){let up=null,dn=null,p=-1;for(let m=240;m<=1260;m+=2){const a=sunAt(sunMs(D.sd,m/60),D.loc.lat,D.loc.lng).alt;if(p<0&&a>=0&&up==null)up=m/60;if(p>=0&&a<0)dn=m/60;p=a}return [up,dn]}
+  const n=new Date();D.sd=dt?.d||`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;D.sh=dt?.h??10;D.c=D.c||{x:.5,y:.5};D.mode=D.mode||'roof';D.tilt=D.tilt??35;D.sz=D.sz??1}
+function sunRiseSet(D){let up=null,dn=null,p=-1;for(let m=240;m<=1260;m+=1){const a=sunAt(sunMs(D.sd,m/60),D.loc.lat,D.loc.lng).alt+.833;if(p<0&&a>=0&&up==null)up=m/60;if(p>=0&&a<0)dn=m/60;p=a}return [up,dn]}
 const hm=h=>h==null?'—':`${pad(Math.floor(h))}:${pad(Math.round(h%1*60)%60)}`;
-function sunDraw(x,D,W,Hh){const cx=D.c.x*W,cy=D.c.y*Hh,R=Math.min(W,Hh)*.44,yr=D.sd.slice(0,4),P=(az,alt,k=1)=>{const r=R*(1-Math.max(alt,0)/90)*k,t=(az-D.yaw)*RAD;return [cx+r*Math.sin(t),cy-r*Math.cos(t)]};
-  x.save();x.fillStyle='rgba(20,24,32,.34)';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1;x.stroke();
-  x.textAlign='center';x.textBaseline='middle';
-  for(let a=0;a<360;a+=5){const q=a%45===0,m=a%15===0,[x1,y1]=P(a,0,1),[x2,y2]=P(a,0,q?.9:m?.94:.97);x.strokeStyle='rgba(255,255,255,'+(m?.8:.45)+')';x.lineWidth=q?2:1;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
-    if(m&&!q){const [lx,ly]=P(a,0,.86);x.font=`${R*.055}px Prompt,sans-serif`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(a+'°',lx,ly)}}
-  ['N','NE','E','SE','S','SW','W','NW'].forEach((t,i)=>{const [lx,ly]=P(i*45,0,.82);x.font=`600 ${R*(i%2?.075:.1)}px Prompt,sans-serif`;x.fillStyle=i?'#fff':'#ff4d4d';x.fillText(t,lx,ly)});
-  {const [tx,ty]=P(0,0,1.0),[bx,by]=P(0,0,1.07),t=(0-D.yaw)*RAD,o=R*.04;x.fillStyle='#ef4444';x.beginPath();x.moveTo(tx,ty);x.lineTo(bx+o*Math.cos(t),by+o*Math.sin(t));x.lineTo(bx-o*Math.cos(t),by-o*Math.sin(t));x.fill()}
-  const path=(ds,col,lab)=>{x.strokeStyle=col;x.lineWidth=R*.018;x.lineCap='round';x.beginPath();let on=0;for(let h=4.5;h<=19.5;h+=1/12){const s=sunAt(sunMs(ds,h),D.loc.lat,D.loc.lng);if(s.alt<0){on=0;continue}const [px,py]=P(s.az,s.alt);on?x.lineTo(px,py):x.moveTo(px,py);on=1}x.stroke();
-    if(!lab)return;x.font=`600 ${R*.06}px Prompt,sans-serif`;for(let h=6;h<=18;h++){const s=sunAt(sunMs(ds,h),D.loc.lat,D.loc.lng);if(s.alt<0)continue;const [px,py]=P(s.az,s.alt),[qx,qy]=P(s.az,s.alt,1.0);
-      x.fillStyle=col;x.beginPath();x.arc(px,py,R*.022,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=2.5;x.strokeText(h,px,py-R*.065);x.fillText(h,px,py-R*.065)}};
-  path(yr+'-06-21','rgba(168,85,247,.9)',1);path(yr+'-12-21','rgba(168,85,247,.9)',1);path(yr+'-03-20','rgba(16,185,129,.85)',0);path(D.sd,'#facc15',1);
-  const [up,dn]=sunRiseSet(D);[[up,'#fb923c'],[dn,'#f97316']].forEach(([h,c])=>{if(h==null)return;const s=sunAt(sunMs(D.sd,h),D.loc.lat,D.loc.lng),[px,py]=P(s.az,0);x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke()});
-  const s=sunAt(sunMs(D.sd,D.sh),D.loc.lat,D.loc.lng);if(s.alt>0){const [px,py]=P(s.az,s.alt);x.strokeStyle='#facc15';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
-    x.fillStyle='#fde047';x.shadowColor='rgba(250,204,21,.9)';x.shadowBlur=18;x.beginPath();x.arc(px,py,R*.06,0,7);x.fill();x.shadowBlur=0}
-  x.fillStyle='#4f9a12';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(cx,cy,6,0,7);x.fill();x.stroke();x.restore();return s}
+/* 5 ธ.ค.: โดมแนวแดด 3D แบบ Sun Surveyor (แถบแนวแดด · มุมเอียง · ป้ายไม่ทับกัน) */
+let SBOX=[],SOBS=[];
+function sTxt(x,s,px,py,size,col,obs,free){x.font=`600 ${size}px Prompt,sans-serif`;
+  if(!free){const w=x.measureText(s).width/2+size*.18,h=size*.62,b=[px-w,py-h,px+w,py+h],hit=o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1];if(SBOX.some(hit)||(obs&&SOBS.some(hit)))return false;SBOX.push(b)}
+  x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size/3.4;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(s,px,py);x.fillStyle=col;x.fillText(s,px,py);return true}
+function sunDraw(x,D,W,Hh){
+  const u=Math.min(1.15,Math.max(.8,W/700)),cx=D.c.x*W,cy=D.c.y*Hh,R=Math.min(W,Hh)*.44*(D.sz||1),yr=+D.sd.slice(0,4),t=(D.tilt??35)*RAD,rr=-D.yaw*RAD;
+  const P=(az,alt)=>{const a=az*RAD,e=Math.max(alt,0)*RAD,X=Math.cos(e)*Math.sin(a),Y=Math.cos(e)*Math.cos(a),Z=Math.sin(e)*.6,x2=X*Math.cos(rr)+Y*Math.sin(rr),y2=-X*Math.sin(rr)+Y*Math.cos(rr),up=y2*Math.cos(t)+Z*Math.sin(t),dp=y2*Math.sin(t)-Z*Math.cos(t),k=1/(1+.16*dp);return [cx+R*x2*k,cy-R*up*k]};
+  const ds=(m,d)=>`${yr}-${pad(m)}-${pad(d)}`,trk=s=>{const o=[];for(let h=4;h<=20;h+=.05){const p=sunAt(sunMs(s,h),D.loc.lat,D.loc.lng);if(p.alt>0)o.push(p)}return o},PP=a=>a.map(s=>P(s.az,s.alt));
+  const ln=(pts,col,w,dash)=>{if(pts.length<2)return;x.save();x.lineCap='round';x.lineJoin='round';x.setLineDash(dash?[w*1.8,w*1.4]:[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=w+2.4*u;x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke();x.restore()};
+  const hrs=(s,col,lab)=>{for(let h=5;h<=19;h++){const p=sunAt(sunMs(s,h),D.loc.lat,D.loc.lng);if(p.alt<=0)continue;const [px,py]=P(p.az,p.alt);x.save();x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=1.6*u;x.beginPath();x.arc(px,py,4.2*u,0,7);x.fill();x.stroke();x.restore();
+    if(lab){const dx=px-cx,dy=py-cy,d=Math.hypot(dx,dy)||1;for(const o of [[dx/d*11,dy/d*11-5],[0,-12],[0,12],[-dx/d*11,-dy/d*11]])if(sTxt(x,String(h),px+o[0]*u,py+o[1]*u,9.5*u,col))break}}};
+  SBOX=[];SOBS=[];x.save();
+  const jun=trk(ds(6,21)),dec=trk(ds(12,21)),eq=trk(ds(3,20)),day=trk(D.sd);
+  if(jun.length&&dec.length){const hz=(a1,a2)=>{const o=[],d=((a2-a1+540)%360)-180;for(let i=0;i<=12;i++)o.push(P(a1+d*i/12,0));return o};
+    const poly=[...PP(jun),...hz(jun[jun.length-1].az,dec[dec.length-1].az),...PP(dec).reverse(),...hz(dec[0].az,jun[0].az)];
+    x.save();x.beginPath();poly.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=`rgba(58,60,50,${D.band??.62})`;x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.4*u;x.stroke();
+    x.clip();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=u;x.setLineDash([3*u,4*u]);
+    for(let a=0;a<360;a+=15){x.beginPath();for(let e=0;e<=90;e+=5){const p=P(a,e);e?x.lineTo(...p):x.moveTo(...p)}x.stroke()}
+    for(let e=15;e<90;e+=15){x.beginPath();for(let a=0;a<=360;a+=5){const p=P(a,e);a?x.lineTo(...p):x.moveTo(...p)}x.stroke()}x.restore()}
+  const hzn=[];for(let a=0;a<=360;a+=3)hzn.push(P(a,0));ln(hzn,'#fff',2.2*u);
+  for(let a=0;a<360;a+=5){const big=a%15===0,p=P(a,0),k=big?1.07:1.035;x.strokeStyle='#fff';x.lineWidth=(big?1.8:1)*u;x.beginPath();x.moveTo(...p);x.lineTo(cx+(p[0]-cx)*k,cy+(p[1]-cy)*k);x.stroke()}
+  [jun,dec,eq,day].forEach(tr=>tr.forEach((s,i)=>{if(i%6)return;const q=P(s.az,s.alt);SOBS.push([q[0]-5*u,q[1]-5*u,q[0]+5*u,q[1]+5*u])}));
+  let kN=1.2;['N','NE','E','SE','S','SW','W','NW'].forEach((l,i)=>{const p=P(i*45,0);for(let k=1.12;k<1.6;k+=.035)if(sTxt(x,l,cx+(p[0]-cx)*k,cy+(p[1]-cy)*k,(i%2?10.5:15)*u,i?'#fff':'#ff4b3e',1)){if(!i)kN=k;break}});
+  for(let a=15;a<360;a+=15){if(a%45===0||(W<520&&a%30))continue;const p=P(a,0);for(const k of [1.12,1.16,1.2])if(sTxt(x,a+'°',cx+(p[0]-cx)*k,cy+(p[1]-cy)*k,8.5*u,'rgba(255,255,255,.92)',1))break}
+  {const p=P(0,0),dd=Math.hypot(p[0]-cx,p[1]-cy)||1,k=kN+24*u/dd,ax=cx+(p[0]-cx)*k,ay=cy+(p[1]-cy)*k;x.save();x.translate(ax,ay);x.rotate(Math.atan2(cy-ay,cx-ax));x.fillStyle='#ff3b30';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=1.5*u;x.beginPath();x.moveTo(9*u,0);x.lineTo(-6*u,-7*u);x.lineTo(-6*u,7*u);x.closePath();x.fill();x.stroke();x.restore()}
+  const [up,dn]=sunRiseSet(D);[[up,'#ffd23f'],[dn,'#ff5a3c']].forEach(([h,col])=>{if(h==null)return;const p=P(sunAt(sunMs(D.sd,h),D.loc.lat,D.loc.lng).az,0);ln([[cx,cy],p],col,3*u);x.fillStyle=col;x.beginPath();x.arc(...p,5*u,0,7);x.fill()});
+  ln(PP(dec),'#b394ff',3.2*u);hrs(ds(12,21),'#b394ff',0);ln(PP(eq),'#2fc79a',3.2*u);hrs(ds(3,20),'#2fc79a',0);ln(PP(jun),'#b394ff',3.2*u);hrs(ds(6,21),'#b394ff',0);
+  ln(PP(day),'#ffc21a',5*u);SBOX.push([cx-6*u,cy-6*u,cx+6*u,cy+6*u]);hrs(D.sd,'#ffc21a',1);
+  const s=sunAt(sunMs(D.sd,D.sh),D.loc.lat,D.loc.lng);
+  if(s.alt>0){const [px,py]=P(s.az,s.alt),gp=P(s.az,0);x.save();x.strokeStyle='rgba(255,210,63,.9)';x.lineWidth=1.6*u;x.setLineDash([4*u,4*u]);x.beginPath();x.moveTo(...gp);x.lineTo(px,py);x.moveTo(cx,cy);x.lineTo(...gp);x.stroke();x.restore();
+    const sp=P((s.az+180)%360,0),f=Math.min(.75,.22+.5/Math.tan(Math.max(s.alt,6)*RAD)/3),ex=cx+(sp[0]-cx)*f,ey=cy+(sp[1]-cy)*f,a2=Math.atan2(ey-cy,ex-cx);ln([[cx,cy],[ex,ey]],'#2b2f36',5*u);
+    x.fillStyle='#2b2f36';x.beginPath();x.moveTo(ex+10*u*Math.cos(a2),ey+10*u*Math.sin(a2));x.lineTo(ex+10*u*Math.cos(a2+2.4),ey+10*u*Math.sin(a2+2.4));x.lineTo(ex+10*u*Math.cos(a2-2.4),ey+10*u*Math.sin(a2-2.4));x.fill();sTxt(x,'เงา',ex+15*u*Math.cos(a2),ey+15*u*Math.sin(a2),10*u,'#fff',0,1);
+    const g=x.createRadialGradient(px,py,0,px,py,24*u);g.addColorStop(0,'rgba(255,214,80,.95)');g.addColorStop(1,'rgba(255,214,80,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,24*u,0,7);x.fill();x.fillStyle='#ffe27a';x.strokeStyle='#fff';x.lineWidth=2.5*u;x.beginPath();x.arc(px,py,10*u,0,7);x.fill();x.stroke()}
+  x.fillStyle='#3be37a';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2*u;x.beginPath();x.arc(cx,cy,5*u,0,7);x.fill();x.stroke();x.restore();return s}
 function droneDraw(){
-  const cv=$('#dcv'),D=S.dr;if(!cv||!D)return;const W=cv.parentElement.clientWidth,r=D.im.naturalHeight/D.im.naturalWidth;
-  cv.width=W*2;cv.height=W*r*2;cv.style.height=W*r+'px';const x=cv.getContext('2d'),s=2;x.scale(s,s);x.drawImage(D.im,0,0,W,W*r);
+  const cv=$('#dcv'),D=S.dr;if(!cv||!D)return;const W=cv.parentElement.clientWidth,r=D.live?Math.min(1,560/W):D.im.naturalHeight/D.im.naturalWidth;
+  cv.width=W*2;cv.height=W*r*2;cv.style.height=W*r+'px';const x=cv.getContext('2d'),s=2;x.scale(s,s);
+  if(D.live){const g=x.createRadialGradient(W/2,W*r/2,0,W/2,W*r/2,W*.75);g.addColorStop(0,'#2a2f2a');g.addColorStop(1,'#0e100e');x.fillStyle=g;x.fillRect(0,0,W,W*r)}else x.drawImage(D.im,0,0,W,W*r);
   if(D.mode==='sun'){const s=sunDraw(x,D,W,W*r),i=$('#dsi');if(i)i.innerHTML=sunInfo(D,s)}
   const R=Math.min(W,W*r)*0.17,cx=W-R-12,cy=R+12;if(D.mode!=='sun'){x.save();x.translate(cx,cy);x.fillStyle='rgba(255,255,255,.88)';x.beginPath();x.arc(0,0,R+6,0,7);x.fill();x.rotate(-D.yaw*Math.PI/180);
   for(let i=0;i<8;i++){x.save();x.rotate(i*Math.PI/4);x.fillStyle=i===0?'#dc2626':i%2?'#94a3b8':'#334155';x.beginPath();x.moveTo(0,-R*(i%2?.62:.95));x.lineTo(R*.13,0);x.lineTo(-R*.13,0);x.closePath();x.fill();x.restore()}
@@ -3126,6 +3172,7 @@ document.addEventListener('click',e=>{
   if('routego' in d){routeGo();return}
   if('dclear' in d){S.dr.arrows=[];render();return}
   if('dnew' in d){S.dr=null;render();return}
+  if('dlive' in d){droneLive();return}
   if('dsim' in d){const c=route().slice(11),D=S.dr,a=D.arrows[0],deg=(Math.atan2(a.x2-a.x1,-(a.y2-a.y1))*180/Math.PI+D.yaw+360)%360;if(c)calcCtx(c);S.t.or=orOf(deg);delete S.t.opt;go('#tool-calc'+(c?'-'+c:''));return}
   if('dsave' in d){droneSave(route().slice(11));return}
   if(d.map){const u=mapUrl(C().jobs[d.map]);if(u)window.open(u,'_blank','noopener');return}
@@ -3142,7 +3189,7 @@ document.addEventListener('click',e=>{
   if('retry' in d){location.reload();return}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('article[data-go],[data-go][tabindex]')){e.preventDefault();go(e.target.dataset.go)}});
-document.addEventListener('input',e=>{if(e.target.dataset?.msgin){(S.mdraft=S.mdraft||{})[e.target.dataset.msgin]=e.target.value;const b=document.querySelector('[data-msgsend]');if(b)b.disabled=!e.target.value.trim();e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';return}if(e.target.dataset?.ic){const j=C().jobs[route().slice(3)];if(j)icDraft(j)[e.target.dataset.ic]=e.target.value;return}if(e.target.dataset?.if){const j=C().jobs[route().slice(3)];if(j){ifSet(ifDraft(j),e.target.dataset.if,e.target.value);ifRefresh()}return}if(e.target.dataset?.iftog){const j=C().jobs[route().slice(3)];if(j){ifSet(ifDraft(j),e.target.dataset.iftog,e.target.checked);ifRefresh()}return}if(e.target.dataset?.dyaw!==undefined){S.dr.yaw=+e.target.value;droneDraw();return}if(e.target.dataset?.dsh!==undefined){S.dr.sh=+e.target.value;droneDraw();return}if(e.target.dataset?.dsd!==undefined){if(e.target.value){S.dr.sd=e.target.value;droneDraw()}return}if(e.target.dataset?.simh!==undefined){S.simH=+e.target.value;simPaint();return}const tk=e.target.dataset?.t;if(tk){S.t[tk]=e.target.value;if(tk!=='price')delete S.t.opt;const r=route(),el=$('#tres');if(el&&r.startsWith('tool-calc'))el.innerHTML=calcRes(r.slice(10));return}if(e.target.id==='q'){S.q=e.target.value;clearTimeout(S.qt);S.qt=setTimeout(render,150)}});
+document.addEventListener('input',e=>{if(e.target.dataset?.msgin){(S.mdraft=S.mdraft||{})[e.target.dataset.msgin]=e.target.value;const b=document.querySelector('[data-msgsend]');if(b)b.disabled=!e.target.value.trim();e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';return}if(e.target.dataset?.ic){const j=C().jobs[route().slice(3)];if(j)icDraft(j)[e.target.dataset.ic]=e.target.value;return}if(e.target.dataset?.if){const j=C().jobs[route().slice(3)];if(j){ifSet(ifDraft(j),e.target.dataset.if,e.target.value);ifRefresh()}return}if(e.target.dataset?.iftog){const j=C().jobs[route().slice(3)];if(j){ifSet(ifDraft(j),e.target.dataset.iftog,e.target.checked);ifRefresh()}return}if(e.target.dataset?.dyaw!==undefined){S.dr.yaw=+e.target.value;droneDraw();return}if(e.target.dataset?.dtl!==undefined){S.dr.tilt=+e.target.value;droneDraw();return}if(e.target.dataset?.dsz!==undefined){S.dr.sz=e.target.value/100;droneDraw();return}if(e.target.dataset?.dsh!==undefined){S.dr.sh=+e.target.value;droneDraw();return}if(e.target.dataset?.dsd!==undefined){if(e.target.value){S.dr.sd=e.target.value;droneDraw()}return}if(e.target.dataset?.simh!==undefined){S.simH=+e.target.value;simPaint();return}const tk=e.target.dataset?.t;if(tk){S.t[tk]=e.target.value;if(tk!=='price')delete S.t.opt;const r=route(),el=$('#tres');if(el&&r.startsWith('tool-calc'))el.innerHTML=calcRes(r.slice(10));return}if(e.target.id==='q'){S.q=e.target.value;clearTimeout(S.qt);S.qt=setTimeout(render,150)}});
 function onField(e){const el=e.target;const f=el.dataset?.f;if(!f)return;const id=route().slice(3);const j=C().jobs[id];if(!j)return;
   if(el.type==='radio'&&!el.checked)return;const d=draftOf(j);setP(d,f,el.type==='checkbox'?el.checked:el.value);
   if(/^props\.\d+\.panelQty$/.test(f)){const h=$('#kwphint'),n=+el.value||0;if(h)h.textContent=n?`รวม ${kwpOf(n)} kWp`:'ใส่จำนวนแผง'}
