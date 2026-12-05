@@ -2693,7 +2693,7 @@ function toolDrone(ctx){
     <label class="btn pri" style="position:relative;overflow:hidden;width:100%;margin-top:8px">เลือกรูป<input type="file" accept="image/*" data-drone style="position:absolute;inset:0;opacity:0"></label></section>
     <section class="card dpick"><span style="font-size:28px;line-height:1">☀</span><b>เข็มทิศแนวแดดสด</b><small>ใช้หน้างาน ยังไม่ต้องมีรูป · โดมแนวแดดหมุนตามมือถือ ใช้ GPS ตรงจุดที่ยืน</small>
     <button class="btn" style="width:100%;margin-top:8px" data-dlive>เปิดเข็มทิศสด</button></section>
-    <p class="hint" style="text-align:center">${j?'จะบันทึกรูปพร้อมเข็มทิศเข้าใบสำรวจ '+esc(j.title):'เปิดจากใบสำรวจเพื่อบันทึกรูปเข้างาน'}</p>`;
+    <p class="hint" style="text-align:center">เสร็จแล้วกด "บันทึกลงไซต์งาน" เลือกไซต์ · ไฟล์จะไปอยู่ในโฟลเดอร์ รูปดู Site ของงานนั้น</p>`;
   const A=D.arrows.map(a=>(Math.atan2(a.x2-a.x1,-(a.y2-a.y1))*180/Math.PI+D.yaw+360)%360);
   if(D.live)return `<div class="dsrc ${D.hd?'ok':''}" id="dlv">${ic(D.hd?'check':'swap')}<span>${D.hd?`หัวมือถือหัน ${Math.round(D.yaw)}° · ถ้าทิศเพี้ยน หมุนมือถือเป็นเลข 8 แล้วลองใหม่`:(D.err||'กำลังรอเข็มทิศมือถือ…')}</span></div>
    <section class="dwrap"><canvas id="dcv" data-dcv></canvas></section>
@@ -2709,7 +2709,7 @@ function toolDrone(ctx){
    <p class="hint" style="margin:8px 2px">ลากนิ้วบนหลังคาจาก<b>สันหลังคาลงชายคา</b> เพื่อวัดทิศที่หลังคาหัน (สูงสุด 3 ด้าน)</p>
    ${A.length?`<section class="ls">${A.map((a,i)=>`<div class="drr"><span class="drn">${'ABC'[i]}</span><div><b>${Math.round(a)}° · ทิศ${dirOf(a)}</b><small>${{S:'ได้แดดดีที่สุด',EW:'ได้แดด ~93% ของทิศใต้',N:'ได้แดด ~87% ของทิศใต้'}[orOf(a)]}</small></div></div>`).join('')}</section>
     <div class="dact"><button class="btn" data-dclear>ล้างลูกศร</button><button class="btn" data-dsim>ใช้ในจำลองระบบ</button></div>
-    ${j?`<button class="btn pri" style="width:100%;margin-top:8px" data-dsave>${ic('cam')}บันทึกรูปเข้าใบสำรวจ (หลังคา)</button>`:''}`:''}
+    ${D.saved?`<div class="dsrc ok" style="margin-top:4px">${ic('check')}<span>บันทึกแล้วที่ <b>${esc(D.saved.site)}</b> · โฟลเดอร์ ${esc(D.saved.folder)} · <button class="lk" style="min-height:24px;padding:0" data-open="${esc(D.saved.url)}">เปิดโฟลเดอร์</button></span></div>`:''}<button class="btn pri" style="width:100%;margin-top:8px" data-dpickjob ${D.busy?'disabled':''}>${ic('cam')}${D.busy?esc(D.busy):'บันทึกลงไซต์งาน'}</button>`:''}
    <button class="lk" style="display:block;margin:8px auto" data-dnew>เปลี่ยนรูป</button>`}`;
 }
 function sunCtl(D,j){return `<div class="dsun"><div class="dsi" id="dsi"></div>
@@ -2717,7 +2717,7 @@ function sunCtl(D,j){return `<div class="dsun"><div class="dsi" id="dsi"></div>
     <div class="drot"><span>เอียง</span><input type="range" min="0" max="65" value="${D.tilt}" data-dtl aria-label="มุมเอียงโดม"><span>ขนาด</span><input type="range" min="50" max="160" value="${Math.round(D.sz*100)}" data-dsz aria-label="ขนาดวง"></div>
     <div class="dlg"><span><i style="background:#ffc21a"></i>วันที่เลือก</span><span><i style="background:#b394ff"></i>21 มิ.ย. / 21 ธ.ค.</span><span><i style="background:#2fc79a"></i>20 มี.ค. / 23 ก.ย.</span><span><i style="background:rgba(58,60,50,.7)"></i>แถบแนวแดดทั้งปี</span></div>
     <p class="hint" style="margin:8px 2px">${D.live?'':'แตะรูปเพื่อย้ายจุดกลางไปตำแหน่งที่จะวางแผง · '}${{gps:'พิกัดจาก GPS ในรูป',here:'พิกัดจาก GPS มือถือตอนนี้',checkin:'พิกัดจากเช็กอินหน้างาน',site:'พิกัดไซต์',bkk:'ไม่มี GPS ใช้พิกัดกรุงเทพฯ (คลาดเคลื่อนเล็กน้อยในไทย)'}[D.loc.src]} ${D.loc.lat.toFixed(4)}, ${D.loc.lng.toFixed(4)}</p></div>
-    ${j?`<button class="btn pri" style="width:100%;margin-top:4px" data-dsave>${ic('cam')}บันทึกรูปเข้าใบสำรวจ (หลังคา)</button>`:''}`}
+    ${D.saved?`<div class="dsrc ok" style="margin-top:4px">${ic('check')}<span>บันทึกแล้วที่ <b>${esc(D.saved.site)}</b> · โฟลเดอร์ ${esc(D.saved.folder)} · <button class="lk" style="min-height:24px;padding:0" data-open="${esc(D.saved.url)}">เปิดโฟลเดอร์</button></span></div>`:''}<button class="btn pri" style="width:100%;margin-top:4px" data-dpickjob ${D.busy?'disabled':''}>${ic('cam')}${D.busy?esc(D.busy):'บันทึกลงไซต์งาน'}</button>`}
 /* เข็มทิศสด: หัวมือถือ = D.yaw (ทิศที่ขอบบนจอหันไป) */
 let dlvOn=0,dlvRaf=0;
 function dlvHead(e){const D=S.dr;if(!D||!D.live||!route().startsWith('tool-drone'))return;let h=null;
@@ -2787,9 +2787,9 @@ function sunDraw(x,D,W,Hh){
     x.fillStyle='#2b2f36';x.beginPath();x.moveTo(ex+10*u*Math.cos(a2),ey+10*u*Math.sin(a2));x.lineTo(ex+10*u*Math.cos(a2+2.4),ey+10*u*Math.sin(a2+2.4));x.lineTo(ex+10*u*Math.cos(a2-2.4),ey+10*u*Math.sin(a2-2.4));x.fill();sTxt(x,'เงา',ex+15*u*Math.cos(a2),ey+15*u*Math.sin(a2),10*u,'#fff',0,1);
     const g=x.createRadialGradient(px,py,0,px,py,24*u);g.addColorStop(0,'rgba(255,214,80,.95)');g.addColorStop(1,'rgba(255,214,80,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,24*u,0,7);x.fill();x.fillStyle='#ffe27a';x.strokeStyle='#fff';x.lineWidth=2.5*u;x.beginPath();x.arc(px,py,10*u,0,7);x.fill();x.stroke()}
   x.fillStyle='#3be37a';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2*u;x.beginPath();x.arc(cx,cy,5*u,0,7);x.fill();x.stroke();x.restore();return s}
-function droneDraw(){
+function droneDraw(sc){
   const cv=$('#dcv'),D=S.dr;if(!cv||!D)return;const W=cv.parentElement.clientWidth,r=D.live?Math.min(1,560/W):D.im.naturalHeight/D.im.naturalWidth;
-  cv.width=W*2;cv.height=W*r*2;cv.style.height=W*r+'px';const x=cv.getContext('2d'),s=2;x.scale(s,s);
+  const s=sc||2;cv.width=W*s;cv.height=W*r*s;cv.style.height=W*r+'px';const x=cv.getContext('2d');x.scale(s,s);
   if(D.live){const g=x.createRadialGradient(W/2,W*r/2,0,W/2,W*r/2,W*.75);g.addColorStop(0,'#2a2f2a');g.addColorStop(1,'#0e100e');x.fillStyle=g;x.fillRect(0,0,W,W*r)}else x.drawImage(D.im,0,0,W,W*r);
   if(D.mode==='sun'){const s=sunDraw(x,D,W,W*r),i=$('#dsi');if(i)i.innerHTML=sunInfo(D,s)}
   const R=Math.min(W,W*r)*0.17,cx=W-R-12,cy=R+12;if(D.mode!=='sun'){x.save();x.translate(cx,cy);x.fillStyle='rgba(255,255,255,.88)';x.beginPath();x.arc(0,0,R+6,0,7);x.fill();x.rotate(-D.yaw*Math.PI/180);
@@ -2809,9 +2809,38 @@ function droneBind(){
   cv.addEventListener('pointermove',e=>{if(!a)return;if(a==='c'){const [x,y]=P(e),r=cv.getBoundingClientRect();S.dr.c={x,y:y*r.width/r.height};droneDraw();return}[a.x2,a.y2]=P(e);droneDraw()});
   cv.addEventListener('pointerup',()=>{if(!a)return;if(a==='c'){a=null;return}if(Math.hypot(a.x2-a.x1,a.y2-a.y1)<0.04)S.dr.arrows.pop();a=null;render()});
 }
+const D_FOLDER='รูปดู Site',dB64=u=>String(u).split(',')[1]||'';
 async function droneSave(jid){
-  const cv=$('#dcv');if(!cv)return;const d=cv.toDataURL('image/webp',.8);
-  try{await S.api.addPhoto(jid,'roof',d.startsWith('data:image/webp')?d:cv.toDataURL('image/jpeg',.8));toast('บันทึกรูปเข้าใบสำรวจแล้ว')}catch(e){showErr(e,'บันทึกไม่สำเร็จ')}
+  const cv=$('#dcv'),D=S.dr,j=C().jobs[jid];if(!cv||!D||!j||D.busy)return;
+  const step=t=>{D.busy=t;render()};
+  try{const db=window.CLGDB&&CLGDB.db;if(!db)throw new Error('ยังเชื่อมต่อไม่ได้');
+    const W=cv.parentElement.clientWidth,sc=Math.min(4,Math.max(2,Math.ceil(1600/W)));droneDraw(sc);const d=cv.toDataURL('image/jpeg',.9);droneDraw();
+    const site=sOf(j).label||j.title||j.jobNo||'',n=new Date();
+    const nm=[D.mode==='sun'?'แนวแดด':'ทิศหลังคา',j.jobNo,site,`${isoOf(n)} ${pad(n.getHours())}${pad(n.getMinutes())}`].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+'.jpg';
+    step('กำลังอัปโหลด…');
+    if(!C().jobs[jid].folderId)await db.folder(jid);                                   // ยังไม่มีโฟลเดอร์งาน → สร้างก่อน
+    const key=s=>String(s||'').replace(/\s+/g,'').toLowerCase(),ls=await db.call('ls',{jobId:jid,folderId:''});
+    let f=(ls&&ls.folders||[]).find(x=>key(x.name)===key(D_FOLDER));
+    if(!f)f=await db.call('fmk',{jobId:jid,folderId:null,name:D_FOLDER});
+    await db.call('fput',{jobId:jid,folderId:f.id,name:nm,mime:'image/jpeg',b64:dB64(d)});
+    D.saved={site,folder:f.name||D_FOLDER,url:'https://drive.google.com/drive/folders/'+f.id};toast('บันทึกแล้ว · '+site)}
+  catch(e){showErr(e,'บันทึกไม่สำเร็จ')}finally{D.busy=null;render()}
+}
+function dJobPick(){
+  const all=S.api.listAllJobs().filter(j=>j.status!=='cancelled').map(j=>{const s=sOf(j),c=cOf(j);
+    return {id:j.id,t:s.label||j.title||j.jobNo||'(ไม่มีชื่อ)',sub:[c.name,j.jobNo,s.area,(STAGES[j.stage]||{}).name||''].filter(Boolean).join(' · '),
+      k:[s.label,j.title,c.name,j.jobNo,s.area,s.address].filter(Boolean).join(' ').toLowerCase(),at:j.id===(S.dr&&S.dr.ctx)?9e15:(j.updatedAt||j.stageSince||0)}}).sort((a,b)=>b.at-a.at);
+  const m=$('#modal');m.innerHTML=`<div class="ov" data-ov><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dpT"><h3 id="dpT">บันทึกเข้าไซต์ไหน</h3>
+    <p class="hint" style="margin:0 0 8px">วางรูปลงโฟลเดอร์ "รูปดู Site" ในโฟลเดอร์งานของไซต์ (ไม่มีจะสร้างให้)</p>
+    <label class="fl"><span>ค้นหา</span><input id="dp-q" type="search" placeholder="ชื่อไซต์ ลูกค้า เลขใบงาน หรือพื้นที่" autocomplete="off"></label>
+    <div id="dp-list" style="max-height:50vh;overflow:auto;margin-top:8px;display:grid;gap:6px"></div>
+    <div class="acts"><button class="btn" data-no>ยกเลิก</button></div></div></div>`;
+  const close=()=>{m.innerHTML=''},q=$('#dp-q'),box=$('#dp-list');
+  const draw=()=>{const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),L=all.filter(x=>w.every(t=>x.k.includes(t))).slice(0,40);
+    box.innerHTML=L.length?L.map(x=>`<button class="cgo" data-dp="${esc(x.id)}" style="text-align:left">${ic('pin')}<span><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span>${ic('go')}</button>`).join(''):'<p class="hint">ไม่พบไซต์ที่ตรงกับคำค้น</p>';
+    box.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{close();droneSave(b.dataset.dp)})};
+  q.oninput=draw;draw();setTimeout(()=>q.focus(),50);
+  m.querySelector('[data-no]').onclick=close;m.querySelector('[data-ov]').onclick=e=>{if(e.target.dataset.ov!==undefined)close()};
 }
 const TARIFF={tiers:[[200,3.0],[200,4.1584],[1e9,4.3583]],ft:0.1623,vat:0.07,svc:{MEA:24.62,PEA:38.22},asOf:'บิล ก.ย. 69 · Ft ก.ย.–ธ.ค. 69'};
 const billOf=(u,ut)=>{let e=0,r=Math.max(0,u);for(const [n,p] of TARIFF.tiers){const x=Math.min(r,n);e+=x*p;r-=x;if(r<=0)break}return (e+Math.max(0,u)*TARIFF.ft+(TARIFF.svc[ut]||TARIFF.svc.MEA))*(1+TARIFF.vat)};
@@ -3175,6 +3204,7 @@ document.addEventListener('click',e=>{
   if('dlive' in d){droneLive();return}
   if('dsim' in d){const c=route().slice(11),D=S.dr,a=D.arrows[0],deg=(Math.atan2(a.x2-a.x1,-(a.y2-a.y1))*180/Math.PI+D.yaw+360)%360;if(c)calcCtx(c);S.t.or=orOf(deg);delete S.t.opt;go('#tool-calc'+(c?'-'+c:''));return}
   if('dsave' in d){droneSave(route().slice(11));return}
+  if('dpickjob' in d){dJobPick();return}
   if(d.map){const u=mapUrl(C().jobs[d.map]);if(u)window.open(u,'_blank','noopener');return}
   if(d.tel){const n=telOf(C().jobs[d.tel]);if(n)window.open('tel:'+n,'_blank');return}
   if(d.icset){const j=C().jobs[route().slice(3)];if(j){icDraft(j)[d.icset]=d.v;render()}return}
