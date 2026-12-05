@@ -2963,7 +2963,7 @@ function simScene(o){
     ${(()=>{const a=P(PL.x-.75,PL.y,5.95),b=P(PL.x+.75,PL.y,5.95);return `<path d="M${n(a[0])} ${n(a[1])} Q${n(a[0]+40)} ${n(a[1]+24)} 372 ${n(a[1]+6)}M${n(b[0])} ${n(b[1])} Q${n(b[0]+26)} ${n(b[1]+14)} 372 ${n(b[1]-6)}M${n(a[0])} ${n(a[1])} Q${n(a[0]-30)} ${n(a[1]-8)} ${n(a[0]-52)} ${n(a[1]-34)}" class="kwire"/>`})()}
     ${box(PL.x-.22,PL.y+.1,3.9,PL.x+.22,PL.y+.42,4.8,'kbx')}</g>
    ${tree(.6,9.6,.7)}${tree(12.4,9.4,.8)}
-   ${tag(96,18,'แผงโซลาร์',pvT[0],pvT[1])}${chip(96,38,92,'<tspan id="v-s">0</tspan> kW · <tspan id="v-sp" class="kcy"></tspan>')}
+   ${tag(96,18,'แผงโซลาร์',pvT[0],pvT[1])}${chip(96,38,92,'<tspan id="v-s">0</tspan> kW · <tspan id="v-sp" class="kcy"></tspan>')}<text x="96" y="72" class="kst" id="v-ss"></text>
    ${tag(282,30,'บ้านใช้ไฟ',hT[0],hT[1])}${chip(282,50,70,'<tspan id="v-h">0</tspan> kW')}
    ${o.bat?tag(46,104,'แบตเตอรี่',baT[0],baT[1])+chip(46,124,84,'<tspan id="v-bp" class="kcg"></tspan> · <tspan id="v-b">0</tspan> kW')+`<text x="46" y="155" class="kst" id="v-bs"></text>`:''}
    ${tag(86,262,'ไฮบริดอินเวอร์เตอร์',P(4.3,7.9,.9)[0],P(4.3,7.9,.9)[1])}
@@ -2973,13 +2973,13 @@ function simScene(o){
 }
 const SKY=[[0,'#0c1834','#1f3159'],[5,'#1a2b52','#55669a'],[6.5,'#f4b38a','#fde6d3'],[9,'#b4d4ff','#eef6ff'],[16,'#b4d4ff','#eef6ff'],[18,'#f0a06c','#fbd8bd'],[19.5,'#1a2b52','#44547f'],[24,'#0c1834','#1f3159']];
 const mixC=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(1+i,2),16)*(1-t)+parseInt(b.substr(1+i,2),16)*t).toString(16).padStart(2,'0')).join('');
-function scenePaint(h,l,p,g,bl,bf,kw){
+function scenePaint(h,l,p,g,cut,bl,bf,kw){
   const k=SKY.findIndex(s=>s[0]>h),a=SKY[k-1],b=SKY[k],t=(h-a[0])/(b[0]-a[0]),sv=document.querySelector('.hscene');
   $('#hs1')?.setAttribute('stop-color',mixC(a[1],b[1],t));$('#hs2')?.setAttribute('stop-color',mixC(a[2],b[2],t));
   const sun=$('#hsun'),day=h>=6&&h<=18.3;if(sun){const f=day?(h-6)/12.3:((h+24-18.3)%24)/11.7,x=40+f*280,y=186-2*f*(1-f)*226-(1-2*f*(1-f)*2)*0;sun.setAttribute('cx',(24+f*312).toFixed(1));sun.setAttribute('cy',(236-f*(1-f)*4*190).toFixed(1));sun.classList.toggle('moon',!day)}
   const nt=h<5.6||h>18.9;sv?.classList.toggle('nt',nt);$('#hwin')?.classList.toggle('lit',nt||l>1.2);
   const tx=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};{const si=$('#sico');if(si){const d2=h>=6&&h<18.5;if(si.dataset.d!==String(d2)){si.dataset.d=d2;si.className='sico '+(d2?'sd':'sn');si.innerHTML=d2?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}}}tx('sper',h<5?'กลางคืน':h<9?'ช่วงเช้า':h<16?'กลางวัน':h<19?'ช่วงเย็น':'กลางคืน');
-  tx('v-s',fmt(p,2));tx('v-sp',`${kw?Math.round(p/kw*100):0}%`);tx('v-h',fmt(l,2));tx('v-hs',l>0&&p>0.02?(p>=l?'จากแดดทั้งหมด':'จากแดดบางส่วน'):bf<-0.02?'จากแบต':'จากการไฟฟ้า');tx('v-g',fmt(Math.abs(g),2));tx('v-gs',g>0.02?'กำลังซื้อไฟ':g<-0.02?'ไฟเหลือ ส่งออก':'ไม่ได้ซื้อไฟ');
+  tx('v-s',fmt(p,2));tx('v-sp',`${kw?Math.round(p/kw*100):0}%`);tx('v-h',fmt(l,2));tx('v-hs',l>0&&p>0.02?(p>=l?'จากแดดทั้งหมด':'จากแดดบางส่วน'):bf<-0.02?'จากแบต':'จากการไฟฟ้า');tx('v-g',fmt(Math.abs(g),2));tx('v-gs',g>0.02?'กำลังซื้อไฟ':g<-0.02?'ไฟเหลือ ส่งออก':cut>0.02?'ไม่ส่งไฟออก':'ไม่ได้ซื้อไฟ');tx('v-ss',cut>0.02?'ไฟเกิน · ลดกำลังผลิต':'');
   tx('v-b',fmt(Math.abs(bf),2));tx('v-bp',bl!=null?Math.round(bl*100)+'%':'');tx('v-bs',bf>0.02?'กำลังชาร์จ':bf<-0.02?'จ่ายไฟให้บ้าน':'พักไว้');
   const fl=(id,v,rev,imp)=>[id,id+'g'].forEach(k=>{const e=$('#'+k);if(!e)return;e.style.opacity=v>0.02?'':0;e.classList.toggle('rev',!!rev);e.classList.toggle('imp',!!imp)});
   const on=(id,v,cl)=>{const e=$('#t-'+id);if(e){e.classList.toggle('on',v>0.02);if(cl!=null)e.classList.toggle('imp',cl)}};on('pv',p);on('ld',l);on('bt',Math.abs(bf));on('gr',Math.abs(g),g>0.02);
@@ -3029,9 +3029,9 @@ function simYears(y){
 }
 function simPaint(){
   const c=S.t._calc;if(!c||!$('#scur'))return;const d=c.o.day,h=S.simH,i=Math.min(23,Math.floor(h));
-  const l=d.L[i],p=d.P[i],g=d.G[i],sh=Math.min(p,l),sb=p>l&&c.o.bat?Math.max(0,p-l+Math.min(0,g)):0,bh=p<l&&c.o.bat?Math.max(0,l-p-Math.max(0,g)):0;
+  const l=d.L[i],cut=c.I.right!=='gov'?Math.max(0,-d.G[i]):0,p=d.P[i]-cut,g=d.G[i]+cut,sh=Math.min(p,l),sb=p>l&&c.o.bat?Math.max(0,p-l+Math.min(0,g)):0,bh=p<l&&c.o.bat?Math.max(0,l-p-Math.max(0,g)):0;
   const x=24+h/24*310;$('#scur').setAttribute('x1',x);$('#scur').setAttribute('x2',x);$('#sclk').textContent=`${pad(Math.floor(h))}:${pad(Math.floor(h%1*60))}`;
-  scenePaint(h,l,p,g,c.o.bat?(()=>{const a=d.B[(i+23)%24];return a+(d.B[i]-a)*(h-i)})():null,p+g-l,c.o.kw);
+  scenePaint(h,l,p,g,cut,c.o.bat?(()=>{const a=d.B[(i+23)%24];return a+(d.B[i]-a)*(h-i)})():null,p+g-l,c.o.kw);
 }
 function simPlay(){
   if(S.simT){clearInterval(S.simT);S.simT=null}else S.simT=setInterval(()=>{if(!$('#scur')){clearInterval(S.simT);S.simT=null;return}S.simH=(S.simH+0.08)%24;const r=document.querySelector('[data-simh]');if(r)r.value=S.simH;simPaint()},40);
@@ -3121,7 +3121,7 @@ function calcRes(ctx){
   const W=[];if(o.qty>1&&!A.pkg)W.push(`ต้องใช้อินเวอร์เตอร์ ${o.qty} เครื่อง`);if(I.ph==='1'&&o.kw>5)W.push('ไฟ 1 เฟส ขนานไฟได้ไม่เกิน 5 kW — ต้องขอเปลี่ยนเป็น 3 เฟส');
   if(o.kwp>o.kw*1.3)W.push(`แผง ${fmt(o.kwp,2)} kWp เกิน 130% ของอินเวอร์เตอร์ ${o.kw} kW — ไฟช่วงเที่ยงจะถูกตัด`);if(o.kwp<o.kw*0.6)W.push('แผงน้อยเมื่อเทียบกับขนาดอินเวอร์เตอร์');
   if(A.roofN&&o.n>=A.roofN)W.push(`หลังคา ${fmt(+TV('roof',0))} ตร.ม. วางได้ประมาณ ${A.roofN} แผง`);
-  if(I.sys==='Hybrid'&&!o.bat)W.push('Hybrid ไม่มีแบต — ไฟกลางคืนยังซื้อจากการไฟฟ้าทั้งหมด');if(o.exp>o.prod*0.35&&I.right!=='gov')W.push(`ไฟเหลือไหลออก ~${fmt(o.exp)} หน่วย/เดือน ไม่ได้เงิน — ลดแผงหรือเพิ่มแบต`);
+  if(I.sys==='Hybrid'&&!o.bat)W.push('Hybrid ไม่มีแบต — ไฟกลางคืนยังซื้อจากการไฟฟ้าทั้งหมด');if(o.exp>o.prod*0.35&&I.right!=='gov')W.push(`ไฟเหลือใช้ไม่หมด ~${fmt(o.exp)} หน่วย/เดือน (ไม่ขายไฟ ระบบลดกำลังผลิต ไม่ส่งออก) — ลดแผงหรือเพิ่มแบต`);
   const items=[['อินเวอร์เตอร์',`${esc(o.inv.model)}${o.qty>1?' ×'+o.qty:''}`,`${o.kw} kW`],...(o.bat?[['แบตเตอรี่',`${esc(o.bat.model)}${o.bq>1?' ×'+o.bq:''}`,`${fmt(o.bat.kwh*o.bq)} kWh`]]:[]),['แผง',`${esc((panelProduct().brand||'')+' '+(panelProduct().watt||625)+' W')} ×${o.n}`,`${fmt(o.kwp,2)} kWp`]];
   S.t._calc={o,I,bill:A.bill};
   const canApply=!A.pkg&&ctx&&C().jobs[ctx]&&canAct(C().jobs[ctx]);
