@@ -1,0 +1,231 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-05T13:03:49.604493Z",
+ "title": "Design System: CLEANLINE Console",
+ "extensions": {
+  "colorMeta": {
+   "pixel-ink": {
+    "role": "primary",
+    "displayName": "Pixel Ink"
+   },
+   "bubblegum": {
+    "role": "primary",
+    "displayName": "Bubblegum"
+   },
+   "lemon": {
+    "role": "secondary",
+    "displayName": "Lemon"
+   },
+   "mint": {
+    "role": "secondary",
+    "displayName": "Mint"
+   },
+   "tangerine": {
+    "role": "tertiary",
+    "displayName": "Tangerine"
+   },
+   "pool-blue": {
+    "role": "tertiary",
+    "displayName": "Pool Blue"
+   },
+   "paper-cream": {
+    "role": "neutral",
+    "displayName": "Paper Cream"
+   },
+   "butter-cream": {
+    "role": "neutral",
+    "displayName": "Butter Cream"
+   },
+   "sky-top": {
+    "role": "neutral",
+    "displayName": "Morning Sky"
+   },
+   "muted-ink": {
+    "role": "neutral",
+    "displayName": "Muted Ink"
+   },
+   "ok-text": {
+    "role": "status",
+    "displayName": "OK Text"
+   },
+   "warn-text": {
+    "role": "status",
+    "displayName": "Warn Text"
+   },
+   "bad-text": {
+    "role": "status",
+    "displayName": "Bad Text"
+   }
+  },
+  "typographyMeta": {
+   "wordmark": {
+    "displayName": "Wordmark",
+    "purpose": "CLEANLINE logo only"
+   },
+   "numeral": {
+    "displayName": "Numeral",
+    "purpose": "Big numbers and clocks"
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "Page h1"
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "Card h2"
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "Text and tables"
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "Buttons, pills, table heads"
+   }
+  },
+  "shadows": [
+   {
+    "name": "panel",
+    "value": "4px 4px 0 #2b2540",
+    "purpose": "Cards, aside, sheet, dialogs, live toasts"
+   },
+   {
+    "name": "inner",
+    "value": "2px 2px 0 #2b2540",
+    "purpose": "Boxes inside cards"
+   },
+   {
+    "name": "button",
+    "value": "3px 3px 0 #2b2540",
+    "purpose": "Buttons, active nav item"
+   }
+  ],
+  "motion": [
+   {
+    "name": "pixel-in",
+    "value": "steps(4,end) 240ms",
+    "purpose": "Card rise on tab change, toast slide-in"
+   },
+   {
+    "name": "pixel-out",
+    "value": "steps(3,end) 180ms",
+    "purpose": "Toast exit, sheet rows"
+   },
+   {
+    "name": "pixel-fill",
+    "value": "steps(8,end) 400ms",
+    "purpose": "Bars fill like a game health bar"
+   },
+   {
+    "name": "press",
+    "value": "translate(3px,3px) 60ms",
+    "purpose": "Button press-down"
+   },
+   {
+    "name": "blink",
+    "value": "pxblink 1.2s steps(1,end) infinite",
+    "purpose": "LIVE dot only, off under reduced motion"
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "mobile",
+    "value": "900px"
+   },
+   {
+    "name": "short-screen",
+    "value": "max-height 920px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Button",
+   "kind": "button",
+   "refersTo": "button-default",
+   "description": "Default action",
+   "html": "<button class=\"ds-btn\">ดาวน์โหลด Excel</button>",
+   "css": ".ds-btn{font:600 14px Mitr,sans-serif;background:#fff;color:#2b2540;border:3px solid #2b2540;border-radius:0;box-shadow:3px 3px 0 #2b2540;padding:8px 14px;cursor:pointer;transition:transform .06s,box-shadow .06s}.ds-btn:hover{background:#fff1b8}.ds-btn:active{transform:translate(3px,3px);box-shadow:none}.ds-btn:focus-visible{outline:3px solid #ff8fb8;outline-offset:1px}"
+  },
+  {
+   "name": "Primary Button",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "Main action",
+   "html": "<button class=\"ds-btn-g\">บันทึก</button>",
+   "css": ".ds-btn-g{font:600 14px Mitr,sans-serif;background:#5fd39b;color:#2b2540;border:3px solid #2b2540;border-radius:0;box-shadow:3px 3px 0 #2b2540;padding:8px 14px;cursor:pointer}.ds-btn-g:hover{background:#7fe3b2}.ds-btn-g:active{transform:translate(3px,3px);box-shadow:none}.ds-btn-g:focus-visible{outline:3px solid #ff8fb8;outline-offset:1px}"
+  },
+  {
+   "name": "Card",
+   "kind": "card",
+   "refersTo": "card",
+   "description": "Every panel",
+   "html": "<section class=\"ds-card\"><h2>ต้องดู</h2><p>รออนุมัติเข้าระบบ 2 คน</p></section>",
+   "css": ".ds-card{background:#fffaf0;color:#2b2540;border:3px solid #2b2540;border-radius:0;box-shadow:4px 4px 0 #2b2540;padding:20px 22px;font:15px/1.6 Mitr,sans-serif}.ds-card h2{font:500 18px Mitr,sans-serif;margin:0 0 10px}"
+  },
+  {
+   "name": "Nav item",
+   "kind": "nav",
+   "refersTo": "nav-item-active",
+   "description": "Sidebar menu",
+   "html": "<nav class=\"ds-nav\"><a class=\"on\">ภาพรวม</a><a>สรุปอุปกรณ์</a></nav>",
+   "css": ".ds-nav{display:grid;gap:4px;background:#fff3c9;padding:10px;border:3px solid #2b2540}.ds-nav a{font:15px Mitr,sans-serif;color:#2b2540;padding:6px 10px;border:2px solid transparent;cursor:pointer}.ds-nav a:hover{background:#fff1b8;border-color:#2b2540}.ds-nav a.on{background:#ff8fb8;border-color:#2b2540;box-shadow:3px 3px 0 #2b2540}"
+  },
+  {
+   "name": "Pill",
+   "kind": "chip",
+   "refersTo": "pill",
+   "description": "Status tag",
+   "html": "<span class=\"ds-pill\">ปกติ</span> <span class=\"ds-pill w\">4 เรื่อง</span>",
+   "css": ".ds-pill{font:600 14px Mitr,sans-serif;background:#c9f5de;color:#2b2540;border:2px solid #2b2540;padding:1px 10px}.ds-pill.w{background:#fff1b8}"
+  },
+  {
+   "name": "Input",
+   "kind": "input",
+   "refersTo": "input",
+   "description": "Text field",
+   "html": "<input class=\"ds-in\" placeholder=\"ค้นหา: รหัส ชื่อเอกสาร\">",
+   "css": ".ds-in{font:15px Mitr,sans-serif;background:#fff;color:#2b2540;border:2px solid #2b2540;border-radius:0;box-shadow:inset 2px 2px 0 rgba(43,37,64,.12);padding:8px 12px;caret-color:#2b2540}.ds-in:focus{outline:3px solid #ff8fb8;outline-offset:1px}"
+  }
+ ],
+ "narrative": {
+  "northStar": "ห้องควบคุมเกม 8-bit ยามเช้า",
+  "overview": "Console มีผู้ใช้คนเดียวคือเจ้าของระบบ ธีมพิกเซลสดใสที่ต้องเบาเครื่อง: ฟ้าใส เมฆพิกเซล การ์ดครีมขอบหมึก เงาแข็ง ไม่มีเบลอหรือแอนิเมชันวน",
+  "keyCharacteristics": [
+   "ฟ้าไล่สามขั้น + เมฆพิกเซล",
+   "แผงครีม ขอบหมึก 3px เงาแข็ง มุมเหลี่ยม",
+   "สีสดเป็นพื้น ตัวหนังสือเป็นหมึก",
+   "ตัวเลขพิกเซล เนื้อหา Mitr"
+  ],
+  "rules": [
+   {
+    "name": "The Ink-On-Color Rule",
+    "body": "สีสดเป็นพื้นเท่านั้น ตัวหนังสือสถานะใช้ชุด -t",
+    "section": "colors"
+   },
+   {
+    "name": "The Pixel-For-Numbers Rule",
+    "body": "ฟอนต์พิกเซลใช้กับโลโก้และตัวเลขใหญ่เท่านั้น",
+    "section": "typography"
+   },
+   {
+    "name": "The No-Blur Rule",
+    "body": "ห้าม backdrop-filter, blur, เงานุ่ม",
+    "section": "elevation"
+   }
+  ],
+  "dos": [
+   "Do ใช้ตัวแปรใน :root ตัวแรกเท่านั้น",
+   "Do วางแผงใหม่ด้วยพื้นครีม ขอบหมึก 3px เงา --sh มุม 0",
+   "Do สีใน SVG/canvas ใช้พาเลตนี้",
+   "Do ตรวจ axe 0 และเมนูพอดีจอ 800px"
+  ],
+  "donts": [
+   "Don't ใช้ backdrop-filter, blur, แสงเรือง, แอนิเมชันวน, เอฟเฟกต์ตามเมาส์",
+   "Don't ใช้ฟอนต์พิกเซลกับข้อความไทย",
+   "Don't ใช้สีสดเป็นสีตัวหนังสือบนพื้นอ่อน",
+   "Don't เพิ่ม !important ใหม่",
+   "Don't ใช้ easing โค้งเด้ง หรือแอนิเมชันยาวเกิน 400ms"
+  ]
+ }
+}
