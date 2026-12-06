@@ -619,7 +619,7 @@
       frame = function (body) {
         var hd = HEAD[kind] || HEAD.login;
         return '<div class="cm"><i class="cm-bl" style="width:260px;height:260px;left:-90px;top:40px"></i><i class="cm-bl" style="width:120px;height:120px;right:-30px;top:230px"></i>' +
-          '<div class="cm-top"><img class="cm-ic" src="icon-man-192.png" alt="" width="120" height="120"></div>' +
+          '<div class="cm-top"><img class="cm-ic" src="icon-man-192.png?v=20261206" alt="" width="120" height="120"></div>' +
           '<div class="cm-sh"><span class="cm-chip"><img src="logo.webp" alt="CLEANLINE">' + (MG ? 'Management' : 'Man') + '</span>' +
           '<div class="cm-h" role="heading" aria-level="1">' + hd[0] + '</div><p class="cm-s">' + hd[1] + '</p>' + body +
           (kind === 'login' ? '<div class="cm-ft">ใช้บัญชี Google ของบริษัท</div>' : '') + '</div></div>';

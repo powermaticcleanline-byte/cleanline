@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4f9a12">
 <title>CLEANLINE Man</title>
-<link rel="manifest" href="manifest-man.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon-man.png">
-<link rel="icon" href="icon-man-32.png">
+<link rel="manifest" href="manifest-man.webmanifest?v=20261206">
+<link rel="apple-touch-icon" href="apple-touch-icon-man.png?v=20261206">
+<link rel="icon" href="icon-man-32.png?v=20261206">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CLEANLINE Man">
@@ -951,7 +951,7 @@ html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 @keyframes splUp{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 @keyframes splBar{to{transform:scaleX(.92)}}
 @media (prefers-reduced-motion:reduce){#spl *,#spl *::after{animation:none!important}#spl .spl-b i{width:auto;transform:scaleX(.6)}}
-</style><div class="spl-i"><img src="apple-touch-icon-man.png" alt="" width="104" height="104"></div><b>Man</b><small>CLEANLINE</small><span class="spl-b"><i></i></span>
+</style><div class="spl-i"><img src="apple-touch-icon-man.png?v=20261206" alt="" width="104" height="104"></div><b>Man</b><small>CLEANLINE</small><span class="spl-b"><i></i></span>
 <script>(function(){var t0=Date.now(),done=0;function out(){if(done)return;done=1;var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){var e=document.getElementById('spl');if(!e)return;e.classList.add('out');setTimeout(function(){e.remove()},500)},w)}
 window.__splOut=out;var iv=setInterval(function(){if(done){clearInterval(iv);return}if(document.getElementById('clg')||false){out()}},120);setTimeout(out,12000)})();</script>
 </div>
@@ -1377,7 +1377,7 @@ function deskNav(nk){
   const jid=/^(job|rpt|ic|ns)-/.test(rt)?rt.slice(rt.indexOf('-')+1):'',jj=jid&&C().jobs[jid];
   const crumb=jj?`<nav class="dcrumb" aria-label="ตำแหน่ง"><button data-go="#mine">งานทั้งหมด</button>${ic('go')}<b>${esc(jj.jobNo?'#'+jj.jobNo:(jj.title||'งาน'))}</b></nav>`:'';
   const nxl=nx?(nx.stage===ST.SURVEY?(nx.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ'):'เปิดงานถัดไป'):'';
-  return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="icon-man-192.png" alt="" width="32" height="32"><span>CLEANLINE Man</span></div>
+  return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="icon-man-192.png?v=20261206" alt="" width="32" height="32"><span>CLEANLINE Man</span></div>
    ${nx?`<button class="dnew" data-go="${destOf(nx)}" title="${esc(nx.title||'')}">${ic(nx.stage===ST.SURVEY?'play':'go')}<span>${nxl}</span></button>`:''}
    ${B('#today','today','หน้าหลัก','home')}${B('#mine','mine','งานทั้งหมด','list',nNew?`<span class="bd">${nNew}</span>`:'')}${B('#service','service','บริการ','tool')}${B('#me','me','ฉัน','me')}
    <div class="dsh">เครื่องมือ</div>${TOOLS.map(([k,i,t])=>`<button data-go="#tool-${k}" class="dni ${rt==='tool-'+k?'on':''}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>
