@@ -564,18 +564,16 @@ label.pill input:checked+span{color:#fff}
 #errc .ex:hover{background:#f3f4f6}
 #errc{left:12px;right:12px;bottom:calc(var(--nav) + var(--safe) + 12px);max-width:456px;margin:0 auto}
 .lsm{padding:16px 12px 20px}
-.lsm img{display:block;width:112px;height:auto;margin:0 auto 8px}
 .lsm b{display:block;font-size:16px;color:var(--ink)}
 .lsm span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 .lsm .btn{margin-top:12px}
 #celeb{position:fixed;inset:0;z-index:300;background:rgba(16,20,12,.45);display:grid;place-items:center;padding:24px}
 #celeb .cb{background:#fff;border-radius:28px;padding:24px 24px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 24px 60px -16px rgba(0,0,0,.4)}
-#celeb img{display:block;width:150px;height:auto;margin:-80px auto 4px}
+#celeb .cbi{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--okSoft);color:var(--ok)}#celeb .cbi svg{width:32px;height:32px;stroke-width:2.5}
 #celeb b{display:block;font-size:20px;color:var(--ink)}
 #celeb span{display:block;font-size:14px;color:var(--mut);margin-top:8px}
 #celeb .btn{width:100%;margin-top:16px}
 #clg-bn{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(var(--nav,0px) + var(--safe,0px) + 34px)!important;display:flex;align-items:center;gap:8px;background:#fff!important;color:#16171d!important;padding:4px 16px 4px 8px!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 24px -6px rgba(0,0,0,.25)!important}
-#clg-bn::before{content:'';flex:none;width:40px;height:40px;background:url(mascot-run.webp) center/contain no-repeat}
 /* 5h M1 เป้ากดอย่างน้อย 44px */
 .cc2,[data-tab]{min-height:44px}
 .lk{min-height:44px!important;display:inline-flex;align-items:center}
@@ -588,7 +586,7 @@ textarea[data-msgin]{min-height:44px}
 .mev{padding-top:0!important}
 .mehero{position:relative;margin:0 -16px;padding:24px 16px 56px;background:linear-gradient(160deg,#5aa61c 0%,#3d7c0e 100%);color:#fff;overflow:hidden;border-radius:0 0 32px 32px}
 .mehero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
-.mehero .mtop{display:flex;align-items:center;gap:16px;position:relative;z-index:1;padding-right:104px}
+.mehero .mtop{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
 .mehero .mav{position:relative;flex:none}
 .mehero .mav .av{width:72px!important;height:72px!important;font-size:28px!important;margin:0!important;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
 .mehero .mav button{position:absolute;right:-6px;bottom:-6px;width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;padding:0}
@@ -596,7 +594,6 @@ textarea[data-msgin]{min-height:44px}
 .mehero h1{margin:0;font-size:24px;line-height:1.25;font-weight:800;color:#fff;overflow-wrap:anywhere}
 .mehero .mrole{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12px;font-weight:600}
 .mehero .mdot{width:8px;height:8px;border-radius:50%;background:#b7f26b}
-.mehero img.mm{position:absolute;right:4px;bottom:-8px;width:112px;height:auto;z-index:1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25))}
 .mestat{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);margin:-36px 0 16px;background:#fff;border-radius:24px;box-shadow:0 12px 32px -16px rgba(20,40,10,.35);padding:16px 8px}
 .mestat.one{grid-template-columns:1fr;margin-top:0}
 .mestat div{display:grid;justify-items:center;gap:4px;text-align:center}
@@ -623,11 +620,11 @@ textarea[data-msgin]{min-height:44px}
 .ov .sheet{position:relative}
 .pfpv{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
 
-/* ===== 5t หน้าแรกมีชีวิต: มาสคอตเพื่อนร่วมงาน + วงแหวนงานวันนี้ (ตัวอย่างที่ผู้ใช้ลองแล้ว 21 พ.ย.) ===== */
+/* ===== 5t หน้าแรกมีชีวิต: วงแหวนงานวันนี้ (ตัวอย่างที่ผู้ใช้ลองแล้ว 21 พ.ย.) ===== */
 .hb.hb2{padding-bottom:64px}
 .hb2 .hbt{gap:10px}
 .hb2 .hbn small{font-size:14px;opacity:.92}
-.hrow{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:end;gap:4px;margin-top:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:4px;margin-top:8px}
 .hgreet{font-size:14px;opacity:.92;margin:0}
 .hname{font-size:28px;font-weight:700;line-height:1.1;margin:2px 0 12px}
 .ringw{display:flex;align-items:center;gap:12px}
@@ -644,37 +641,6 @@ textarea[data-msgin]{min-height:44px}
 .hring .rtn small{display:block;font-size:12px;opacity:.9;margin-top:2px}
 .rtxt{font-size:14px;line-height:1.35;white-space:nowrap}
 .rtxt b{display:block;font-size:15px}
-.masc{position:relative;height:150px;margin-bottom:-56px}
-.mrig{position:absolute;right:-4px;bottom:0;width:143px;height:150px;transform-origin:50% 100%;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mrig img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mrig .all{position:absolute;inset:0;transform-origin:50% 100%;animation:mBr 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
-.mrig .pz{display:none;object-fit:contain;transform-origin:50% 100%;animation:mIdle 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
-.mrig.posed .all{display:none}.mrig.posed .pz{display:block}
-.mrig .mh{position:absolute;inset:0;transform-origin:52.9% 55.9%;transform:rotate(var(--look,0deg));transition:transform .5s cubic-bezier(.23,1,.32,1)}
-.mrig .lv{transform-origin:71.7% 18.6%;animation:mSw 2.6s ease-in-out infinite alternate}
-.mrig .ey{transform-origin:41.4% 36.5%;transition:transform 70ms ease-out}
-.mrig.blink .ey{transform:scaleY(.1)}
-.mrig .mo{transform-origin:52% 38.3%}
-.mrig.talk .mo{animation:mTk .26s ease-in-out infinite alternate}
-.mrig .hd{transform-origin:24.6% 46.5%}
-.mrig.wave .hd{animation:mWv 1.3s ease-in-out}
-.mrig .sp{transform-origin:12% 26%}
-.mrig.wave .sp{animation:mSp 1.3s cubic-bezier(.23,1,.32,1)}
-.mrig.pop{animation:mPop .6s cubic-bezier(.23,1,.32,1)}
-.mrig.wig{animation:mHop .55s cubic-bezier(.23,1,.32,1)}
-@keyframes mBr{0%,100%{transform:none}50%{transform:scale(1.01,1.018)}}
-@keyframes mSw{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
-@keyframes mWv{0%,100%{transform:none}18%{transform:rotate(-10deg)}38%{transform:rotate(8deg)}58%{transform:rotate(-10deg)}78%{transform:rotate(7deg)}}
-@keyframes mSp{0%,100%{transform:none;opacity:1}25%{transform:scale(1.18)}50%{opacity:.4;transform:scale(.9)}75%{opacity:1;transform:scale(1.12)}}
-@keyframes mTk{from{transform:none}to{transform:scaleY(.72)}}
-@keyframes mHop{0%,100%{transform:none}20%{transform:scale(1.06,.92)}50%{transform:translateY(-16px) scale(.96,1.05)}80%{transform:scale(1.03,.97)}}
-@keyframes mIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes mPop{0%{transform:scale(.9) translateY(10px)}55%{transform:scale(1.06) translateY(-6px)}100%{transform:none}}
-.mbub{position:absolute;right:96px;top:-40px;background:#fff;color:var(--ink);font-size:13px;font-weight:500;padding:6px 10px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.4);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1);pointer-events:none;z-index:2}
-.mbub.on{opacity:1;transform:none}
-.mhearts{position:absolute;right:50px;bottom:110px;pointer-events:none}
-.mhearts i{position:absolute;font-style:normal;color:#ff6b8b;font-size:18px;animation:mHeart 1s cubic-bezier(.23,1,.32,1) forwards}
-@keyframes mHeart{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-90px) scale(1.1)}}
 .hm.intro>*{animation:hmIn .45s cubic-bezier(.23,1,.32,1) both}
 .hm.intro>*:nth-child(2){animation-delay:70ms}.hm.intro>*:nth-child(3){animation-delay:140ms}.hm.intro>*:nth-child(4){animation-delay:210ms}
 @keyframes hmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -692,7 +658,6 @@ textarea[data-msgin]{min-height:44px}
 .jsw.sw .jr{transition:none}
 #hmini{position:fixed;top:0;left:50%;width:min(100%,480px);z-index:30;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;display:flex;align-items:center;gap:10px;background:#3f7d0d;color:#fff;transform:translate(-50%,-110%);transition:transform .25s cubic-bezier(.23,1,.32,1);box-shadow:0 8px 18px -12px rgba(0,0,0,.5)}
 #hmini.on{transform:translate(-50%,0)}
-#hmini img{width:38px;height:38px;object-fit:contain}
 #hmini b{font-size:16px}
 #hmini span{margin-left:auto;font-size:13px;font-weight:600;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;white-space:nowrap}
 html.framed #hmini{position:absolute}
@@ -719,7 +684,7 @@ html.framed #hmini{position:absolute}
 .upd div{flex:1;min-width:0}.upd b{display:block;font-size:14px;font-weight:600;word-break:break-word}.upd small{display:block;font-size:12px;color:var(--mut)}.upd .lk{min-height:36px}
 .slw{box-shadow:inset 0 0 0 1.5px #fbd9b5,var(--sh)}.pill.o{background:var(--warnBg);color:var(--warn)}
 .upslh .lsh b{display:flex;align-items:center;gap:8px}.upslh .lsh svg{width:18px;height:18px;color:var(--warn)}
-@media(prefers-reduced-motion:reduce){.mrig .all,.mrig .lv,.mrig,.mrig *,.mhearts i,.hm.intro>*,#dayl .dlb{animation:none}.hring .fl,#hmini,.jsw .jr{transition-duration:0s}}
+@media(prefers-reduced-motion:reduce){.hm.intro>*,#dayl .dlb{animation:none}.hring .fl,#hmini,.jsw .jr{transition-duration:0s}}
 .lrf{margin-top:4px}.lrh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lrh em{font-style:normal;font-size:13px}.lrh .ok{color:var(--accTx)}.lrh .wn{color:#a34b08}
 .lrr{display:grid;grid-template-columns:1fr 76px 32px;gap:8px;align-items:center;margin-top:8px}
 .lrr select,.lrr input{height:44px;border:1px solid #80858f;border-radius:12px;background:#fff;font:inherit;font-size:16px;padding:0 10px;min-width:0;width:100%}
@@ -827,7 +792,7 @@ html.desk .dtbl td.mu{color:var(--ink2)}
 html.desk .dtbl tbody tr{cursor:pointer}
 html.desk .dtbl tbody tr:hover td{background:#f6f8f3}
 html.desk .dtbl tbody tr:focus-visible{outline:2px solid #3d7c0e;outline-offset:-2px}
-/* ขวา: ต้องทำ + มาสคอต */
+/* ขวา: ต้องทำ */
 html.desk .dbox{border:1px solid var(--dln);border-radius:16px;padding:16px;margin-bottom:16px}
 html.desk .dtodo{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:10px;text-align:left}
 html.desk .dtodo:hover{background:#f6f8f3}
@@ -837,9 +802,6 @@ html.desk .dtodo small{display:block;font-size:13px;color:var(--mut);overflow:hi
 html.desk .dtodo>svg{color:#9aa0a8;width:18px;height:18px;flex:none}
 html.desk .dic{width:36px;height:36px;flex:none;border-radius:10px;background:#fdeedf;color:#b4520a;display:grid;place-items:center}
 html.desk .dic svg{width:18px;height:18px}
-html.desk .dms{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#f5f8f0}
-html.desk .dms img{width:76px;height:auto;flex:none}
-html.desk .dms b{display:block;font-size:15px;font-weight:600}html.desk .dms small{font-size:13px;color:var(--mut)}
 /* หน้างาน */
 html.desk .dstp{list-style:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:0 0 14px;padding:0}
 html.desk .dstp li{position:relative;padding-top:28px;text-align:center;font-size:13px;color:var(--mut);line-height:1.3}
@@ -890,7 +852,6 @@ html.desk .mehero h1{color:var(--ink)}
 html.desk .mehero .mrole{background:#e3eed6;color:#2a5f09}
 html.desk .mehero .mdot{background:#3d7c0e}
 html.desk .mehero .mav .av{box-shadow:0 0 0 4px #fff}
-html.desk .mehero img.mm{filter:none}
 html.desk .mestat{margin:-32px 24px 16px;box-shadow:0 0 0 1px var(--dln)}
 html.desk .dev{display:none}
 
@@ -943,8 +904,6 @@ html.desk .dtbl{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 
 html.desk .ob{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
 html.desk .pb,html.desk .dact .btn.pri,html.desk .dact .btn.blu{background:#16171d}
 html.desk .pb:hover,html.desk .dact .btn.pri:hover,html.desk .dact .btn.blu:hover{background:#2a2c33}
-html.desk .dms{background:#fff;border-radius:24px;box-shadow:0 0 0 1px rgba(16,24,40,.06)}
-html.desk .dms small{font-size:14px}
 html.desk .wk7{border-radius:24px;box-shadow:0 0 0 1px rgba(16,24,40,.06);margin:0 0 16px;padding:18px 20px 16px}
 html.desk .wk7h b{font-size:18px;font-weight:700}
 html.desk .wk7d{padding:10px 2px 8px}
@@ -984,9 +943,7 @@ html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 #spl .b1{width:240px;height:240px;left:-80px;top:8%;animation:sb 7s ease-in-out infinite}
 #spl .b2{width:150px;height:150px;right:-40px;top:22%;background:rgba(22,23,29,.08);animation:sb 6s ease-in-out infinite reverse}
 #spl .b3{width:320px;height:320px;right:-120px;bottom:-120px;animation:sb 8s ease-in-out infinite}
-#spl .dk{position:absolute;width:min(72vw,300px);height:min(72vw,300px);border-radius:50%;background:rgba(255,255,255,.55);top:calc(50% - min(72vw,300px)/2 - 70px)}
-#spl img.m{position:relative;width:min(60vw,250px);height:auto;animation:hop 1.1s cubic-bezier(.4,0,.2,1) infinite;transform-origin:50% 100%;filter:drop-shadow(0 10px 0 rgba(22,23,29,.10))}
-#spl .sh{width:140px;height:14px;border-radius:50%;background:#16171d;opacity:.18;margin-top:-4px;animation:shd 1.1s cubic-bezier(.4,0,.2,1) infinite}
+#spl img.ic{width:112px;height:112px;border-radius:26px;box-shadow:0 12px 28px -10px rgba(22,23,29,.45)}
 #spl img.lg{height:22px;margin-top:18px;filter:brightness(.25)}
 #spl b{font-size:40px;line-height:1;font-weight:700;letter-spacing:.5px}
 #spl p{margin:10px 0 0;font-size:15px;font-weight:500;opacity:.75}
@@ -999,7 +956,7 @@ html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 @media (prefers-reduced-motion:reduce){#spl *{animation:none!important}}
 </style>
 <i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i>
-<div class="dk"></div><img class="m" src="mascot-wave.webp" alt="" width="244" height="256"><div class="sh"></div>
+<img class="ic" src="icon-man-192.png" alt="" width="112" height="112">
 <img class="lg" src="logo.webp" alt=""><b>Man</b><p>กำลังเตรียมงานของคุณ<i></i><i></i><i></i></p>
 <script>(function(){var t0=Date.now(),done=0;function out(){if(done)return;done=1;var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){var e=document.getElementById('spl');if(!e)return;e.classList.add('out');setTimeout(function(){e.remove()},500)},w)}
 window.__splOut=out;var iv=setInterval(function(){if(done){clearInterval(iv);return}if(document.getElementById('clg')){out()}},120);setTimeout(out,12000)})();</script>
@@ -1220,7 +1177,7 @@ function topBar(title,{back=false,right=''}={}){
   return `<header class="top solid"><div class="in">${back?`<button class="ib" data-back aria-label="ย้อนกลับ">${ic('back')}</button>`:'<span style="width:44px"></span>'}
    <div class="ttl" role="heading" aria-level="1">${esc(title)}</div>${right||modeChip()}</div></header>`;
 }
-function emptyMascot(t,sub,btn){return `<div class="lse lsm"><img src="mascot-wave.webp" alt="" width="112" height="118" loading="lazy"><b>${t}</b>${sub?`<span>${sub}</span>`:''}${btn||''}</div>`}
+function emptyState(t,sub,btn){return `<div class="lse lsm"><b>${t}</b>${sub?`<span>${sub}</span>`:''}${btn||''}</div>`}
 function emptyBox(t,d,icon='check'){return `<div class="card empty"><div class="eic">${ic(icon)}</div><b>${t}</b>${d||''}</div>`}
 function supMine(j,u){if(!u||!j)return false;return j.supervisorId?j.supervisorId===u.id:(!!u.name&&j.supervisor===u.name)}
 function mineJob(j,u=me()){return svMine(j,u)||(!!u.name&&(supMine(j,u)||j.installTeam===u.name))}
@@ -1252,7 +1209,7 @@ function viewMine(){
    <label class="search">${ic('search')}<input id="q" type="search" placeholder="ค้นหา: ชื่อ เลขงาน ที่อยู่ เบอร์ S/N" value="${esc(S.q)}" aria-label="ค้นหางาน"></label>
    ${(()=>{const cur=ALL_ST.find(x=>x[0]===f)||ALL_ST[0];return `<div class="fbar"><button class="fsel ${f!=='all'?'on':''}" data-fopen aria-haspopup="dialog">${ic('filter')}<span>สถานะ</span><b>${esc(cur[1])}</b><em>${cnt[cur[0]]}</em>${ic('down')}</button>${f!=='all'?`<button class="fclr" data-allst="all">ล้าง</button>`:''}</div>`})()}
    <p class="hint" style="margin:0 4px 8px"><i class="mdot"></i> งานของ ${esc(u.name||'คุณ')} ${nMine} งาน · ทั้งหมด ${list.length} งาน</p>
-   <section class="ls">${show.length?groups.map(g=>`<div class="dg">${esc(mlabel(g.k))} · ${mcount(g.k)} งาน</div>${g.a.map(j=>arow(j,mineJob(j,u))).join('')}`).join(''):(q?'<div class="lse">ไม่พบงานที่ค้นหา</div>':emptyMascot('ไม่มีงานในหมวดนี้','ลองเปลี่ยนตัวกรองสถานะด้านบน',''))}</section>
+   <section class="ls">${show.length?groups.map(g=>`<div class="dg">${esc(mlabel(g.k))} · ${mcount(g.k)} งาน</div>${g.a.map(j=>arow(j,mineJob(j,u))).join('')}`).join(''):(q?'<div class="lse">ไม่พบงานที่ค้นหา</div>':emptyState('ไม่มีงานในหมวดนี้','ลองเปลี่ยนตัวกรองสถานะด้านบน',''))}</section>
    ${list.length>lim?`<button class="btn" style="width:100%" data-allmore>แสดงเพิ่ม (เหลืออีก ${list.length-lim} งาน)</button>`:''}
   </main>`;
 }
@@ -1306,7 +1263,7 @@ function viewMe(){
   const R=(attr,i,ti,sub,right,cls='')=>`<button type="button" class="merow ${cls}" ${attr}><span class="mi">${ic(i)}</span><span class="mt">${ti}${sub?`<small>${sub}</small>`:''}</span>${right==null?'<span class="chev" aria-hidden="true"></span>':right}</button>`;
   const ph=C().members[u.id]?.phone;
   return `<div class="glow"></div><main class="wrap mev">
-   <section class="mehero"><div class="mtop"><div class="mav">${pfAv(u)}<button type="button" data-pfopen aria-label="แก้ไขโปรไฟล์">${ic('cam')}</button></div><div><h1>${esc(u.name)}</h1><span class="mrole"><i class="mdot"></i>${u.team&&!/^ทีม \d/.test(u.team)?esc(u.team):'CLEANLINE Man'}</span></div></div><img class="mm" src="mascot-thumb.webp" alt="" width="112" height="117"></section>
+   <section class="mehero"><div class="mtop"><div class="mav">${pfAv(u)}<button type="button" data-pfopen aria-label="แก้ไขโปรไฟล์">${ic('cam')}</button></div><div><h1>${esc(u.name)}</h1><span class="mrole"><i class="mdot"></i>${u.team&&!/^ทีม \d/.test(u.team)?esc(u.team):'CLEANLINE Man'}</span></div></div></section>
    <div class="mestat"><div><b>${mine}</b><small>งานที่ถืออยู่</small></div><div><b>${svN}</b><small>สำรวจเดือนนี้</small></div><div><b>${insN}</b><small>ติดตั้งเดือนนี้</small></div></div>
    ${S.pending.length?`<div class="mestat one"><div><b>${S.pending.length}</b><small>รายการรอส่ง</small></div></div>`:''}
    <div class="megrp"><h3>บัญชี</h3><div class="melist">${R('data-pfopen','users','แก้ไขโปรไฟล์','ชื่อที่แสดง · รูป')}<div class="merow"><span class="mi st-${k}">${ic('cloud')}</span><span class="mt">สถานะ<small>${v}</small></span><span class="ok ${k}"><i></i>${t}</span></div>${ph?`<div class="merow"><span class="mi">${ic('phone')}</span><span class="mt">เบอร์โทร<small>${esc(ph)}</small></span></div>`:''}</div></div>
@@ -2175,7 +2132,6 @@ function jrow(j,showWho,noKind){
    <span class="jrr">${needDraw(j)?'<em class="pill v">รออัปโหลดแบบ</em>':pr?`<em class="pill ${pr.n===pr.t?'g':''}">${pr.n}/${pr.t}</em>`:''}</span>${ic('go','jrc')}</button>`;
 }
 /* ===== 5t หน้าแรกมีชีวิต ===== */
-const MPOSE={wave:'mascot-wave.webp',thumb:'mascot-thumb.webp',cheer:'mascot-cheer.webp',wai:'mascot-wai.webp',run:'mascot-run.webp'};
 function dayJobs(){   // งานของฉันวันนี้ รวมที่เสร็จแล้ว (วงแหวน + เส้นทางวันนี้)
   const u=me(),T=today();
   return S.api.listAllJobs().filter(j=>!['lost','cancelled'].includes(j.status)).map(j=>{
@@ -2184,32 +2140,8 @@ function dayJobs(){   // งานของฉันวันนี้ รวม
     if(supMine(j,u)&&a&&a<=T&&T<=b&&j.stage>=ST.INSTALL)return {j,k:'ติดตั้ง',tm:'',done:j.stage>ST.COMM||j.status==='done'};
     return null}).filter(Boolean).sort((x,y)=>(x.tm||'99')<(y.tm||'99')?-1:1);
 }
-const mPose=(D,dn)=>!D.length?'wave':dn>=D.length?'cheer':dn?'thumb':'wave';
-function mSay(t,ms=2600){const b=document.querySelector('.mbub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(mSay.t);mSay.t=setTimeout(()=>b.classList.remove('on'),ms)
-  const m=document.querySelector('[data-masc]');if(m){m.classList.add('talk');clearTimeout(mSay.k);mSay.k=setTimeout(()=>m.classList.remove('talk'),1100)}}
-// มาสคอตท่าโบกมือ = รูปเดิมตัดเป็นชิ้น (tools/mascot-rig.py) ขยับทีละชิ้น · ท่าอื่นเป็นรูปนิ่ง
-const MRIG='<div class="all"><img src="mrig-body.webp" alt=""><div class="mh"><img src="mrig-head.webp" alt=""><img class="lv" src="mrig-leaves.webp" alt=""><img class="ey" src="mrig-eye.webp" alt=""><img class="mo" src="mrig-mouth.webp" alt=""></div><img src="mrig-sleeve.webp" alt=""><img class="hd" src="mrig-hand.webp" alt=""><img class="sp" src="mrig-spark.webp" alt=""></div>';
-function mSet(m,k){m.dataset.pose=k;m.classList.toggle('posed',k!=='wave');m.querySelector('.pz').src=MPOSE[k]}
-function mFx(m,c,ms){m.classList.remove(c);void m.offsetWidth;m.classList.add(c);clearTimeout(m['_'+c]);m['_'+c]=setTimeout(()=>m.classList.remove(c),ms)}
-function mShow(k,back){const m=document.querySelector('[data-masc]');if(!m)return;mSet(m,k);m.classList.remove('wig');mFx(m,'pop',600);clearTimeout(mShow.t);if(back)mShow.t=setTimeout(()=>{const x=document.querySelector('[data-masc]');if(x){mSet(x,S.hmPose);if(S.hmPose==='wave')mFx(x,'wave',1300)}},back)}
-function hmAfter(dn,n){S.hmIntro=1;const f=document.querySelector('.hring .fl');if(f){const RC=2*Math.PI*42;f.style.strokeDashoffset=RC*(1-(n?dn/n:0))}
-  const hr=new Date().getHours();setTimeout(()=>mSay(!n?'วันนี้ว่าง พักผ่อนบ้างนะ':dn>=n?'วันนี้ครบแล้ว เยี่ยมมาก!':hr<11?'เช้านี้ไปลุยกัน!':hr<16?'บ่ายนี้สู้ต่อ!':'อีกนิดเดียว!'),500)}
-const M_LINES=['วันนี้อากาศร้อน ดื่มน้ำด้วยนะ','อย่าลืมถ่ายรูปมิเตอร์ให้ชัด ๆ','ขึ้นหลังคาใส่เข็มขัดนิรภัยนะ','ลูกค้ายิ้มได้ เพราะเราตั้งใจ','เก่งมากเลยวันนี้','ส่งงานครบ ออฟฟิศรักเลย'];
-(()=>{let taps=[],li=0,lp=null;const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-masc]'))return;lp=setTimeout(()=>{lp=null;buzz();mShow('wai',3200);mSay('ขอบคุณที่ตั้งใจทำงานนะครับ',3000)},600)});
-  document.addEventListener('pointerup',e=>{if(!lp||!e.target.closest('[data-masc]'))return;clearTimeout(lp);lp=null;const t=Date.now();taps=taps.filter(x=>t-x<1200);taps.push(t);buzz();
-    if(taps.length>=3){taps=[];const h=document.querySelector('.mhearts');if(h)for(let i=0;i<8;i++){const x=document.createElement('i');x.textContent='♥';x.style.cssText=`--x:${(Math.random()-.5)*90}px;left:${(Math.random()-.5)*40}px;animation-delay:${i*60}ms`;h.appendChild(x);setTimeout(()=>x.remove(),1300)}
-      mShow('cheer',1900);mSay('จั๊กจี้! 555',1800);return}
-    const m=e.target.closest('[data-masc]');m.classList.remove('pop');mFx(m,'wig',550);mFx(m,'wave',1300);mSay(M_LINES[li++%M_LINES.length])});
-  document.addEventListener('pointercancel',()=>{if(lp){clearTimeout(lp);lp=null}});
-  /* มาสคอตมีชีวิต: กะพริบตา · โบกมือ · หันหัวตามนิ้ว (เฉพาะท่าโบกมือ · ปิดเมื่อเครื่องตั้งลดการเคลื่อนไหว) */
-  const live=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&document.querySelector('[data-masc]:not(.posed)');
-  let lastMv=0;const every=(f,a,b)=>{(function t(){setTimeout(()=>{const m=live();if(m)f(m);t()},a+Math.random()*b)})()};
-  every(m=>{mFx(m,'blink',120);if(Math.random()<.25)setTimeout(()=>mFx(m,'blink',120),220)},2200,3000);
-  every(m=>mFx(m,'wave',1300),6000,5000);
-  every(m=>{if(Date.now()-lastMv>2500)m.style.setProperty('--look',(Math.random()*8-4).toFixed(1)+'deg')},2500,2500);
-  document.addEventListener('pointermove',e=>{const m=live();if(!m)return;lastMv=Date.now();const b=m.getBoundingClientRect(),dx=(e.clientX-(b.left+b.width/2))/innerWidth;m.style.setProperty('--look',Math.max(-6,Math.min(6,dx*14)).toFixed(1)+'deg')},{passive:true});
-  document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-masc]'))e.preventDefault()});
+function hmAfter(dn,n){S.hmIntro=1;const f=document.querySelector('.hring .fl');if(f){const RC=2*Math.PI*42;f.style.strokeDashoffset=RC*(1-(n?dn/n:0))}}
+(()=>{
   /* หัวย่อตอนเลื่อน (มือถือเลื่อนทั้งหน้า · จอคอมเลื่อนใน .screen) */
   document.addEventListener('scroll',e=>{const m=document.getElementById('hmini');if(!m)return;const y=e.target===document?scrollY:(e.target.scrollTop||0);m.classList.toggle('on',y>160)},true);
   /* ปัดงานในรายการ: ขวา = โทร · ซ้าย = นำทาง · แตะ = เปิดงานเหมือนเดิม */
@@ -2270,25 +2202,23 @@ function viewToday(){
   const qa=TOOLS.map(([k,i,t,c])=>['#tool-'+k,i,t,c,k==='cal'?L.today.length:0]);
   const D=dayJobs(),dn=D.filter(x=>x.done).length,RC=2*Math.PI*42,first=!S.hmIntro,hr=new Date().getHours();
   const rtx=!D.length?'<b>วันนี้ไม่มีงานนัด</b>ดูงานพรุ่งนี้ได้ด้านล่าง':dn>=D.length?'<b>เสร็จครบแล้ว</b>เก่งมาก พักได้เลย':dn?`<b>เหลืออีก ${D.length-dn} งาน</b>ทำไปแล้ว ${dn} งาน`:`<b>วันนี้มี ${D.length} งาน</b>${D[0].tm?'เริ่ม '+esc(D[0].tm)+' น.':'ไปลุยกัน'}`;
-  S.hmPose=mPose(D,dn);
   if(DESK())return hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr});
   if(first)requestAnimationFrame(()=>hmAfter(dn,D.length));
   return `<div class="hb hb2"><div class="hbin">
     <div class="hbt"><button class="hbav" data-go="#me" aria-label="โปรไฟล์ของฉัน">${meAv(u,'hav')}</button><div class="hbn"><small>${esc(fdLong(T))}</small></div>
      <button class="hbi" data-go="#noti" aria-label="การแจ้งเตือน${nNew?' ใหม่ '+nNew+' เรื่อง':''}">${ic('bell')}${nNew?`<span class="bd">${nNew}</span>`:''}</button></div>
     <div class="hrow"><div><p class="hgreet">${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'เย็นแล้ว เหนื่อยไหม'}</p><p class="hname" role="heading" aria-level="1">${esc(u.name||'')}</p>
-     <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div>
-     <div class="masc"><span class="mhearts"></span><span class="mbub" aria-live="polite"></span><div class="mrig${S.hmPose==='wave'?'':' posed'}" data-masc data-pose="${S.hmPose}" role="img" aria-label="มาสคอต CLEANLINE แตะเพื่อคุยด้วย">${MRIG}<img class="pz" src="${MPOSE[S.hmPose]}" alt="" draggable="false"></div></div></div></div></div>
-   <div id="hmini" aria-hidden="true"><img src="${MPOSE[S.hmPose]}" alt=""><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
+     <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div></div></div></div>
+   <div id="hmini" aria-hidden="true"><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
    <main class="wrap hm${first?' intro':''}">
     ${nxCard}${myWeek()}${pendBanner()}${slHome()}
     <section class="qa">${qa.map(([h,i,t,c,n])=>`<button data-go="${h}"><span class="ki ${c}">${ic(i)}${n?`<i class="bd">${n}</i>`:''}</span><small>${t}</small></button>`).join('')}</section>
     <section class="ls"><div class="lsh"><b>${all?'งานทุกคน':'งานของฉัน'}</b><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
      <div class="tb" role="tablist">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div>
-     ${list.length?list.map(j=>`<div class="jsw" data-sw="${esc(j.id)}"><div class="jsu" aria-hidden="true"><span>${ic('phone')} โทร</span><span>นำทาง ${ic('nav')}</span></div>${jrow(j,all)}</div>`).join(''):emptyMascot(tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง',!all?'ดูได้ว่าทีมมีงานอะไรบ้าง':'',!all?'<button class="btn" data-scope="all">ดูงานของทุกคน</button>':'')}</section>
+     ${list.length?list.map(j=>`<div class="jsw" data-sw="${esc(j.id)}"><div class="jsu" aria-hidden="true"><span>${ic('phone')} โทร</span><span>นำทาง ${ic('nav')}</span></div>${jrow(j,all)}</div>`).join(''):emptyState(tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง',!all?'ดูได้ว่าทีมมีงานอะไรบ้าง':'',!all?'<button class="btn" data-scope="all">ดูงานของทุกคน</button>':'')}</section>
    </main>`;
 }
-/* จอคอม: หน้าหลักแบบเว็บแอป · งานวันนี้เรียงตามเวลา + ตารางงาน · ขวา = ต้องทำ + มาสคอต */
+/* จอคอม: หน้าหลักแบบเว็บแอป · งานวันนี้เรียงตามเวลา + ตารางงาน · ขวา = ต้องทำ */
 function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
   const pc=c=>({'f-red':'r','f-grn':'g','f-vio':'v','f-org':'o','f-mut':'m'}[c]||'');
   const whenOf=j=>{const d=j.stage===ST.SURVEY?(j.surveyDate||j.queueDate):(j.installDate||'');const tm=timeOf(j);return d?(d===T?'วันนี้':d===TM1?'พรุ่งนี้':fd(d))+(tm&&j.stage===ST.SURVEY?' '+tm:''):(tm||'—')};
@@ -2301,7 +2231,6 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
       <div class="dtmeta"><span class="pill ${kindOf(j).c==='ins'?'g':''}">${esc(x.k)}</span>${s.area||s.address?`<span>${ic('pin')}${esc(s.area||s.address)}</span>`:''}${st?`<span class="dstep">${st.map(y=>`<i class="${y.ok?'ok':''}"></i>`).join('')}</span><span>${nxt?'ถัดไป: '+esc(nxt.t):'ครบทุกขั้น'}</span>`:''}</div></div>
      <div class="dtb">${x.done?'<span class="pill g">เสร็จแล้ว</span>':`<button class="ob" data-map="${esc(j.id)}" ${mapUrl(j)?'':'disabled'}>${ic('nav')}<span>นำทาง</span></button><button class="ob" data-tel="${esc(j.id)}" ${telOf(j)?'':'disabled'}>${ic('phone')}<span>โทร</span></button><button class="pb" data-go="${destOf(j)}">${ic(sv?'play':'go')}<span>${lbl}</span></button>`}</div></div></li>`};
   const SL=S.api.listAllJobs().filter(needSL).sort((a,b)=>(a.stageSince||0)-(b.stageSince||0));
-  const line=!D.length?'วันนี้ว่าง พักผ่อนบ้างนะ':dn>=D.length?'วันนี้ครบแล้ว เยี่ยมมาก!':hr<11?'เช้านี้ไปลุยกัน!':hr<16?'บ่ายนี้สู้ต่อ!':'อีกนิดเดียว!';
   return `<main class="wrap dhm">
    <div class="dhead"><div class="dht"><h1>${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น'} ${esc(u.name||'')}</h1><p>${esc(fdLong(T))} · ${D.length?`วันนี้มี ${D.length} งาน เสร็จแล้ว ${dn}`:'วันนี้ไม่มีงานนัด'}</p></div>
     <div class="dact"><button class="ob" data-dayline>${ic('pin')}<span>เส้นทางวันนี้</span></button></div></div>
@@ -2314,7 +2243,6 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
       :`<p class="dmut">${tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง'}${!all?' · <button class="lk" data-scope="all">ดูงานของทุกคน</button>':''}</p>`}</section>
    </div><div class="dcol">
     <section class="dbox"><h2>ต้องทำ <small>${SL.length}</small></h2>${SL.length?SL.map(j=>`<button class="dtodo" data-go="#job-${esc(j.id)}"><span class="dic">${ic('doc')}</span><span><b>อัปโหลด Single Line</b><small>${esc([j.title||sOf(j).label,j.jobNo?'#'+j.jobNo:''].filter(Boolean).join(' · '))}</small></span>${ic('go')}</button>`).join(''):'<p class="dmut">ไม่มีงานค้าง</p>'}</section>
-    <div class="dms"><img src="${MPOSE[S.hmPose]}" alt="" width="76" height="78"><div><b>${line}</b><small>${D.length&&dn<D.length?`เหลืออีก ${D.length-dn} งานวันนี้`:'ขอให้เป็นวันที่ดี'}</small></div></div>
    </div></div></main>`;
 }
 // ใบสำรวจ: ข้อมูลหน้างานแยกเป็นแถว (เดิมต่อกันบรรทัดเดียว)
@@ -3390,7 +3318,7 @@ addEventListener('online',()=>{if(location.hash==='#me')render()});addEventListe
 /* รอบ 5d (ui-design-principles ข้อ 38–39): error เป็นการ์ดภาษาคน (ไอคอน + หัวข้อ + บอกว่าทำอะไรต่อ + ปิดได้) แทนป้ายดำที่หายเอง */
 
 function celebrate(t,sub){setTimeout(()=>{const tt=document.getElementById('toast');if(tt)tt.hidden=true;document.getElementById('celeb')?.remove();
-  document.body.insertAdjacentHTML('beforeend',`<div id="celeb" role="dialog" aria-modal="true" aria-labelledby="celebT"><div class="cb"><img src="mascot-run.webp" alt="" width="150" height="154"><b id="celebT">${esc(t)}</b><span>${esc(sub)}</span><button type="button" class="btn pri" data-celebok>กลับหน้างาน</button></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="celeb" role="dialog" aria-modal="true" aria-labelledby="celebT"><div class="cb"><span class="cbi">${ic('check')}</span><b id="celebT">${esc(t)}</b><span>${esc(sub)}</span><button type="button" class="btn pri" data-celebok>กลับหน้างาน</button></div></div>`);
   const _o=document.getElementById('celeb');_o.addEventListener('click',e=>{if(e.target===_o||e.target.closest('[data-celebok]'))_o.remove()});_o.querySelector('[data-celebok]').focus()},60)}
 document.addEventListener('keydown',e=>{const _o=document.getElementById('celeb');if(e.key==='Escape'&&_o){_o.remove();e.stopPropagation()}},true);
 
