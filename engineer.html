@@ -1319,7 +1319,7 @@ function viewJob(id){
   const appt=j.stage<=ST.SURVEY?row('วันนัดสำรวจ',fd(j.surveyDate||j.queueDate)+(j.queueTime?' · '+esc(j.queueTime):''))+row('ผู้สำรวจ',esc([j.surveyor||'ยังไม่ระบุ',j.surveyTeam].filter(Boolean).join(' · ')))
     :row('วันติดตั้ง',j.installDate?fdRange(j.installDate,j.installEnd):'ยังไม่กำหนด')+row('ผู้คุมงาน',esc(j.supervisor||'ยังไม่ระบุ'))+row('ทีมติดตั้ง',esc(j.installTeam||'ยังไม่ระบุ'))+row('ผู้สำรวจ',esc(j.surveyor||''));
   const osv=outSv(j)&&canBack(j);   // คนสำรวจนอกระบบ ยังไม่มีใครกรอก
-  const cta=j.stage===ST.SURVEY?(osv?`<button class="btn blu" data-bfjob="${esc(j.id)}">${ic('doc')}กรอกผลสำรวจแทน</button>`:canTake(j)?`<button class="btn blu" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ แล้วสำรวจ</button>`:canAct(j)?`<button class="btn pri" data-go="#ns-${esc(j.id)}">${ic('play')}${j.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ'}</button>`:'')
+  const cta=j.stage===ST.SURVEY?(osv?`<button class="btn blu" data-bfjob="${esc(j.id)}">${ic('doc')}กรอกผลสำรวจแทน</button>`:canTake(j)?`<button class="btn blu" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ แล้วสำรวจ</button>`:canAct(j)?`<button class="btn pri" data-go="#ns-${esc(j.id)}">${ic(needDraw(j)?'cloud':'play')}${svCta(j)}</button>`:'')
     :j.stage===ST.COMM?(canTake(j)?`<button class="btn blu" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ แล้วเปิดใบงานติดตั้ง</button>`:icCan(j)?`<button class="btn pri" data-go="#ic-${esc(j.id)}">${ic('doc')}ใบงานติดตั้ง</button>`:'')
     :j.stage===ST.INSTALL&&j.status==='active'&&me().role==='lead'?`<button class="btn pri" data-lead="${esc(j.id)}">${ic('users')}มอบงานติดตั้ง</button>`:'';
   if(DESK()){   // จอคอม: หน้างานแบบเว็บแอป (หัว + ปุ่มเรียงขวา · เส้นขั้นงาน 8 ขั้น · ข้อมูลซ้าย · งานที่ต้องทำ/แชตขวา)
@@ -1376,7 +1376,7 @@ function deskNav(nk){
   const B=(h,k,t,icon,bd='')=>{const on=nk===k&&!tool&&rt!=='noti';return `<button data-go="${h}" class="dni ${on?'on':''}" ${on?'aria-current="page"':''}>${ic(icon)}<span>${t}</span>${bd}</button>`};
   const jid=/^(job|rpt|ic|ns)-/.test(rt)?rt.slice(rt.indexOf('-')+1):'',jj=jid&&C().jobs[jid];
   const crumb=jj?`<nav class="dcrumb" aria-label="ตำแหน่ง"><button data-go="#mine">งานทั้งหมด</button>${ic('go')}<b>${esc(jj.jobNo?'#'+jj.jobNo:(jj.title||'งาน'))}</b></nav>`:'';
-  const nxl=nx?(nx.stage===ST.SURVEY?(nx.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ'):'เปิดงานถัดไป'):'';
+  const nxl=nx?(nx.stage===ST.SURVEY?svCta(nx):'เปิดงานถัดไป'):'';
   return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="icon-man-192.png?v=20261206" alt="" width="32" height="32"><span>CLEANLINE Man</span></div>
    ${nx?`<button class="dnew" data-go="${destOf(nx)}" title="${esc(nx.title||'')}">${ic(nx.stage===ST.SURVEY?'play':'go')}<span>${nxl}</span></button>`:''}
    ${B('#today','today','หน้าหลัก','home')}${B('#mine','mine','งานทั้งหมด','list',nNew?`<span class="bd">${nNew}</span>`:'')}${B('#service','service','บริการ','tool')}${B('#me','me','ฉัน','me')}
@@ -1473,6 +1473,8 @@ const outSv=j=>!!j&&!!j.surveyor&&!j.surveyorId&&!/^x\d+$/.test(String(j.id||'')
 const bfMine=j=>(/^x\d+$/.test(String(j&&j.id||''))||outSv(j))&&!!j.sv?.backfillBy&&j.sv.backfillBy===me().id;
 const canAct=j=>actionable(j)&&j.stage===ST.SURVEY&&(ownedByMe(j)||me().role==='lead'||bfMine(j));
 const needDraw=j=>j.stage===ST.SURVEY&&!!j.sv?.sign&&!(j.sv?.cad&&j.sv?.cadFiled);
+// ปุ่มหลักของงานสำรวจ: ลูกค้าเซ็นแล้ว เหลือแค่แบบติดตั้ง = "ส่งแบบติดตั้ง" (เปิดหน้า 5 ของใบสำรวจ)
+const svCta=j=>needDraw(j)?'ส่งแบบติดตั้ง':j.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ';
 function fld(path,label,type,opts,req,ph,val){
   const id='f-'+path.replace(/\./g,'-');const star=req?' <em class="req">*</em>':'';
   if(type==='radio')return `<fieldset class="fs"><legend>${esc(label)}${star}</legend><div class="pills">${opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];
@@ -1913,7 +1915,7 @@ function viewReport(id){
      <dt>โฟลเดอร์</dt><dd>${v.folder?(/^https:/.test(v.folder)?`<button class="lk" style="min-height:24px;padding:0" data-open="${esc(v.folder)}">เปิดโฟลเดอร์ใน Google Drive</button>`:`<span class="mono">${esc(v.folder)}</span>`):dash}</dd></dl>
     <ol class="tl" style="margin-top:12px">${st.map(x=>`<li class="${x.ok?'ok':'lock'}"><span class="dt">${x.ok?ic('check'):''}</span><b>${esc(x.t)}</b><small>${x.ok?(x.at?fdt(x.at):'ครบแล้ว'):'ยังไม่ทำ'}</small></li>`).join('')}</ol></section>
    ${j.salesNote||j.woNote?`<section class="card rcard"><h2>${ic('doc')}หมายเหตุ</h2>${j.salesNote?`<div class="notec" style="margin-top:0"><h4>จากเซลส์</h4><p>${esc(j.salesNote)}</p></div>`:''}${j.woNote?`<div class="notec warm"><h4>ใบงาน</h4><p>${esc(j.woNote)}</p></div>`:''}</section>`:''}
-   ${j.stage===ST.SURVEY&&canAct(j)?`<button class="btn pri" style="width:100%" data-go="#ns-${esc(j.id)}">${ic('doc')}ไปสำรวจต่อ</button>`:''}
+   ${j.stage===ST.SURVEY&&canAct(j)?`<button class="btn pri" style="width:100%" data-go="#ns-${esc(j.id)}">${ic(needDraw(j)?'cloud':'doc')}${needDraw(j)?'ส่งแบบติดตั้ง':'ไปสำรวจต่อ'}</button>`:''}
   </main>`;
 }
 function viewPhoto(pid){
@@ -1939,6 +1941,7 @@ function nsLive(j){const m=nsMissing(j),pg=nsPageOf(j),bx=$('#nsmiss');
   document.querySelectorAll('.nst [data-nsgo]').forEach(b=>{const k=+b.dataset.nsgo,ok=!(m[k]||[]).length;b.classList.toggle('ok',ok);const s=b.querySelector('span');if(s&&k!==pg)s.innerHTML=ok?ic('check'):k})}
 function nsPageOf(j){
   if(S.nsPage&&S.nsPage[j.id]!=null)return S.nsPage[j.id];
+  if(needDraw(j))return 5;
   if(!j.sv?.onsite)return 0;const m=nsMissing(j);const k=[1,2,3,4].find(i=>m[i].length);return k||5;
 }
 function viewNs(id){
@@ -2185,7 +2188,7 @@ function viewToday(){
   const nPast=S.api.listAllJobs().filter(j=>touchedByMe(j)&&!(actionable(j)&&ownedByMe(j))).length;
   let nxCard='';
   if(nx){const s=sOf(nx),k=kindOf(nx),pr=progressOf(nx),d=nx.stage===ST.SURVEY?(nx.surveyDate||nx.queueDate):nx.installDate,tm=timeOf(nx);
-    const lbl=nx.stage===ST.SURVEY?(nx.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ'):'เปิดงาน';
+    const lbl=nx.stage===ST.SURVEY?svCta(nx):'เปิดงาน';
     nxCard=`<section class="nx"><div class="nxh"><span>งานถัดไป</span><em>${d===T?'วันนี้':d===TM1?'พรุ่งนี้':fd(d)}${tm&&nx.stage===ST.SURVEY?' · '+esc(tm):''}</em></div>
      <b class="nxt">${esc(nx.title||s.label||'')}</b><p class="nxa">${ic('pin')}${esc(s.address||s.area||'')}</p>
      <div class="nxg"><span class="pill ${k.c==='ins'?'g':''}">${esc(k.t)}</span>${nx.request?.wantKwp&&nx.stage===ST.SURVEY?`<span class="pill m">${esc(nx.request.wantKwp)} kWp ${esc(nx.request.systemType||'')}</span>`:''}</div>
@@ -2218,7 +2221,7 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
   const whenOf=j=>{const d=j.stage===ST.SURVEY?(j.surveyDate||j.queueDate):(j.installDate||'');const tm=timeOf(j);return d?(d===T?'วันนี้':d===TM1?'พรุ่งนี้':fd(d))+(tm&&j.stage===ST.SURVEY?' '+tm:''):(tm||'—')};
   const day=D.length?D:nx?[{j:nx,k:kindOf(nx).t,tm:timeOf(nx)||'',done:false,nx:1}]:[];
   const card=x=>{const j=x.j,s=sOf(j),pr=progressOf(j),sv=j.stage===ST.SURVEY,st=sv&&pr?svSteps(j,s):null,nxt=st&&st.find(y=>!y.ok);
-    const lbl=sv&&canAct(j)?(j.sv?.onsite?'สำรวจต่อ':'เริ่มสำรวจ'):'เปิดงาน';
+    const lbl=sv&&canAct(j)?svCta(j):'เปิดงาน';
     const d=x.nx?(j.stage===ST.SURVEY?(j.surveyDate||j.queueDate):j.installDate):'';
     return `<li class="${x.done?'done':''}"><span class="dtm">${x.nx?esc(d===TM1?'พรุ่งนี้':fd(d)):''}${x.tm?(x.nx?'<br>':'')+esc(x.tm):x.nx?'':'ทั้งวัน'}</span><div class="dtc">
      <div class="dtx"><button class="dtt" data-go="${destOf(j)}">${esc(j.title||s.label||'')}</button>
