@@ -933,6 +933,8 @@ html.desk .wrap.dhm{min-height:0}
 html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 /* ปุ่มเครื่องมือในแถบเขียว (ผู้ใช้เลือก 6 ธ.ค.: ไม่ต้องเลื่อนหา) */
 .hqa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:14px -4px 0}.hqa button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;color:#fff;padding:4px 0;min-height:44px}.hqa .ki{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;position:relative;transition:transform .16s cubic-bezier(.23,1,.32,1)}.hqa button:active .ki{transform:scale(.92)}.hqa .ki svg{width:22px;height:22px}.hqa small{font-size:12px;line-height:1.2;text-align:center}.hqa .bd{position:absolute;top:-4px;right:-4px}
+.apc{background:#fff;border-radius:20px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}.apch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.apch span{font-size:14px;color:#6b6e76}.apr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 0;border-top:1px solid #eef0f2;text-align:left;font:inherit;cursor:pointer;color:inherit}.apr:first-of-type{border-top:0}.apd{display:flex;flex-direction:column;min-width:64px}.apd small,.apb small{font-size:14px;color:#6b6e76}.apb{flex:1;display:flex;flex-direction:column;min-width:0}.apkv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;font-size:15px}.apkv dt{color:#6b6e76}.apkv dd{margin:0}.apbt{display:flex;gap:8px;flex-wrap:wrap}.apbt .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.wk7d.ba{background:#dff3f7;color:#0e5566}.wk7d.ba small{color:#2c7a8c}.wk7l i.a{background:#7cc9d9}.cdots .a,.clg .a{background:#0891b2}.ca.a .cat{color:#0891b2}html.desk .wkb-e.a{background:#dff3f7;color:#0e5566}
 </style>
 <link rel="stylesheet" media="(min-width:1024px)" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 </head>
@@ -1032,9 +1034,9 @@ function svSteps(j,s){
    {k:'sign',t:'ลูกค้าเซ็นปิดงานสำรวจ',ok:!!v.sign||!!v.backfill,at:v.sign?.at},
    {k:'draw',t:'อัปโหลดแบบติดตั้ง',ok:!!(v.cad&&v.cadFiled),at:v.cadFiled}];
 }
-const COLS=['jobs','customers','sites','products','members','services','meters','messages','photos','pricing'];
+const COLS=['jobs','customers','sites','products','members','services','meters','messages','photos','pricing','appts'];
 // pricing = ราคาวิเคราะห์โหลด (ตัวกลาง 1.2.14+) · ไม่รอโหลด เพราะตัวกลางเก่าไม่ส่งกล่องนี้ (แอปจะค้าง)
-const COLS_WAIT=COLS.filter(c=>c!=='pricing');
+const COLS_WAIT=COLS.filter(c=>c!=='pricing'&&c!=='appts');
 class ConflictError extends Error{constructor(){super('งานนี้มีคนดำเนินการไปแล้ว');this.code='conflict'}}
 /* งานสำรวจเป็นของฉันไหม: มี surveyorId → ตรง id · ไม่มี → ตรงชื่อ หรือส่งให้ทีมของฉัน (ข้อมูลแบบเดิม) */
 /* คนไปด้วย (j.surveyHelpers = ชื่อคั่นด้วย , + / และ) เห็นงานในรายการ/วันนี้/7 วัน แต่สิทธิ์ทำงานยังเป็นของคนสำรวจหลัก (ผู้ใช้ 28 พ.ย.) */
@@ -2166,20 +2168,20 @@ function dayLine(){S.dlOp=document.activeElement;const D=dayJobs(),dn=D.filter(x
   {const b=document.querySelector('#dayl .dlb');let y0=0,dy=0,on=false;b.addEventListener('pointerdown',e=>{if(b.scrollTop>0)return;y0=e.clientY;on=true});b.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);b.style.transform=`translateY(${dy}px)`});b.addEventListener('pointerup',()=>{on=false;if(dy>90)document.getElementById('dayl')?.remove();else b.style.transform='';dy=0})}}
 /* 7 วันของฉัน: วันไหนมีสำรวจ/ติดตั้ง วันไหนว่าง (ผู้ใช้ 28 พ.ย.: Man อยากรู้แค่วันนี้มีงานไหม · วันไหนว่าง) · กดวัน = ปฏิทินวันนั้น */
 function myWeek(){const u=me(),T=today(),J=S.api.listAllJobs().filter(j=>j.status==='active');
-  const on=k=>{let s=0,i=0;J.forEach(j=>{if(j.stage<=ST.SURVEY&&j.stage>=ST.SURVEY-1&&(j.surveyDate||j.queueDate)===k&&(svMine(j,u)||svHelp(j,u)))s++;
-    if(j.stage>=ST.INSREQ&&j.stage<=ST.INSTALL&&j.installDate&&j.installDate<=k&&k<=(j.installEnd||j.installDate)&&(supMine(j,u)||j.installTeam===u.name))i++});return {s,i}};
-  const D=[...Array(7)].map((_,n)=>isoAdd(T,n)),free=D.filter(k=>{const o=on(k);return !o.s&&!o.i&&new Date(k+'T00:00:00').getDay()!==0}).length;
-  return `<section class="wk7" aria-label="7 วันของฉัน"><div class="wk7h"><b>7 วันของฉัน</b><span class="wk7l"><i class="s"></i>สำรวจ<i class="i"></i>ติดตั้ง</span><span>ว่าง ${free} วัน</span></div><div class="wk7g">${D.map(k=>{const d=new Date(k+'T00:00:00'),o=on(k),sun=d.getDay()===0,busy=o.s||o.i;
-    return `<button class="wk7d ${k===T?'t':''} ${o.i?'bi':o.s?'bs':sun?'off':'f'}" data-wk7="${k}" aria-label="${TD[d.getDay()]} ${d.getDate()} ${busy?[o.s?'สำรวจ '+o.s:'',o.i?'ติดตั้ง':''].filter(Boolean).join(' '):sun?'วันอาทิตย์':'ว่าง'}"><small>${k===T?'วันนี้':['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()]}</small><b>${d.getDate()}</b>${busy?`<em class="dt">${'<i></i>'.repeat(Math.min(3,o.s+o.i))}</em>`:`<em class="${sun?'o':'f'}">${sun?'หยุด':'ว่าง'}</em>`}</button>`}).join('')}</div></section>`}
+  const on=k=>{let s=0,i=0;const a=apOn(k,u).length;J.forEach(j=>{if(j.stage<=ST.SURVEY&&j.stage>=ST.SURVEY-1&&(j.surveyDate||j.queueDate)===k&&(svMine(j,u)||svHelp(j,u)))s++;
+    if(j.stage>=ST.INSREQ&&j.stage<=ST.INSTALL&&j.installDate&&j.installDate<=k&&k<=(j.installEnd||j.installDate)&&(supMine(j,u)||j.installTeam===u.name))i++});return {s,i,a}};
+  const D=[...Array(7)].map((_,n)=>isoAdd(T,n)),free=D.filter(k=>{const o=on(k);return !o.s&&!o.i&&!o.a&&new Date(k+'T00:00:00').getDay()!==0}).length;
+  return `<section class="wk7" aria-label="7 วันของฉัน"><div class="wk7h"><b>7 วันของฉัน</b><span class="wk7l"><i class="s"></i>สำรวจ<i class="i"></i>ติดตั้ง<i class="a"></i>นัด</span><span>ว่าง ${free} วัน</span></div><div class="wk7g">${D.map(k=>{const d=new Date(k+'T00:00:00'),o=on(k),sun=d.getDay()===0,busy=o.s||o.i||o.a;
+    return `<button class="wk7d ${k===T?'t':''} ${o.i?'bi':o.s?'bs':o.a?'ba':sun?'off':'f'}" data-wk7="${k}" aria-label="${TD[d.getDay()]} ${d.getDate()} ${busy?[o.s?'สำรวจ '+o.s:'',o.i?'ติดตั้ง':'',o.a?'นัด '+o.a:''].filter(Boolean).join(' '):sun?'วันอาทิตย์':'ว่าง'}"><small>${k===T?'วันนี้':['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()]}</small><b>${d.getDate()}</b>${busy?`<em class="dt">${'<i></i>'.repeat(Math.min(3,o.s+o.i+o.a))}</em>`:`<em class="${sun?'o':'f'}">${sun?'หยุด':'ว่าง'}</em>`}</button>`}).join('')}</div></section>`}
 /* จอคอม: กระดาน 7 วัน (ผู้ใช้ 28 พ.ย.: หน้าจอคอมมีที่ว่างเยอะ) · แต่ละวันเห็นชื่องาน เวลา กดเปิดงานได้ */
 function myWeekBoard(){const u=me(),T=today(),J=S.api.listAllJobs().filter(j=>j.status==='active');
   const on=k=>{const L=[];J.forEach(j=>{if(j.stage<=ST.SURVEY&&j.stage>=ST.SURVEY-1&&(j.surveyDate||j.queueDate)===k&&(svMine(j,u)||svHelp(j,u)))L.push({j,k:'s',tm:j.queueTime||'',h:!svMine(j,u)});
-    if(j.stage>=ST.INSREQ&&j.stage<=ST.INSTALL&&j.installDate&&j.installDate<=k&&k<=(j.installEnd||j.installDate)&&(supMine(j,u)||j.installTeam===u.name))L.push({j,k:'i',tm:''})});return L.sort((a,b)=>(a.tm||'00')<(b.tm||'00')?-1:1)};
+    if(j.stage>=ST.INSREQ&&j.stage<=ST.INSTALL&&j.installDate&&j.installDate<=k&&k<=(j.installEnd||j.installDate)&&(supMine(j,u)||j.installTeam===u.name))L.push({j,k:'i',tm:''})});apOn(k,u).forEach(a=>L.push({a,k:'a',tm:a.tm||''}));return L.sort((a,b)=>(a.tm||'00')<(b.tm||'00')?-1:1)};
   const D=[...Array(7)].map((_,n)=>isoAdd(T,n));let free=0;
   const col=k=>{const d=new Date(k+'T00:00:00'),L=on(k),sun=d.getDay()===0;if(!L.length&&!sun)free++;
-    return `<div class="wkb-c ${k===T?'t':''} ${L.length?'':sun?'off':'f'}"><div class="wkb-h"><small>${k===T?'วันนี้':TD[d.getDay()]}</small><b>${d.getDate()}</b></div>${L.length?L.map(x=>`<button class="wkb-e ${x.k}" data-go="${destOf(x.j)}"><small>${x.k==='i'?'ติดตั้ง':(esc(x.tm)||'สำรวจ')+(x.h?' · ไปด้วย':'')}</small><span>${esc(x.j.title||sOf(x.j).label||'')}</span></button>`).join(''):`<p class="wkb-n">${sun?'วันหยุด':'ว่าง'}</p>`}</div>`};
+    return `<div class="wkb-c ${k===T?'t':''} ${L.length?'':sun?'off':'f'}"><div class="wkb-h"><small>${k===T?'วันนี้':TD[d.getDay()]}</small><b>${d.getDate()}</b></div>${L.length?L.map(x=>x.a?`<button class="wkb-e a" data-ap="${esc(x.a.id)}"><small>${esc(x.a.tm||'ทั้งวัน')} · ${esc(apTy(x.a))}</small><span>${esc(x.a.title||'')}</span></button>`:`<button class="wkb-e ${x.k}" data-go="${destOf(x.j)}"><small>${x.k==='i'?'ติดตั้ง':(esc(x.tm)||'สำรวจ')+(x.h?' · ไปด้วย':'')}</small><span>${esc(x.j.title||sOf(x.j).label||'')}</span></button>`).join(''):`<p class="wkb-n">${sun?'วันหยุด':'ว่าง'}</p>`}</div>`};
   const cols=D.map(col).join('');
-  return `<section class="wkb" aria-label="7 วันของฉัน"><div class="wkb-top"><h2>7 วันของฉัน</h2><span class="wk7l"><i class="s"></i>สำรวจ<i class="i"></i>ติดตั้ง</span><b>ว่าง ${free} วัน</b><button class="lk" data-go="#tool-cal">เปิดปฏิทิน</button></div><div class="wkb-g">${cols}</div></section>`}
+  return `<section class="wkb" aria-label="7 วันของฉัน"><div class="wkb-top"><h2>7 วันของฉัน</h2><span class="wk7l"><i class="s"></i>สำรวจ<i class="i"></i>ติดตั้ง<i class="a"></i>นัด</span><b>ว่าง ${free} วัน</b><button class="lk" data-go="#tool-cal">เปิดปฏิทิน</button></div><div class="wkb-g">${cols}</div></section>`}
 function viewToday(){
   const u=me(),T=today(),TM1=isoAdd(T,1),all=S.scope==='all'||u.role==='lead';
   const base=(all?S.api.listAllJobs():S.api.listMyJobs(u.id)).filter(j=>j.status==='active');
@@ -2212,7 +2214,7 @@ function viewToday(){
      <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div></div><nav class="hqa" aria-label="เครื่องมือ">${qa.map(([h,i,t,c,n])=>`<button data-go="${h}"><span class="ki ${c}">${ic(i)}${n?`<i class="bd">${n}</i>`:''}</span><small>${t}</small></button>`).join('')}</nav></div></div>
    <div id="hmini" aria-hidden="true"><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
    <main class="wrap hm${first?' intro':''}">
-    ${nxCard}${myWeek()}${pendBanner()}${slHome()}
+    ${nxCard}${apCard()}${myWeek()}${pendBanner()}${slHome()}
     <section class="ls"><div class="lsh"><b>${all?'งานทุกคน':'งานของฉัน'}</b><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
      <div class="tb" role="tablist">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div>
      ${list.length?list.map(j=>`<div class="jsw" data-sw="${esc(j.id)}"><div class="jsu" aria-hidden="true"><span>${ic('phone')} โทร</span><span>นำทาง ${ic('nav')}</span></div>${jrow(j,all)}</div>`).join(''):emptyState(tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง',!all?'ดูได้ว่าทีมมีงานอะไรบ้าง':'',!all?'<button class="btn" data-scope="all">ดูงานของทุกคน</button>':'')}</section>
@@ -2650,6 +2652,7 @@ function calEvents(){
   S.api.listAllJobs().filter(j=>!['lost','cancelled'].includes(j.status)&&(all||ownedByMe(j)||svHelp(j,u)||touchedByMe(j))).forEach(j=>{
     const sd=j.surveyDate||j.queueDate;if(sd&&j.stage<=ST.SURVEY&&kf!=='i')(by[sd]=by[sd]||[]).push({j,k:j.stage===ST.ACCEPT?'p':'s',tm:j.queueTime||''});
     if(j.installDate&&(j.stage>=ST.INSREQ||j.status==='done')&&kf!=='s'){const D=[];for(let d=j.installDate;d<=(j.installEnd||j.installDate)&&D.length<10;d=isoAdd(d,1))D.push(d);D.forEach((d,i)=>(by[d]=by[d]||[]).push({j,k:'i',tm:'',day:i+1,of:D.length}))}});
+  if(kf==='all')apAll(all,u).forEach(a=>{for(let d=a.d,n=0;d<=(a.end||a.d)&&n<10;d=isoAdd(d,1),n++)(by[d]=by[d]||[]).push({a,k:'a',tm:a.tm||''})});
   Object.values(by).forEach(L=>L.sort((a,b)=>(a.k==='i')-(b.k==='i')||String(a.tm||'99').localeCompare(String(b.tm||'99'))));
   return by;
 }
@@ -2662,11 +2665,11 @@ function toolCal(){
     const L=by[k]||[],dots=[...new Set(L.map(x=>x.k))];
     cells+=`<button class="cd ${inM?'':'co'} ${k===T?'ct':''} ${k===sel?'con':''} ${d.getDay()===0?'cs':''}" data-tv="cd" data-v="${k}"><b>${d.getDate()}</b><span class="cdots">${dots.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length>1?`<small>${L.length}</small>`:''}</button>`}
   const SL=by[sel]||[],sd=new Date(sel+'T00:00:00');
-  const row=x=>{const j=x.j,s=sOf(j);return `<button class="ca ${x.k}" data-go="${destOf(j)}"><span class="cat">${x.k==='i'?(x.of>1?`วันที่ ${x.day}/${x.of}`:'ทั้งวัน'):esc(x.tm||'—')}</span><span class="cab"><b>${esc(j.title||s.label||'')}</b><small>${x.k==='i'?'ติดตั้ง':x.k==='p'?'สำรวจ · รอตอบรับคิว':'สำรวจ'}${s.area?' · '+esc(s.area):''} · ${esc(assignee(j)||'ยังไม่มีผู้รับผิดชอบ')}</small></span>${ic('go','jrc')}</button>`};
+  const row=x=>{if(x.a){const a=x.a;return `<button class="ca a" data-ap="${esc(a.id)}"><span class="cat">${esc(a.tm||'ทั้งวัน')}</span><span class="cab"><b>${esc(a.title||'')}</b><small>${esc(apTy(a))}${a.place?' · '+esc(a.place):''}${(a.who||[]).length?' · '+esc(a.who.join(', ')):''}</small></span>${ic('go','jrc')}</button>`}const j=x.j,s=sOf(j);return `<button class="ca ${x.k}" data-go="${destOf(j)}"><span class="cat">${x.k==='i'?(x.of>1?`วันที่ ${x.day}/${x.of}`:'ทั้งวัน'):esc(x.tm||'—')}</span><span class="cab"><b>${esc(j.title||s.label||'')}</b><small>${x.k==='i'?'ติดตั้ง':x.k==='p'?'สำรวจ · รอตอบรับคิว':'สำรวจ'}${s.area?' · '+esc(s.area):''} · ${esc(assignee(j)||'ยังไม่มีผู้รับผิดชอบ')}</small></span>${ic('go','jrc')}</button>`};
   return `${scopeBar()}<div class="cnav"><button class="ib" data-tv="cm" data-v="${+TV('cm',0)-1}" aria-label="เดือนก่อน">${ic('back')}</button><div><b>${TMF[m]} ${y+543}</b><small>สำรวจ ${cnt('s')} · ติดตั้ง ${cnt('i')}</small></div><button class="ib" data-tv="cm" data-v="${+TV('cm',0)+1}" aria-label="เดือนถัดไป">${ic('go')}</button></div>
    <div class="cbar">${tchips('ck',[['all','ทั้งหมด'],['s','สำรวจ'],['i','ติดตั้ง']],TV('ck','all'))}${+TV('cm',0)||sel!==T?`<button class="lk" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}</div>
    <section class="cgridw" data-swipe><div class="cgr">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells}</div>
-    <div class="clg"><span><i class="s"></i>สำรวจ</span><span><i class="p"></i>รอตอบรับคิว</span><span><i class="i"></i>ติดตั้ง</span></div></section>
+    <div class="clg"><span><i class="s"></i>สำรวจ</span><span><i class="p"></i>รอตอบรับคิว</span><span><i class="i"></i>ติดตั้ง</span><span><i class="a"></i>นัดอื่น</span></div></section>
    <section class="ls"><div class="lsh"><b>${sel===T?'วันนี้ · ':''}${TD[sd.getDay()]} ${sd.getDate()} ${TMF[sd.getMonth()]}</b><span class="cnt">${SL.length} นัด</span></div>${SL.map(row).join('')||'<div class="lse">ไม่มีนัด</div>'}</section>`;
 }
 function toolRoute(){
@@ -3324,6 +3327,30 @@ document.addEventListener('keydown',e=>{const _o=document.getElementById('celeb'
 
 document.addEventListener('keydown',e=>{const o=document.getElementById('dayl');if(e.key==='Escape'&&o){o.remove();e.stopPropagation();try{S.dlOp&&S.dlOp.focus()}catch(x){}}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pfOpen){S.pfOpen=false;S.pfName=null;S.pfPhoto=null;render()}});
+
+/* นัดอื่นจากปฏิทิน Management (appts · ผู้ใช้ 7 ธ.ค.: ช่างใน Man ควรเห็นนัดบริการ ล้างแผง ซ่อม ฯลฯ) · ของฉัน = ชื่อฉันอยู่ใน "คนไป" */
+const AP_TY={evi:'ติดตั้ง/สำรวจ EV',evs:'เซอร์วิส EV',air:'ล้างแอร์/แผง',svc:'งานเซอร์วิส',fix:'ซ่อม',mtg:'ประชุม/อบรม',shp:'ส่งของ/รับของ',chk:'ตรวจงาน',oth:'อื่น ๆ'};
+const apTy=a=>AP_TY[a.ty]||'นัด';
+const apList=()=>Object.entries(C().appts||{}).map(([id,a])=>({...a,id})).filter(a=>a&&!a.link&&!a.nolink&&a.d&&!a.trashedAt);
+const apMine=(a,u)=>(a.who||[]).includes(u.name);
+const apOn=(k,u)=>apList().filter(a=>a.d<=k&&k<=(a.end||a.d)&&apMine(a,u));
+const apAll=(all,u)=>apList().filter(a=>all||apMine(a,u));
+const apJob=a=>a.jobId&&C().jobs[a.jobId]?{...C().jobs[a.jobId],id:a.jobId}:null;
+const apMap=a=>{const j=apJob(a);return safeUrl(a.map)||(j?mapUrl(j):'')||(a.place?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place):'')};
+const apTel=a=>String(a.tel||(apJob(a)?cOf(apJob(a)).phone:'')||'').replace(/[^\d+]/g,'');
+function apCard(){const u=me(),T=today(),E=isoAdd(T,6);
+  const L=apList().filter(a=>apMine(a,u)&&(a.end||a.d)>=T&&a.d<=E).sort((a,b)=>(a.d+(a.tm||'99')).localeCompare(b.d+(b.tm||'99')));if(!L.length)return '';
+  const dl=a=>{const k=a.d<T?T:a.d;return k===T?'วันนี้':k===isoAdd(T,1)?'พรุ่งนี้':fd(k)};
+  return `<section class="apc" aria-label="นัดอื่นของฉัน"><div class="apch"><b>นัดอื่นของฉัน</b><span>7 วันนี้ · ${L.length} นัด</span></div>${L.map(a=>`<button type="button" class="apr" data-ap="${esc(a.id)}"><span class="apd"><b>${esc(dl(a))}</b><small>${esc(a.tm||'ทั้งวัน')}</small></span><span class="apb"><b>${esc(a.title||'')}</b><small>${esc(apTy(a))}${a.place?' · '+esc(a.place):''}</small></span>${ic('go','jrc')}</button>`).join('')}</section>`}
+function apSheet(id){const a=apList().find(x=>x.id===id);if(!a)return;S.dlOp=document.activeElement;document.getElementById('dayl')?.remove();const j=apJob(a),m=apMap(a),t=apTel(a);
+  const cm=a.siteId?Object.values(C().services||{}).filter(x=>x.siteId===a.siteId&&x.type==='CM'&&x.status!=='closed'):[];
+  document.body.insertAdjacentHTML('beforeend',`<div id="dayl" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="dlb"><div class="grab"></div><span class="pill m">${esc(apTy(a))}</span><h3 id="apT" style="margin-top:8px">${esc(a.title||'')}</h3>
+   <p>${esc(fd(a.d))}${a.end&&a.end>a.d?' – '+esc(fd(a.end)):''} · ${esc(a.tm?a.tm+(a.tm2?'–'+a.tm2:''):'ทั้งวัน')}</p>
+   <dl class="apkv">${(a.who||[]).length?`<dt>คนไป</dt><dd>${esc(a.who.join(', '))}</dd>`:''}${a.place?`<dt>สถานที่</dt><dd>${esc(a.place)}</dd>`:''}${a.tel?`<dt>โทร</dt><dd>${esc(a.tel)}</dd>`:''}${a.note?`<dt>หมายเหตุ</dt><dd>${esc(a.note)}</dd>`:''}${cm.length?`<dt>แจ้งซ่อมค้าง</dt><dd>${esc(cm.map(x=>x.symptom||'ไม่ระบุอาการ').join(' · '))}</dd>`:''}</dl>
+   <div class="apbt">${m?`<a class="btn" href="${esc(m)}" target="_blank" rel="noopener">${ic('nav')}นำทาง</a>`:''}${t?`<a class="btn" href="tel:${esc(t)}">${ic('phone')}โทร</a>`:''}${j?`<button class="btn" data-dlx data-go="#job-${esc(j.id)}">เปิดหน้างาน</button>`:''}</div>
+   <button class="btn" style="width:100%;margin-top:8px" data-dlx>ปิด</button></div></div>`);
+  const f=document.querySelector('#dayl .dlb');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ap]');if(!t)return;e.preventDefault();e.stopPropagation();apSheet(t.dataset.ap)},true);
 </script>
 </body>
 </html>
