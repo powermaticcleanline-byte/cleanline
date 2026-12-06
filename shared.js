@@ -29,3 +29,7 @@ const xCan=j=>j.status==='lost'&&/^ยกเลิก \(จาก Excel\)/.test(
 const catNum=v=>{const m=String(v??'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?Number(m[0]):''};
 function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('โหลดตัวอ่าน Excel ไม่ได้'));document.head.appendChild(s)})}
 function pid(c,m){return (c+'-'+m).replace(/[^A-Za-z0-9_.-]+/g,'-').replace(/^[.]+/,'').slice(0,120)}
+
+/* KPI (1.2.19): โหลดตัวสร้างไฟล์ FM-EN-028-A เมื่อจำเป็นเท่านั้น */
+const clLoadKpi=(()=>{let p=null;const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดตัวสร้างไฟล์ไม่สำเร็จ'));document.head.appendChild(s)});
+  return ()=>p||(p=(window.JSZip?Promise.resolve():ld('jszip.min.js?v=3.10.1')).then(()=>window.CLKPI||ld('kpi.js?v=1')).then(()=>window.CLKPI).catch(e=>{p=null;throw e}))})();

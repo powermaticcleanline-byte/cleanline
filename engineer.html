@@ -1508,8 +1508,10 @@ async function svClose(id){
   if(svSteps(j,sOf(j)).some(x=>!x.ok)||!j.proposedKw||!j.proposedModel)return toast('ยังไม่ครบเงื่อนไขปิดงานสำรวจ');
   if(!await ask('ปิดงานสำรวจ?',`ส่งข้อมูลและแบบ ${j.proposedKw} kW ${j.proposedModel} ให้เซลส์เสนอลูกค้า งานจะย้ายไปขั้น "เสนอลูกค้า"`,{ok:'ปิดงาน ส่งให้เซลส์'}))return;
   const ok=await svSave(id,{stage:ST.OFFER,designSentDate:today()},{kind:'handoff',text:`ปิดงานสำรวจ ส่งข้อมูลและแบบ ${j.proposedKw} kW ให้เซลส์${j.quoter?' CC '+j.quoter:''}`,from:ST.SURVEY,to:ST.OFFER},'ส่งข้อมูลให้เซลส์แล้ว');
-  if(ok){delete S.draft[id];go('#job-'+id);celebrate('ส่งข้อมูลให้เซลส์แล้ว',`งาน ${j.title||'นี้'} ย้ายไปขั้น “${STAGES[ST.OFFER].name}”`)}
+  if(ok){kpiSurvey(id);delete S.draft[id];go('#job-'+id);celebrate('ส่งข้อมูลให้เซลส์แล้ว',`งาน ${j.title||'นี้'} ย้ายไปขั้น “${STAGES[ST.OFFER].name}”`)}
 }
+/* KPI: ปิดงานสำรวจแล้วเก็บใบ FM-EN-028-A ลง Drive KPI > Survey เอง (ไม่สำเร็จก็ไม่เป็นไร แอดมินสร้างที่ขาดได้จากแท็บ KPI) */
+function kpiSurvey(id){const db=window.CLGDB&&CLGDB.db;if(!db||typeof clLoadKpi!=='function')return;clLoadKpi().then(K=>{const j=C().jobs[id];if(j)return K.uploadSurvey(db,j,{...C(),products:S.api.listProducts()})}).catch(()=>{})}
 const readDataUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('อ่านไฟล์ไม่ได้'));r.readAsDataURL(f)});
 async function decodeImg(file){
   if(window.createImageBitmap){try{const bm=await createImageBitmap(file);return {src:bm,w:bm.width,h:bm.height,close:()=>bm.close&&bm.close()}}catch(e){}}
