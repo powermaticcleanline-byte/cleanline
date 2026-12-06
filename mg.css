@@ -2619,3 +2619,4 @@ main#app:focus{outline:none}
 .cvit{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#606f85}.cvit input{font:inherit;font-size:15px;min-height:40px;border:1px solid #dfe2e6;border-radius:10px;padding:0 10px;color:#16171d}
 .cvid label{flex:1;min-width:140px;text-align:left}.cvid input{width:100%}.cvib{text-align:left}.cvit{align-items:stretch;text-align:left}.cvit input{width:100%;box-sizing:border-box}
 .cvij .cvio{display:block;color:#b54708;font-weight:600}
+.cvsb{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#f1f7ec;border:1px solid #cfe3c2;border-radius:12px;padding:8px 12px}.cvsbn{display:flex;flex-direction:column;min-width:0}.cvsbn small{font-size:14px;color:var(--mut)}.cvsb0{display:flex;flex-direction:column;gap:6px;width:100%}.cvsl{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}.cvsj{text-align:left}
