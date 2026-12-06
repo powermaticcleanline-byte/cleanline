@@ -2244,7 +2244,7 @@ function cvStart(d,tm,anchor,pre){if(!cvCanAp())return;if(d<today())return toast
   if(innerWidth>1100&&document.getElementById('cvw')){CV.qc.dock=1;cvFlClose();if(S.cvBk){nfRead();S.cvBk=0}if(cvPnMin())cvPnSet(false);CV.pr=()=>cvQcPop(null);CV.pr.k='qc';S.f.qsel=d;render();document.getElementById('cvqt')?.focus();return} /* แก้นัด / ตัวเลือกเพิ่มเติม: ฟอร์มเต็มในแผงขวา */
   cvQcPop(anchor)}
 function cvTpick(noSv){const o=CV.qc,T=cvT(),TY=cvTY();const sv={id:'sv',n:'สำรวจโซลาร์ (จองคิว)',c:CV_SV,g:'sol'};const cur=o.ty==='sv'?sv:TY[o.ty];const open=CV.tpo,q=CV.tpq.trim();
-  const list=[...(o.id||noSv?[]:[sv]),...T.types].filter(x=>!q||x.n.toLowerCase().includes(q.toLowerCase()));const cc=cur?CV_GCC[o.c||cur.c]:'#d0d5dd';
+  const ins={id:'ins',n:'ติดตั้งโซลาร์ (จองคิว)',c:'2',g:'sol'};const list=[...(o.id||noSv?[]:[sv]),...(o.id||noSv||!cvCanIns()?[]:[ins]),...T.types].filter(x=>!q||x.n.toLowerCase().includes(q.toLowerCase()));const cc=cur?CV_GCC[o.c||cur.c]:'#d0d5dd';
   const groups=[{id:'sol',n:'โซลาร์'},...T.groups,{id:'_x',n:'ไม่มีหมวด'}];
   return `<div class="cvtp"><button class="cvtpb" data-cvtpo aria-expanded="${!!open}" aria-haspopup="listbox"><i style="background:${cc}"></i><span>${cur?esc(cur.n):'เลือกประเภท'}</span><em>▾</em></button>
    ${open?`<div class="cvtpl" role="listbox"><input class="cvtps" id="cvtps" placeholder="${cvCanTy()?'พิมพ์ค้นหา หรือพิมพ์ชื่อประเภทใหม่':'พิมพ์ค้นหา'}" value="${esc(CV.tpq)}" autocomplete="off" autofocus>${groups.map(g=>{const L=list.filter(x=>g.id==='_x'?!['sol',...T.groups.map(z=>z.id)].includes(x.g):x.g===g.id);return L.length?`<div class="cvtpg">${esc(g.n)}</div>`+L.map(x=>`<button class="cvtpi ${o.ty===x.id?'on':''}" role="option" data-cvtpk="${esc(x.id)}"><i style="background:${CV_GCC[x.c]||'#999'}"></i>${esc(x.n)}</button>`).join(''):''}).join('')}${q&&cvCanTy()&&!T.types.some(x=>x.n===q)?`<button class="cvtpi add" data-cvtpn>+ เพิ่ม “${esc(q)}” เป็นประเภทใหม่</button>`:''}${!list.length&&!(q&&cvCanTy())?'<p class="cvnote">ไม่พบประเภท</p>':''}</div>`:''}</div>
@@ -2253,7 +2253,7 @@ function cvGq(anchor){const q=CV.qc,times=[];for(let h=7;h<=20;h++)['00','30'].f
   const row=(ic,body,lab)=>`<div class="gkr"><span class="gki" title="${lab}">${svg(ic,'currentColor',1.9)}</span><div class="gkb">${body}</div></div>`;
   cvOpen(`<div class="gkh"><span class="gkg" aria-hidden="true"></span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>
    <input class="gkt" id="cvqt" placeholder="เพิ่มชื่อนัด" value="${esc(q.title)}" aria-label="ชื่อนัด" ${CV.tpo?'':'autofocus'}>
-   <div class="gktab" role="group" aria-label="ชนิด"><button class="on" aria-pressed="true">นัด</button>${cvCanBk()?`<button data-cvbk="${q.d}" data-cvbkt="${esc(q.t1)}" aria-pressed="false">จองคิวสำรวจโซลาร์</button>`:''}</div>
+   <div class="gktab" role="group" aria-label="ชนิด"><button class="on" aria-pressed="true">นัด</button>${cvCanBk()?`<button data-cvbk="${q.d}" data-cvbkt="${esc(q.t1)}" aria-pressed="false">จองคิวสำรวจโซลาร์</button>`:''}${cvCanIns()?`<button data-cvins="${q.d}" aria-pressed="false">จองคิวติดตั้งโซลาร์</button>`:''}</div>
    ${row('clock',`<div class="gkd"><b>วัน${TD[dd.getDay()]} ${fd(q.d)}</b>${q.allday?(q.end&&q.end>q.d?' – '+fd(q.end):''):''}</div><div class="gktm">${q.allday?`<label class="gkx">ถึงวันที่ <input type="date" id="cvqend" value="${esc(q.end||q.d)}" min="${esc(q.d)}"></label>`:`<select id="cvqt1" aria-label="เวลาเริ่ม">${times.map(t=>`<option ${t===q.t1?'selected':''}>${t}</option>`).join('')}</select><span>–</span><select id="cvqt2" aria-label="เวลาจบ">${times.map(t=>`<option ${t===q.t2?'selected':''}>${t}</option>`).join('')}</select>`}<label class="gkx"><input type="checkbox" id="cvqad" ${q.allday?'checked':''}>ทั้งวัน</label></div>`,'วันเวลา')}
    ${row('users',cvPick(q.who,q.d,q.allday?'':q.t1,q.allday?'':q.t2,'','data-cvpp'),'คนไป')}
    ${row('pin',`<input class="gkin" id="cvqpl" value="${esc(q.place)}" placeholder="เพิ่มสถานที่ / ลูกค้า" aria-label="สถานที่">`,'สถานที่')}
@@ -2262,7 +2262,7 @@ function cvGq(anchor){const q=CV.qc,times=[];for(let h=7;h<=20;h++)['00','30'].f
    ${row('cal',`<label class="gkx gkgs"><input type="checkbox" id="cvqgs" ${q.gs?'checked':''} ${cvCfg().on?'':'disabled'}><span><b>Tasks EN Team</b><small>${cvCfg().on?'ส่งขึ้นปฏิทิน Google ของทีม':'ยังไม่เปิดส่งขึ้น Google'}</small></span></label>`,'ปฏิทิน')}
    <p class="cvqerr" id="cvqerr" role="alert"></p>
    <div class="gkf"><button class="gkmore" data-cvmore>ตัวเลือกเพิ่มเติม</button><button class="btn pri gksave" data-cvsave>บันทึก</button></div>`,anchor,'float gk')}
-function cvQcPop(anchor){if(!CV.qc)return;if(cvFlOk()&&!CV.qc.dock){cvGq(anchor);return}CV.pr=()=>cvQcPop(null);CV.pr.k='qc';const q=CV.qc,c=cvCap(q.d);const times=[];for(let h=7;h<=20;h++)['00','30'].forEach(x=>times.push(String(h).padStart(2,'0')+':'+x));
+function cvQcPop(anchor){if(!CV.qc)return;if(CV.qc.ty==='ins'){const d=CV.qc.d;CV.qc=null;CV.tpo=null;cvInsOpen(d,anchor);return}if(cvFlOk()&&!CV.qc.dock){cvGq(anchor);return}CV.pr=()=>cvQcPop(null);CV.pr.k='qc';const q=CV.qc,c=cvCap(q.d);const times=[];for(let h=7;h<=20;h++)['00','30'].forEach(x=>times.push(String(h).padStart(2,'0')+':'+x));
   const ppl=cvPeople().map(p=>p.n);
   cvOpen(`<div class="cvph"><b class="cvpt">${q.id?'แก้ไขคิว':'สร้างนัด'}</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>
    ${cvTpick()}
@@ -3248,3 +3248,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pillf]');i
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-csel]');if(!a||e.ctrlKey||e.metaKey||window.innerWidth<=1100)return;e.preventDefault();S.f.csel=a.dataset.csel;render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bkgo]');if(!b)return;e.preventDefault();S.f.bk=b.dataset.bkgo;render();requestAnimationFrame(()=>document.querySelector('.bkc')?.scrollIntoView({behavior:'smooth',block:'start'}))});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-wkd]');if(a)S.f.qsel=a.dataset.wkd},true);
+
+/* ===== จองคิวติดตั้งโซลาร์จากปฏิทิน (ผู้ใช้ 6 ธ.ค. 23:54) · บันทึกแบบเดียวกับปุ่ม "จองคิวติดตั้ง" ที่หน้างาน (bookins) ===== */
+const cvCanIns=()=>['admin','sysadmin'].includes(S.me&&S.me.role);
+function cvInsJobs(){return Object.values(S.jobs).filter(j=>j.status==='active'&&!j.trashedAt&&(j.stage===ST.INSREQ||j.stage===ST.OFFER)).sort((a,b)=>(b.stage-a.stage)||String(a.wantInstallDate||'9').localeCompare(String(b.wantInstallDate||'9'))||(a.stageSince||0)-(b.stageSince||0))}
+function cvInsOpen(d,anchor){CV.ins={d:d||today(),e:'',jid:'',q:'',t:''};cvInsPop(anchor)}
+function cvInsList(){const o=CV.ins,q=o.q.trim().toLowerCase();
+  const L=cvInsJobs().filter(j=>!q||[j.title,j.jobNo,cOf(j).name,cOf(j).phone,sOf(j).label].join(' ').toLowerCase().includes(q));
+  if(!cvInsJobs().length)return '<p class="cvnote">ไม่มีงานที่รอจองคิวติดตั้ง (ต้องสำรวจและส่งแบบให้เซลส์แล้ว)</p>';
+  if(!L.length)return '<p class="cvnote">ไม่พบงาน</p>';
+  return L.map(j=>`<button type="button" class="cvtpi cvij ${o.jid===j.id?'on':''}" data-cvinsj="${esc(j.id)}" aria-pressed="${o.jid===j.id}"><span class="cvljt"><b>${esc(j.title||cOf(j).name||'ไม่มีชื่อไซต์')}</b><small>${esc([j.jobNo,j.proposedKw?j.proposedKw+' kW':'',j.agreedDate?'ตกลง '+fd(j.agreedDate):'',j.wantInstallDate?'สะดวก '+fd(j.wantInstallDate):''].filter(Boolean).join(' · '))}</small>${j.stage===ST.OFFER?'<small class="cvio">ยังไม่กดลูกค้าตกลง · จองแล้วจะบันทึกว่าลูกค้าตกลงให้</small>':''}</span></button>`).join('')}
+function cvInsPop(anchor){const o=CV.ins;if(!o)return;CV.pr=()=>cvInsPop(null);CV.pr.k='ins';
+  const busy=installsOn(o.d,o.jid);const fl=cvFlOk();
+  cvOpen(`${fl?'<div class="gkh"><span class="gkg" aria-hidden="true"></span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>':`<div class="cvph"><b class="cvpt">จองคิวติดตั้งโซลาร์</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>`}
+   ${fl?`<div class="gktab" role="group" aria-label="ชนิด"><button data-cvinsback aria-pressed="false">นัด</button>${cvCanBk()?`<button data-cvbk="${o.d}" aria-pressed="false">จองคิวสำรวจโซลาร์</button>`:''}<button class="on" aria-pressed="true">จองคิวติดตั้งโซลาร์</button></div>`:''}
+   <div class="cvqrow cvid"><label>วันเริ่มติดตั้ง <input type="date" id="cvins-d" value="${esc(o.d)}" min="${today()}"></label><label>ถึงวันที่ <input type="date" id="cvins-e" value="${esc(o.e||'')}" min="${esc(o.d)}"></label></div>
+   <p class="cvnote cvib ${busy.length?'warn':''}">${busy.length?`วันนั้นมีงานติดตั้งแล้ว ${busy.length} งาน: ${busy.map(x=>esc(x.title||'')).join(' · ')}`:'วันนั้นยังไม่มีงานติดตั้ง'}</p>
+   <input class="cvqin" id="cvinsq" placeholder="ค้นหางานที่รอจองคิวติดตั้ง" value="${esc(o.q)}" autocomplete="off" aria-label="ค้นหางาน">
+   <div class="cvlj cvil" id="cvinsl" role="group" aria-label="งานที่รอจองคิวติดตั้ง">${cvInsList()}</div>
+   <label class="cvqrow cvit">ผู้รับเหมา <input id="cvins-t" value="${esc(o.t)}" placeholder="ชื่อผู้รับเหมา / ทีมช่าง"></label>
+   <p class="cvqerr" id="cvinserr" role="alert"></p>
+   <div class="cvmf">${o.jid?`<a class="btn sm" href="#job-${esc(o.jid)}">เปิดหน้างาน</a>`:''}<button class="btn sm pri" data-cvinssave>จองคิวติดตั้ง</button></div>`,anchor,fl?'float gk':'')}
+function cvInsRead(){const o=CV.ins;if(!o)return;const v=id=>{const el=document.getElementById(id);return el?el.value:null};const d=v('cvins-d'),e=v('cvins-e'),t=v('cvins-t');if(d!=null)o.d=d;if(e!=null)o.e=e;if(t!=null)o.t=t}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-cvins],[data-cvinsj],[data-cvinssave],[data-cvinsback]');if(!t)return;const d=t.dataset;e.stopPropagation();e.preventDefault();
+  if(d.cvins){CV.qc=null;CV.tpo=null;cvInsOpen(d.cvins,null);return}
+  if(!CV.ins)return;
+  if('cvinsback' in d){const dd=CV.ins.d;CV.ins=null;cvStart(dd,'10:00',null);return}
+  if(d.cvinsj){cvInsRead();const j=S.jobs[d.cvinsj];CV.ins.jid=d.cvinsj;if(j&&!CV.ins.t)CV.ins.t=j.installTeam||'';cvInsPop(null);return}
+  if('cvinssave' in d){cvInsRead();const o=CV.ins,E=document.getElementById('cvinserr'),err=m=>{if(E)E.textContent=m};
+    const j=S.jobs[o.jid];if(!j)return err('เลือกงานก่อน');if(!o.d)return err('เลือกวันเริ่มติดตั้งก่อน');if(o.d<today())return err('วันที่ผ่านไปแล้ว');
+    let e2=o.e;if(e2&&e2<o.d)return err('วันสุดท้ายต้องไม่ก่อนวันเริ่มติดตั้ง');if(e2===o.d)e2='';
+    if(j.status!=='active'||(j.stage!==ST.INSREQ&&j.stage!==ST.OFFER))return err('งานนี้ไม่ได้อยู่ขั้นรอจองคิวติดตั้งแล้ว');const fr=j.stage,ag=fr===ST.OFFER;
+    const lb=e2?`${fd(o.d)} – ${fd(e2)}`:fd(o.d),tm=String(o.t||'').trim();t.disabled=true;
+    try{await pushHist(j,ev('handoff',`${ag?'ลูกค้าตกลง · ':''}จองคิวติดตั้ง ${lb}${tm?' · ผู้รับเหมา '+tm:''} (จากปฏิทิน)`,{from:fr,to:ST.INSTALL}),{...(ag&&!j.agreedDate?{agreedDate:today()}:{}),...(ag?{lostReason:''}:{}),installDate:o.d,installEnd:e2,...(tm?{installTeam:tm}:{}),stage:ST.INSTALL,stageSince:Date.now()});
+      CV.ins=null;cvClose();S.f.qsel=o.d;CV.newId='job:'+j.id+':i';toast('จองคิวติดตั้ง '+(j.title||'')+' '+lb+' แล้ว');render()}
+    catch(x){t.disabled=false;err('บันทึกไม่สำเร็จ ลองอีกครั้ง')}}
+},true);
+document.addEventListener('input',e=>{if(!CV.ins)return;if(e.target.id==='cvinsq'){CV.ins.q=e.target.value;const L=document.getElementById('cvinsl');if(L)L.innerHTML=cvInsList()}
+  if(e.target.id==='cvins-d'){cvInsRead();if(CV.ins.e&&CV.ins.e<CV.ins.d)CV.ins.e='';cvInsPop(null)}});

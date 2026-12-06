@@ -2612,3 +2612,10 @@ main#app:focus{outline:none}
 
 .lnc{display:flex;flex-direction:column;gap:12px}.lnol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}.lncode{font:700 32px/1.2 ui-monospace,monospace;letter-spacing:.2em;padding:12px;border-radius:14px;background:#eef6ea;color:#1f4d0f;text-align:center;max-width:320px}
 .invq{font-size:14px;color:var(--mut,#5f6368)}
+/* จองคิวติดตั้งโซลาร์จากปฏิทิน (6 ธ.ค.) */
+.cvid{display:flex;gap:12px;flex-wrap:wrap}.cvid label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#606f85}.cvid input{font:inherit;font-size:15px;min-height:40px;border:1px solid #dfe2e6;border-radius:10px;padding:0 10px;color:#16171d}
+.cvib{margin:4px 0 8px;font-size:14px}.cvib.warn{color:#8a4b00}
+.cvil{max-height:260px;overflow:auto;display:grid;gap:4px;margin:6px 0 10px}.cvij{text-align:left;width:100%}.cvij.on{background:#edf6e1;box-shadow:inset 0 0 0 2px #458c10}
+.cvit{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#606f85}.cvit input{font:inherit;font-size:15px;min-height:40px;border:1px solid #dfe2e6;border-radius:10px;padding:0 10px;color:#16171d}
+.cvid label{flex:1;min-width:140px;text-align:left}.cvid input{width:100%}.cvib{text-align:left}.cvit{align-items:stretch;text-align:left}.cvit input{width:100%;box-sizing:border-box}
+.cvij .cvio{display:block;color:#b54708;font-weight:600}
