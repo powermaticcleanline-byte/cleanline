@@ -214,6 +214,10 @@ img.av.hav{border-radius:50%;display:block}
 .nst button small{font-size:12px;font-weight:500;line-height:1.2;text-align:center}
 .nst button.ok span{background:var(--okBg);color:var(--ok)}.nst button.on span{background:var(--acc);color:#fff;box-shadow:0 0 0 4px var(--accBg)}.nst button.on{color:var(--ink)}.nst button.on small{font-weight:600}
 .nsp{font-size:20px;font-weight:600;margin:0 2px 8px}
+.kwover{background:#fdecea;color:#a3271b;border-radius:14px;padding:12px;margin:8px 0;display:grid;gap:8px;font-size:14px}.kwover[hidden],.nsmiss[hidden]{display:none}.kwover>b{display:flex;gap:8px;align-items:flex-start;font-weight:600}.kwover svg{width:17px;height:17px;flex:none;margin-top:2px}.kwover .fld{color:var(--tx,#1b1b1f)}
+.lnbox{display:grid;gap:8px;padding:12px}.lnbox p{margin:0;font-size:14px}.lncode{font:700 32px/1.2 ui-monospace,monospace;letter-spacing:.2em;text-align:center;padding:12px;border-radius:14px;background:#eef6ea;color:#1f4d0f}
+.spt .pill.v{color:#5b3fd6}.spt .pill.g{color:#15803d}
+.nssv{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin:-8px 4px 8px;font-size:14px;color:var(--mut)}.nssv svg{width:15px;height:15px}
 .nsmiss{display:flex;gap:8px;align-items:flex-start;background:var(--warnSoft);color:var(--warn);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:500;margin-bottom:8px}.nsmiss svg{width:17px;height:17px;flex:none;margin-top:2px}
 .nsbig{font-size:24px;font-weight:600}
 .nsstart{background:linear-gradient(160deg,#ecf6df,#f6fbef)}.nsstart b{font-size:16px;font-weight:600}.nsstart ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.nsstart li{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--ink2)}.nsstart li svg{color:var(--accTx);width:18px;height:18px}
@@ -715,7 +719,7 @@ html.framed #hmini{position:absolute}
 .upd div{flex:1;min-width:0}.upd b{display:block;font-size:14px;font-weight:600;word-break:break-word}.upd small{display:block;font-size:12px;color:var(--mut)}.upd .lk{min-height:36px}
 .slw{box-shadow:inset 0 0 0 1.5px #fbd9b5,var(--sh)}.pill.o{background:var(--warnBg);color:var(--warn)}
 .upslh .lsh b{display:flex;align-items:center;gap:8px}.upslh .lsh svg{width:18px;height:18px;color:var(--warn)}
-@media(prefers-reduced-motion:reduce){.mrig,.mrig *,.mhearts i,.hm.intro>*,#dayl .dlb{animation:none}.hring .fl,#hmini,.jsw .jr{transition-duration:0s}}
+@media(prefers-reduced-motion:reduce){.mrig .all,.mrig .lv,.mrig,.mrig *,.mhearts i,.hm.intro>*,#dayl .dlb{animation:none}.hring .fl,#hmini,.jsw .jr{transition-duration:0s}}
 .lrf{margin-top:4px}.lrh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lrh em{font-style:normal;font-size:13px}.lrh .ok{color:var(--accTx)}.lrh .wn{color:#a34b08}
 .lrr{display:grid;grid-template-columns:1fr 76px 32px;gap:8px;align-items:center;margin-top:8px}
 .lrr select,.lrr input{height:44px;border:1px solid #80858f;border-radius:12px;background:#fff;font:inherit;font-size:16px;padding:0 10px;min-width:0;width:100%}
@@ -1276,6 +1280,22 @@ function viewService(){
    <div class="sec">ครบตรวจเช็กใน 30 วัน<span class="cnt">${pm.length}</span></div>${pm.length?`<section class="ls">${pm.map(pmRow).join('')}</section>`:emptyBox('ไม่มีไซต์ครบกำหนด','','today')}
    ${recent.length?`<div class="sec">บันทึกล่าสุด</div><section class="ls">${recent.map(x=>{const s=c.sites[x.siteId]||{};return `<div class="rcr"><span class="pill ${x.type==='CM'?'r':'g'}">${x.type==='CM'?'ซ่อม':'PM'}</span><div class="jrm"><b>${esc(s.label||'')}</b><small>${fdt(x.closedAt||x.createdAt)} · ${esc(x.by||'')}${x.action?' · '+esc(x.action):x.checklist?` · ${x.checklist.length}/${PM_CHK.length} รายการ`:''}</small></div></div>`}).join('')}</section>`:''}</main>`;
 }
+/* 1.2.18 แจ้งเตือนทาง LINE: ขอรหัส 6 หลัก → ส่งในแชต LINE OA → ตัวกลางผูกบัญชี */
+function lineCard(u){
+  if(u.lineReady===undefined){if(!S.lineAsk){S.lineAsk=1;lineMe().then(x=>{if(x.lineReady!==undefined)render()})}return ''}
+  const c=S.lineCode&&S.lineCode.exp>Date.now()?S.lineCode:null;
+  if(!u.lineReady)return `<div class="megrp"><h3>แจ้งเตือนทาง LINE</h3><div class="melist"><div class="merow"><span class="mi">${ic('bell')}</span><span class="mt">ยังไม่เปิดใช้<small>เจ้าของระบบยังไม่ได้ตั้งค่า LINE</small></span></div></div></div>`;
+  if(u.line)return `<div class="megrp"><h3>แจ้งเตือนทาง LINE</h3><div class="melist"><div class="merow"><span class="mi st-on">${ic('bell')}</span><span class="mt">เชื่อมแล้ว<small>เด้งเตือนใน LINE เมื่อได้ใบงานใหม่และมีข้อความในงาน</small></span><button type="button" class="btn sm" data-lineoff>เลิกเชื่อม</button></div></div></div>`;
+  if(c){const oa=String(c.oa||'');return `<div class="megrp"><h3>แจ้งเตือนทาง LINE</h3><div class="melist lnbox"><p>1. ${oa?`เพิ่มเพื่อน <b>${esc(oa)}</b>`:'เปิดแชต LINE ของ CLEANLINE'}</p>
+    ${oa?`<a class="btn grn" href="https://line.me/R/ti/p/${encodeURIComponent(oa)}" target="_blank" rel="noopener">${ic('ne')}เปิด LINE</a>`:''}
+    <p>2. ส่งรหัสนี้ในแชต (ใช้ได้ 10 นาที)</p><div class="lncode" aria-label="รหัส ${esc(c.code)}">${esc(c.code)}</div>
+    <button type="button" class="btn" data-copytxt="${esc(c.code)}">${ic('copy')}คัดลอกรหัส</button><button type="button" class="btn pri" data-linechk>${ic('check')}ส่งแล้ว ตรวจอีกครั้ง</button></div></div>`}
+  return `<div class="megrp"><h3>แจ้งเตือนทาง LINE</h3><div class="melist"><button type="button" class="merow" data-lineon><span class="mi">${ic('bell')}</span><span class="mt">เชื่อม LINE<small>เด้งเตือนในมือถือแม้ปิดแอป เมื่อได้ใบงานใหม่และมีข้อความในงาน</small></span><span class="chev" aria-hidden="true"></span></button></div></div>`;
+}
+async function lineMe(){try{const r=await S.api.db.call('me');const u=me();if(r&&r.me&&'lineReady' in r.me){u.line=!!r.me.line;u.lineReady=!!r.me.lineReady}return u}catch(e){return me()}}
+async function lineOn(){try{const r=await S.api.db.call('lineCode');if(r.off){me().lineReady=false;render();return}S.lineCode=r;render();clearInterval(S.lineT);
+  S.lineT=setInterval(async()=>{if(!S.lineCode||S.lineCode.exp<Date.now()){clearInterval(S.lineT);S.lineCode=null;render();return}const u=await lineMe();if(u.line){clearInterval(S.lineT);S.lineCode=null;render();toast('เชื่อม LINE แล้ว')}},5000)}
+  catch(e){toast(/ไม่รู้จักคำสั่ง/.test(e&&e.message||'')?'ตัวกลางยังเป็นรุ่นเก่า ต้องอัปเดต Code.gs 1.2.18':'ขอรหัสไม่สำเร็จ ลองอีกครั้ง')}}
 function viewMe(){
   const u=me(),J=S.api.listAllJobs(),ym=today().slice(0,7);
   const inM=ms=>{if(!ms)return false;const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===ym};
@@ -1290,6 +1310,7 @@ function viewMe(){
    <div class="mestat"><div><b>${mine}</b><small>งานที่ถืออยู่</small></div><div><b>${svN}</b><small>สำรวจเดือนนี้</small></div><div><b>${insN}</b><small>ติดตั้งเดือนนี้</small></div></div>
    ${S.pending.length?`<div class="mestat one"><div><b>${S.pending.length}</b><small>รายการรอส่ง</small></div></div>`:''}
    <div class="megrp"><h3>บัญชี</h3><div class="melist">${R('data-pfopen','users','แก้ไขโปรไฟล์','ชื่อที่แสดง · รูป')}<div class="merow"><span class="mi st-${k}">${ic('cloud')}</span><span class="mt">สถานะ<small>${v}</small></span><span class="ok ${k}"><i></i>${t}</span></div>${ph?`<div class="merow"><span class="mi">${ic('phone')}</span><span class="mt">เบอร์โทร<small>${esc(ph)}</small></span></div>`:''}</div></div>
+   ${lineCard(u)}
    <div class="megrp"><div class="melist">${R('data-signout','out','ออกจากระบบ','','','out')}</div></div>
    <p class="meft">CLEANLINE Man</p></main>
    ${S.pfOpen?`<div class="ov"><button type="button" class="pfbd" data-pfclose aria-label="ปิด"></button><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pfT"><div class="grab"></div><h3 id="pfT">แก้ไขโปรไฟล์</h3>
@@ -1433,9 +1454,10 @@ const MAX_PROPS=3;
 const panelProduct=()=>S.api.listProducts().find(p=>p.category==='SOLAR PANEL')||{model:'SPDG625-N132R12',brand:'SUNPRO',watt:625};
 const kwpOf=n=>{const w=+panelProduct().watt||625;return n>0?Math.round(n*w/10)/100:0};
 function invFor(phase,sys){return S.api.listProducts().filter(p=>p.category==='INVERTER'&&(!phase||String(p.phase)===String(phase))&&(!sys||p.type===sys))}
+const overOf=p=>{const kw=+kwOf(p)||0,kp=kwpOf(+p.panelQty||0);return kw&&kp>kw*1.5?Math.round(kp/kw*100):0};
 function kwOf(p){const x=S.api.listProducts().find(q=>q.category==='INVERTER'&&q.model===p.proposedModel);return x?Math.round((+x.kw||0)*(+p.inverterQty||1)*100)/100:''}
 function propFromJob(x){return {systemType:x.systemType||'',proposedModel:x.proposedModel||'',inverterQty:x.inverterQty??1,batteryModel:x.batteryModel||'',batteryQty:x.batteryQty??'',
-  panelQty:x.panelQty??'',proposedKw:x.proposedKw??'',optBirdNet:!!x.options?.birdNet,optAts:!!x.options?.ats}}
+  panelQty:x.panelQty??'',proposedKw:x.proposedKw??'',optBirdNet:!!x.options?.birdNet,optAts:!!x.options?.ats,overReason:x.overReason||''}}
 function propsOf(j){
   if(Array.isArray(j.proposals)&&j.proposals.length)return j.proposals.map(propFromJob);
   return [{systemType:j.request?.systemType||'',proposedModel:j.proposedModel||'',inverterQty:j.inverterQty??1,batteryModel:j.proposedBatteryModel||'',batteryQty:j.proposedBatteryQty??'',
@@ -1448,6 +1470,7 @@ function fixProps(d){
     if(p.systemType==='On Grid'&&p.batteryModel){p.batteryModel='';p.batteryQty=''}});
   return cleared;
 }
+const overHead=p=>{const r=overOf(p);return r?`แผง ${kwpOf(+p.panelQty||0)} kWp = ${r}% ของอินเวอร์เตอร์ ${kwOf(p)} kW (เกิน 150%) · ลดแผงหรือเพิ่มอินเวอร์เตอร์`:''};
 function eqBlock(d,req){
   const P=S.api.listProducts(),pp=panelProduct(),i=Math.min(d.pi||0,d.props.length-1),p=d.props[i],b=`props.${i}.`;
   if(d.request.systemType)d.props[0].systemType=d.request.systemType;
@@ -1455,7 +1478,7 @@ function eqBlock(d,req){
   const bat=P.filter(x=>x.category==='BATTERY').map(x=>[x.model,`${x.model} · ${x.kwh} kWh`]);
   const n=+p.panelQty||0;
   const flt=[d.site.phase?d.site.phase+' เฟส':'',p.systemType].filter(Boolean).join(' · ');
-  return `<div class="ptabs" role="tablist">${d.props.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="${k===i?'on':''}" data-prop="${k}">แบบที่ ${k+1}${k===0?' (หลัก)':''}</button>`).join('')}
+  return `<div class="ptabs"><div role="tablist" aria-label="แบบที่เสนอ" style="display:contents">${d.props.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="${k===i?'on':''}" data-prop="${k}">แบบที่ ${k+1}${k===0?' (หลัก)':''}</button>`).join('')}</div>
      ${d.props.length<MAX_PROPS?`<button class="add" data-propadd>+ เพิ่มแบบ</button>`:''}</div>
    ${i===0?`<div class="sysline">${ic('bolt')}<span>ระบบ <b>${esc(p.systemType||'ยังไม่เลือก')}</b> · ${req?'ตามที่ลูกค้าสนใจ (แก้ได้ที่ขั้นกรอกข้อมูลใบงาน)':'ตามที่เลือกในหัวข้อความต้องการของลูกค้า'}</span></div>`
      :fld(b+'systemType','ระบบของแบบนี้','radio',['On Grid','Hybrid'],req,'',p.systemType)}
@@ -1469,7 +1492,9 @@ function eqBlock(d,req){
       ${p.systemType==='Hybrid'?`<div class="crow"><span class="ki ki-v">${ic('bat')}</span><div class="cm"><small>แบตเตอรี่</small><b>${bat?esc(bat.model):'ไม่มีแบตเตอรี่'}</b>${bat?`<em>รวม ${Math.round(bat.kwh*(+p.batteryQty||1)*10)/10} kWh</em>`:''}</div>${bat?qs(b+'batteryQty',p.batteryQty||1,1):''}</div>
        <div class="ccs">${chip(b+'batteryModel','','ไม่มี',!p.batteryModel)}${bats.map(x=>chip(b+'batteryModel',x.model,x.model.replace('CBL0','CBL0')+' · '+x.kwh+'kWh',x.model===p.batteryModel)).join('')}</div>`:''}
       <div class="crow"><span class="ki ki-g">${ic('sun')}</span><div class="cm"><small>แผงโซลาร์</small><b>${esc((pp.brand||'')+' '+(pp.watt||625)+' W')}</b><em id="kwphint">${n?'รวม '+kwpOf(n)+' kWp':'ใส่จำนวนแผง'}</em></div>${qs(b+'panelQty',p.panelQty,0)}</div>
-      <div class="ctot" id="kwline"><span>ขนาดระบบ</span><b>${kwOf(p)?kwOf(p)+' kW':'—'}</b></div></div>`})()}
+      <div class="ctot" id="kwline"><span>ขนาดระบบ</span><b>${kwOf(p)?kwOf(p)+' kW':'—'}</b></div></div>
+     <div class="kwover" id="kwover" role="status" ${overOf(p)?'':'hidden'}><b>${ic('doc')}<span id="kwovt">${overHead(p)}</span></b>
+      <label class="fld" for="f-${b.replace(/\./g,'-')}overReason">ถ้าจะใช้แบบนี้ ใส่เหตุผล<input id="f-${b.replace(/\./g,'-')}overReason" data-f="${b}overReason" value="${esc(p.overReason||'')}" placeholder="เช่น ลูกค้าจะเพิ่มอินเวอร์เตอร์ปีหน้า"></label></div>`})()}
    <fieldset class="fs"><legend>ออปชันเสริม</legend><div class="pills">${fld(b+'optBirdNet','ตาข่ายกันนก','check',null,0,'',p.optBirdNet)}${fld(b+'optAts','ATS','check',null,0,'',p.optAts)}</div></fieldset>
    ${i>0?`<button class="btn red" style="width:100%;margin-bottom:8px" data-propdel="${i}">${ic('trash')}ลบแบบที่ ${i+1}</button>`:''}`;
 }
@@ -1477,7 +1502,7 @@ function eqPatch(d){
   const num=v=>v===''||v==null?'':Number(v);const pm=panelProduct().model;
   const proposals=d.props.map((p,k)=>{const pq=num(p.panelQty);return {label:'แบบที่ '+(k+1),systemType:p.systemType||'',proposedKw:kwOf(p),proposedModel:p.proposedModel||'',inverterQty:num(p.inverterQty)||1,
     batteryModel:p.systemType==='Hybrid'?p.batteryModel||'':'',batteryQty:p.systemType==='Hybrid'&&p.batteryModel?num(p.batteryQty)||1:'',
-    panelModel:pq?pm:'',panelQty:pq,kwp:pq?kwpOf(pq):'',options:{birdNet:!!p.optBirdNet,ats:!!p.optAts}}});
+    panelModel:pq?pm:'',panelQty:pq,kwp:pq?kwpOf(pq):'',options:{birdNet:!!p.optBirdNet,ats:!!p.optAts},...(overOf(p)?{overReason:String(p.overReason||'').trim()}:{})}});
   const a=proposals[0];
   return {proposals,proposedKw:a.proposedKw,proposedModel:a.proposedModel,inverterQty:a.inverterQty,proposedBatteryModel:a.batteryModel,proposedBatteryQty:a.batteryQty,
     proposedPanelModel:a.panelModel,proposedPanelQty:a.panelQty,proposedKwp:a.kwp,proposedOptions:a.options,
@@ -1680,7 +1705,8 @@ function viewIc(id){
   const head=`<div class="nsh"><h1>${esc(j.title||s.label||'')}</h1><div class="nsm">${esc(s.address||'')}</div>
     <div class="nsa"><button class="rb" data-map="${esc(j.id)}" aria-label="นำทาง" ${mapUrl(j)?'':'disabled'}>${ic('nav')}</button><button class="rb" data-tel="${esc(j.id)}" aria-label="โทรลูกค้า" ${telOf(j)?'':'disabled'}>${ic('phone')}</button><button class="lk" data-go="#job-${esc(j.id)}">รายละเอียดงาน</button></div></div>`+reqAlerts(j.id);
   if(done)return topBar('ใบงานติดตั้ง',{back:true})+`<div class="glow"></div><main class="wrap">${head}${icSummary(j)}</main>`;
-  if(!icCan(j))return topBar('ใบงานติดตั้ง',{back:true})+`<div class="glow"></div><main class="wrap ${canTake(j)?'hasbar':''}">${head}${canTake(j)?`<div class="take"><b>งานนี้ของ ${esc(assignee(j)||'ยังไม่ระบุ')}</b><p>กดรับงานต่อแล้วปิดงานแทนได้ทันที</p></div>`:emptyBox('ดูอย่างเดียว','','doc')}</main>${canTake(j)?`<div class="abar"><div class="in"><button class="btn blu" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ</button></div></div>`:''}`;
+  if(!icCan(j)){const tk=canTake(j)&&j.stage===ST.COMM;if(j.stage!==ST.COMM&&j.status==='active')return topBar('ใบงานติดตั้ง',{back:true})+`<div class="glow"></div><main class="wrap">${head}${emptyBox('ยังเปิดใบงานติดตั้งไม่ได้','<p class="hint" style="margin:4px 0 0">เปิดได้เมื่องานถึงขั้นกำลังติดตั้ง</p>','doc')}</main>`;
+  return topBar('ใบงานติดตั้ง',{back:true})+`<div class="glow"></div><main class="wrap ${tk?'hasbar':''}">${head}${tk?`<div class="take"><b>งานนี้ของ ${esc(assignee(j)||'ยังไม่ระบุ')}</b><p>กดรับงานต่อแล้วปิดงานแทนได้ทันที</p></div>`:emptyBox('ดูอย่างเดียว','','doc')}</main>${tk?`<div class="abar"><div class="in"><button class="btn blu" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ</button></div></div>`:''}`}
   icRestore(j);const d=icDraft(j),P=S.api.listProducts(),ph=String(s.phase||''),invs=P.filter(p=>p.category==='INVERTER'&&(!ph||String(p.phase)===ph)).sort((a,b)=>a.kw-b.kw),inv=P.find(p=>p.model===d.model);
   if(inv&&!d.meter&&inv.meters&&!String(inv.meters).includes(','))d.meter=String(inv.meters).trim();
   const bats=P.filter(p=>p.category==='BATTERY'),m=icMissing(j),chip=(k,v,t)=>`<button class="cc2 ${String(d[k])===String(v)?'on':''}" data-icset="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
@@ -1701,7 +1727,7 @@ function viewIc(id){
    ${inv&&inv.type==='Hybrid'?`<section class="card"><h2>${ic('bat')}แบตเตอรี่</h2><div class="ccs2">${chip('batteryModel','','ไม่มี')}${bats.map(p=>chip('batteryModel',p.model,p.model+' · '+p.kwh+' kWh')).join('')}</div>${d.batteryModel?inp('batterySn','S/N แบตเตอรี่','สแกนหรือพิมพ์',1):''}</section>`:''}
    <section class="card"><h2>${ic('sun')}แผงและระบบ</h2>
     <div class="tst"><span>จำนวนแผง ${esc((panelProduct().watt||625)+' W')}</span><div class="qs"><button type="button" data-icstep="-1">−</button><input id="ic-panels" data-ic="panels" type="number" inputmode="numeric" value="${esc(d.panels)}"><button type="button" data-icstep="1">+</button></div></div>
-    <p class="hint" style="margin:4px 0 12px">${+d.panels>0?`รวม ${kwpOf(+d.panels)} kWp${inv?` · ${Math.round(kwpOf(+d.panels)/inv.kw*100)}% ของอินเวอร์เตอร์`:''}`:'ใส่จำนวนแผงที่ติดจริง'}</p>
+    ${(()=>{const kw=inv?inv.kw*(1+(icDraft(j).slaves||[]).length):0,r=+d.panels>0&&kw?Math.round(kwpOf(+d.panels)/kw*100):0;return `<p class="${r>150?'twarn':'hint'}" style="margin:4px 0 12px">${+d.panels>0?`รวม ${kwpOf(+d.panels)} kWp${r?` · ${r}% ของอินเวอร์เตอร์`:''}${r>150?' · เกิน 150% ตรวจจำนวนแผงหรือรุ่นอีกครั้ง':''}`:'ใส่จำนวนแผงที่ติดจริง'}</p>`})()}
     ${inp('plantName','Plant name (ในแอปมอนิเตอร์)','เช่น Akkharet_Home')}${inp('commissionDate','วันที่ติดตั้งเสร็จ','',0,'date')}</section>
    <section class="card"><h2>${ic('cam')}รูปงานติดตั้ง</h2>${photoTiles(j,false,IC_KINDS)}</section>
    ${ifCards(j)}
@@ -1953,10 +1979,13 @@ function nsMissing(j){
   return [null,
     SITE_F.filter(f=>f[4]&&!d.site[f[0]]).map(f=>f[1]),
     [!d.request.systemType&&'ระบบที่ลูกค้าสนใจ',d.request.govSubsidy===''&&'โครงการรัฐ',d.request.taxDeduction===''&&'ลดหย่อนภาษี'].filter(Boolean),
-    d.props.map((p,k)=>!p.proposedModel&&('รุ่นอินเวอร์เตอร์'+(d.props.length>1?' แบบที่ '+(k+1):''))).filter(Boolean),
+    d.props.flatMap((p,k)=>{const t=d.props.length>1?' แบบที่ '+(k+1):'';return [!p.proposedModel&&'รุ่นอินเวอร์เตอร์'+t,overOf(p)&&!String(p.overReason||'').trim()&&'เหตุผลที่แผงเกิน 150%'+t]}).filter(Boolean),
     (v.backfill?[]:[...missingPhotos(j).map(x=>'รูป'+x),...(v.sign?[]:['ลายเซ็นลูกค้า'])]),
     [!(v.cad&&v.cadFiled)&&'อัปโหลดแบบติดตั้ง'].filter(Boolean)];
 }
+function nsLive(j){const m=nsMissing(j),pg=nsPageOf(j),bx=$('#nsmiss');
+  if(bx&&m[pg]){bx.hidden=!m[pg].length;const sp=bx.querySelector('span');if(sp)sp.textContent='ยังขาด: '+m[pg].join(', ')}
+  document.querySelectorAll('.nst [data-nsgo]').forEach(b=>{const k=+b.dataset.nsgo,ok=!(m[k]||[]).length;b.classList.toggle('ok',ok);const s=b.querySelector('span');if(s&&k!==pg)s.innerHTML=ok?ic('check'):k})}
 function nsPageOf(j){
   if(S.nsPage&&S.nsPage[j.id]!=null)return S.nsPage[j.id];
   if(!j.sv?.onsite)return 0;const m=nsMissing(j);const k=[1,2,3,4].find(i=>m[i].length);return k||5;
@@ -1980,8 +2009,9 @@ function viewNs(id){
     <section class="card nsstart"><b>กด "เริ่มสำรวจ" เมื่อถึงหน้างาน</b><ul><li>${ic('check')}ตอบรับใบงาน</li><li>${ic('check')}${j.folderId?'ตั้งชื่อโฟลเดอร์งาน':'สร้างชื่อโฟลเดอร์งานให้อัตโนมัติ'}</li><li>${ic('check')}เช็กอิน บันทึกเวลาและพิกัด</li></ul>
      ${j.folderId&&!j.sv?.onsite?`<label style="display:grid;gap:8px;margin-top:12px;font-size:14px">ชื่อโฟลเดอร์งาน (แก้ได้)<input id="ns-fname" value="${esc(fnameOf(j))}" style="font:inherit;padding:8px 12px;border:1px solid #ccd;border-radius:10px;background:#fff"></label>`:''}</section></main>
     <div class="abar"><div class="in" style="display:grid;gap:8px">${canBack(j)?`<button class="btn" data-nsback ${S.busy?'disabled':''}>${ic('doc')}สำรวจไปแล้ว · กรอกย้อนหลัง</button>`:''}<button class="btn pri" data-nsstart ${S.busy?'disabled':''}>${S.busy?'กำลังเช็กอิน…':'เริ่มสำรวจ · เช็กอิน'}</button></div></div>`;
-  const steps=`<div class="nst" role="tablist">${NS_PAGES.map((t,i)=>{const k=i+1,done=!m[k].length;return `<button role="tab" aria-selected="${k===pg}" class="${k===pg?'on':''} ${done?'ok':''}" data-nsgo="${k}"><span>${done?ic('check'):k}</span><small>${t}</small></button>`}).join('')}</div>`;
-  const miss=m[pg].length?`<div class="nsmiss">${ic('doc')}<span>ยังขาด: ${esc(m[pg].join(', '))}</span></div>`:'';
+  const svAt=(S.nsSaved||{})[id],stamp=svAt?`<p class="nssv" role="status">${ic('check')}บันทึกแล้ว ${new Date(svAt).toTimeString().slice(0,5)}</p>`:'';
+  const steps=`<div class="nst" role="tablist">${NS_PAGES.map((t,i)=>{const k=i+1,done=!m[k].length;return `<button role="tab" aria-selected="${k===pg}" class="${k===pg?'on':''} ${done?'ok':''}" data-nsgo="${k}"><span>${done?ic('check'):k}</span><small>${t}</small></button>`}).join('')}</div>${stamp}`;
+  const miss=`<div class="nsmiss" id="nsmiss" role="status" ${m[pg].length?'':'hidden'}>${ic('doc')}<span>ยังขาด: ${esc(m[pg].join(', '))}</span></div>`;
   let body='';
   if(pg===1)body=`<h2 class="nsp">ข้อมูลหน้างาน</h2>${miss}<div class="card">${SITE_F.map(f=>fld('site.'+f[0],f[1],f[2],f[3],0,f[5],d.site[f[0]])).join('')}</div>`;
   if(pg===2)body=`<h2 class="nsp">ลูกค้าอยากได้</h2>${miss}<div class="card">${REQ_F.map(f=>fld('request.'+f[0],f[1],f[2],f[3],0,f[5],d.request[f[0]])).join('')}</div>`;
@@ -1994,12 +2024,12 @@ function viewNs(id){
       <div class="sigbox"><canvas id="sigpad" aria-label="ช่องเซ็นชื่อ"></canvas><span class="sigph" id="sigph">ให้ลูกค้าเซ็นในกรอบนี้</span></div>
       <button class="btn red" style="margin-top:8px" data-sigclear>${ic('trash')}ล้าง</button><p class="hint" style="margin:8px 0 0">ลายเซ็นบันทึกเมื่อกด "ถัดไป"</p></div>`
       :`<div class="sigshow"><img src="${esc(/^data:image\/png/.test(v.sign.img||'')?v.sign.img:'')}" alt="ลายเซ็น"></div><p class="hint" style="margin:0 0 8px">${esc(v.sign.name||'')}${v.sign.relation?' (ผู้แทน: '+esc(v.sign.relation)+')':''} · ${fdt(v.sign.at)}</p><button class="btn" data-nsresign>${ic('swap')}เซ็นใหม่</button>`}</div>`}
-  if(pg===5){const all=m.slice(1).every(x=>!x.length),ready=all&&j.proposedKw&&j.proposedModel;
+  if(pg===5){const all=m.slice(1).every(x=>!x.length),ready=all&&!!d.props[0]?.proposedModel&&!!kwOf(d.props[0]);
     body=`<h2 class="nsp">ส่งงาน</h2>
     <div class="card"><h2>${ic('home')}ที่ออฟฟิศ</h2>
      <button class="btn" style="width:100%;margin-bottom:8px" data-open="${CADABRA}">${ic('ne')}เปิด CADabra</button>
      ${upBox(j,'draw',v.cad&&v.cadFiled?(v.drawFile||{name:'ติ๊กเสร็จแล้ว (ก่อนมีปุ่มอัปโหลด)',at:v.cadFiled}):null)}
-     ${/^https:/.test(v.folder||'')?`<div style="margin-top:8px"><button class="lk" style="min-height:24px;padding:0" data-open="${esc(v.folder)}">เปิดโฟลเดอร์ใน Google Drive</button></div>`:v.folder?`<div class="cpy" style="margin-top:8px"><input id="sv-folder2" value="${esc(v.folder)}" readonly><button class="rb" data-copy="sv-folder2" aria-label="คัดลอกที่อยู่">${ic('copy')}</button></div>`:''}
+     ${/^https:/.test(v.folder||'')?`<div style="margin-top:8px"><button class="lk" style="min-height:24px;padding:0" data-open="${esc(v.folder)}">เปิดโฟลเดอร์ใน Google Drive</button></div>`:v.folder?`<div class="cpy" style="margin-top:8px"><input id="sv-folder2" value="${esc(v.folder)}" readonly aria-label="ที่อยู่โฟลเดอร์งานบนเซิร์ฟเวอร์"><button class="rb" data-copy="sv-folder2" aria-label="คัดลอกที่อยู่">${ic('copy')}</button></div>`:''}
      <div style="margin-top:12px">${fld('design.proposedNote','หมายเหตุขนาด','text',null,0,'',d.design.proposedNote)}${fld('design.quoter','ผู้ออกราคา (CC)','text',null,0,'',d.design.quoter)}</div></div>
     <div class="card"><h2>${ic('list')}ตรวจความครบ</h2><ul class="nschk2">${NS_PAGES.slice(0,4).map((t,i)=>{const x=m[i+1];return `<li class="${x.length?'no':'ok'}" data-nsgo="${i+1}"><span>${x.length?ic('x'):ic('check')}</span><div><b>${t}</b>${x.length?`<small>ขาด: ${esc(x.join(', '))}</small>`:''}</div>${ic('go')}</li>`}).join('')}</ul></div>
     ${ready?'':`<p class="hint" style="text-align:center">ครบทุกข้อแล้วจึงปิดงานได้</p>`}`;
@@ -2031,10 +2061,13 @@ async function nsSave(id,pg){
     return true;
   }catch(e){showErr(e,'บันทึกไม่สำเร็จ');return false}
 }
+async function nsSaveAll(id){if(S.busy)return false;S.busy=true;render();let ok=true;
+  for(const pg of [1,2,3,4,5]){if(!await nsSave(id,pg)){ok=false;break}}
+  S.busy=false;render();return ok}
 async function nsGo(id,to){
   const j=C().jobs[id];if(!j||S.busy)return;const cur=nsPageOf(j);
   S.busy=true;render();const ok=await nsSave(id,cur);S.busy=false;
-  if(ok){(S.nsPage=S.nsPage||{})[id]=Math.max(1,Math.min(5,to));if(cur!==to)toast('บันทึกแล้ว')}
+  if(ok){(S.nsPage=S.nsPage||{})[id]=Math.max(1,Math.min(5,to));if(cur!==to)(S.nsSaved=S.nsSaved||{})[id]=Date.now()}
   render();window.scrollTo(0,0);const sc=$('#screen');if(sc)sc.scrollTop=0;
 }
 /* กรอกย้อนหลัง: งานที่สำรวจไปแล้วจริง (เช่น นำเข้าจาก Excel) — ไม่เช็กอิน/ไม่ขอพิกัด · เวลาตอบรับ/ถึงหน้างาน = วันสำรวจจริง */
@@ -2057,6 +2090,8 @@ async function backFrom(id){
 async function nsStart(id){
   const j=C().jobs[id];if(!j||!canAct(j)||S.busy)return;
   const fnIn=document.getElementById('ns-fname');const fn=fnIn?fnameClean(fnIn.value):'';if(fnIn&&!fn){toast('ใส่ชื่อโฟลเดอร์งาน');return}
+  const day=j.surveyDate||j.queueDate;
+  if(day&&day!==today()&&!await ask('วันนี้ไม่ใช่วันนัด',`นัดสำรวจไว้ ${fd(day)} · ถ้าเช็กอินตอนนี้ ระบบจะบันทึกว่าถึงหน้างานวันนี้ ${fd(today())}`,{ok:'เช็กอินวันนี้'}))return;
   const d=draftOf(j),now=Date.now(),v={...(j.sv||{})};
   S.busy=true;render();const g=await geo();S.busy=false;
   if(!v.accepted)v.accepted=now;if(!v.folder){v.folder=String(d.folder||'').trim();v.folderAt=now}v.onsite=now;
@@ -2105,7 +2140,8 @@ const fnameClean=v=>String(v||'').replace(/[\/\\]+/g,'-').replace(/\s+/g,' ').tr
 function askText(title,label,val,type){return new Promise(res=>{const m=$('#modal');
   m.innerHTML=`<div class="ov" data-ov><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">${esc(title)}</h3><label style="display:grid;gap:8px;font-size:14px">${esc(label)}<input id="at-v" ${type?`type="${type}" max="${today()}"`:''} value="${esc(val||'')}" style="font:inherit;padding:8px 12px;border:1px solid #ccd;border-radius:10px"></label>
    <div class="acts"><button class="btn" data-no>ยกเลิก</button><button class="btn pri" data-yes>บันทึก</button></div></div></div>`;
-  const done=v=>{m.innerHTML='';res(v)};m.querySelector('[data-yes]').onclick=()=>done(m.querySelector('#at-v').value);m.querySelector('[data-no]').onclick=()=>done(null);
+  const op=document.activeElement,kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}};document.addEventListener('keydown',kd,true);
+  const done=v=>{document.removeEventListener('keydown',kd,true);m.innerHTML='';res(v);try{op&&op.focus()}catch(x){}};m.querySelector('[data-yes]').onclick=()=>done(m.querySelector('#at-v').value);m.querySelector('[data-no]').onclick=()=>done(null);
   m.querySelector('[data-ov]').onclick=e=>{if(e.target.dataset.ov!==undefined)done(null)};m.querySelector('#at-v').focus()})}
 async function renameFolder(id){const j=C().jobs[id];if(!j||!j.folderId)return;
   const v=await askText('เปลี่ยนชื่อโฟลเดอร์งาน','ชื่อโฟลเดอร์',fnameOf(j));if(v==null)return;const n=fnameClean(v);if(!n)return toast('ใส่ชื่อโฟลเดอร์');if(n===j.folderName)return;
@@ -2186,13 +2222,14 @@ const M_LINES=['วันนี้อากาศร้อน ดื่มน้
   document.addEventListener('click',e=>{if(eat&&e.target.closest('.jsw')){e.preventDefault();e.stopImmediatePropagation()}eat=false},true);
   /* เส้นทางวันนี้ (แตะวงแหวน) */
   document.addEventListener('click',e=>{if(e.target.closest('[data-dayline]')){dayLine();return}
-    const o=document.getElementById('dayl');if(o&&(e.target===o||e.target.closest('[data-dlx]')))o.remove();
+    const o=document.getElementById('dayl');if(o&&(e.target===o||e.target.closest('[data-dlx]'))){o.remove();try{S.dlOp&&S.dlOp.focus()}catch(x){}}
     const g=e.target.closest('#dayl [data-dlgo]');if(g){o&&o.remove();go(g.dataset.dlgo)}});
 })();
-function dayLine(){const D=dayJobs(),dn=D.filter(x=>x.done).length,ix=D.findIndex(x=>!x.done);document.getElementById('dayl')?.remove();
+function dayLine(){S.dlOp=document.activeElement;const D=dayJobs(),dn=D.filter(x=>x.done).length,ix=D.findIndex(x=>!x.done);document.getElementById('dayl')?.remove();
   document.body.insertAdjacentHTML('beforeend',`<div id="dayl" role="dialog" aria-modal="true" aria-labelledby="dlT"><div class="dlb"><div class="grab"></div><h3 id="dlT">เส้นทางวันนี้</h3><p>${D.length?`เสร็จ ${dn} จาก ${D.length} งาน`:'วันนี้ไม่มีงานนัด'}</p>
    ${D.length?`<ul class="tl day">${D.map((x,i)=>`<li class="${x.done?'done':i===ix?'now':''}"><span class="tm">${esc(x.tm||'ทั้งวัน')}</span><span class="pt"></span><button type="button" data-dlgo="${destOf(x.j)}"><b>${esc(x.j.title||sOf(x.j).label||'')}</b><small>${x.done?'เสร็จแล้ว':x.k} · ${esc(sOf(x.j).area||sOf(x.j).address||'')}</small></button></li>`).join('')}</ul>`:''}
    <button class="btn" style="width:100%;margin-top:8px" data-dlx>ปิด</button></div></div>`);
+  {const f=document.querySelector('#dayl .dlb');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
   {const b=document.querySelector('#dayl .dlb');let y0=0,dy=0,on=false;b.addEventListener('pointerdown',e=>{if(b.scrollTop>0)return;y0=e.clientY;on=true});b.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);b.style.transform=`translateY(${dy}px)`});b.addEventListener('pointerup',()=>{on=false;if(dy>90)document.getElementById('dayl')?.remove();else b.style.transform='';dy=0})}}
 /* 7 วันของฉัน: วันไหนมีสำรวจ/ติดตั้ง วันไหนว่าง (ผู้ใช้ 28 พ.ย.: Man อยากรู้แค่วันนี้มีงานไหม · วันไหนว่าง) · กดวัน = ปฏิทินวันนั้น */
 function myWeek(){const u=me(),T=today(),J=S.api.listAllJobs().filter(j=>j.status==='active');
@@ -3213,7 +3250,7 @@ document.addEventListener('click',e=>{
   if(d.scope){S.scope=d.scope;lsSet('cle.scope2',d.scope);render();return}
   if(d.take){takeOver(d.take);return}
   if(d.bfjob){backFrom(d.bfjob);return}
-  if('svclose' in d){const id=route().slice(3);if(route().startsWith('ns-'))nsSave(id,5).then(ok=>{if(ok)svClose(id)});else svClose(id);return}
+  if('svclose' in d){const id=route().slice(3);if(route().startsWith('ns-'))nsSaveAll(id).then(ok=>{if(ok)svClose(id)});else svClose(id);return}
   if(d.delph){const pid=d.delph;ask('ลบรูปนี้?','รูปจะถูกลบออกจากงาน',{ok:'ลบรูป',danger:true}).then(y=>{if(y)S.api.removePhoto(pid).then(()=>toast('ลบรูปแล้ว'))});return}
   if('sigclear' in d){if(S.sig){S.sig.strokes=[];initSig()}return}
   if(d.copy){copyField(d.copy);return}
@@ -3225,6 +3262,10 @@ document.addEventListener('click',e=>{
   if('signout' in d){const n=S.pending.length;ask('ออกจากระบบ?',n?`ยังมี ${n} รายการรอส่ง ถ้าออกตอนนี้อาจไม่ถูกส่ง ต่อเน็ตให้ส่งครบก่อน`:'ครั้งหน้าต้องลงชื่อเข้าใช้ด้วยบัญชี Google อีกครั้ง',{ok:'ออกจากระบบ',danger:!!n}).then(y=>{if(y&&window.CLGDB)CLGDB.user.signOut()});return}
   if('pfsave' in d){saveMe();return}
   if(d.files){const jj=C().jobs[d.files]||{};if(window.CLGDB&&CLGDB.files)CLGDB.files.open(d.files,jj.title||'',jj.folderUrl);else if(jj.folderUrl)window.open(jj.folderUrl,'_blank','noopener');return}
+  if('lineon' in d){lineOn();return}
+  if('linechk' in d){lineMe().then(u=>{if(u.line){S.lineCode=null;clearInterval(S.lineT);toast('เชื่อม LINE แล้ว')}else toast('ยังไม่ได้รับรหัส ส่งรหัสในแชต LINE แล้วลองอีกครั้ง');render()});return}
+  if('lineoff' in d){ask('เลิกเชื่อม LINE?','จะไม่ได้รับแจ้งเตือนทาง LINE อีก',{ok:'เลิกเชื่อม'}).then(async y=>{if(!y)return;try{await S.api.db.call('lineUnlink');me().line=false;render();toast('เลิกเชื่อมแล้ว')}catch(e){toast('ไม่สำเร็จ ลองอีกครั้ง')}});return}
+  if(d.copytxt){navigator.clipboard?.writeText(d.copytxt).then(()=>toast('คัดลอกแล้ว'),()=>{});return}
   if('pfopen' in d){S.pfOpen=true;render();setTimeout(()=>document.getElementById('pf-name')?.focus(),50);return}
   if('pfclose' in d){S.pfOpen=false;S.pfName=null;S.pfPhoto=null;render();return}
   if('icuadd' in d){const jj=C().jobs[route().slice(3)];if(jj){const dd=icDraft(jj);(dd.slaves=dd.slaves||[]).push({model:dd.model||'',sn:'',wifiSn:''});render()}return}
@@ -3290,6 +3331,8 @@ function onField(e){const el=e.target;const f=el.dataset?.f;if(!f)return;const i
   if(/^props\.\d+\.batteryModel$/.test(f)){if(el.value&&!d.props[+f.split('.')[1]].batteryQty)d.props[+f.split('.')[1]].batteryQty=1;rerenderEq(d)}
   if(/^props\.\d+\.(proposedModel|batteryQty)$/.test(f)&&el.type!=='number'||/^props\.\d+\.batteryQty$/.test(f)){rerenderEq(d);if(el.type==='number')setTimeout(()=>{const x=document.getElementById(el.id);if(x){x.focus()}},0)}
   if(/^props\.\d+\.(proposedModel|inverterQty)$/.test(f)){const k=+f.split('.')[1],l=$('#kwline b');if(l){const v=kwOf(d.props[k]);l.textContent=v?v+' kW':'—'}}
+  if(/^props\.\d+\.(proposedModel|inverterQty|panelQty)$/.test(f)){const p=d.props[+f.split('.')[1]],bx=$('#kwover'),t=$('#kwovt');if(bx&&t){bx.hidden=!overOf(p);t.textContent=overHead(p)}}
+  if(route().startsWith('ns-'))nsLive(j);
     if(f==='site.phase'||f==='request.systemType'||/^props\.\d+\.systemType$/.test(f)){if(fixProps(d))toast('ล้างรุ่นอินเวอร์เตอร์ที่ไม่ตรงเฟส/ระบบแล้ว');rerenderEq(d)}
   if(f==='signWho'){const cn=cOf(j).name||'';if(el.value==='ผู้แทน'&&d.signName===cn)d.signName='';if(el.value==='ลูกค้า'&&!d.signName)d.signName=cn;render()}}
 function rerenderEq(d){const box=$('#eqbox');if(!box)return;const req=!!box.closest('#svdesign');box.innerHTML=eqBlock(d,req?1:0)}
@@ -3351,6 +3394,7 @@ function celebrate(t,sub){setTimeout(()=>{const tt=document.getElementById('toas
   const _o=document.getElementById('celeb');_o.addEventListener('click',e=>{if(e.target===_o||e.target.closest('[data-celebok]'))_o.remove()});_o.querySelector('[data-celebok]').focus()},60)}
 document.addEventListener('keydown',e=>{const _o=document.getElementById('celeb');if(e.key==='Escape'&&_o){_o.remove();e.stopPropagation()}},true);
 
+document.addEventListener('keydown',e=>{const o=document.getElementById('dayl');if(e.key==='Escape'&&o){o.remove();e.stopPropagation();try{S.dlOp&&S.dlOp.focus()}catch(x){}}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pfOpen){S.pfOpen=false;S.pfName=null;S.pfPhoto=null;render()}});
 </script>
 </body>

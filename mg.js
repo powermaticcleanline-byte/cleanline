@@ -464,6 +464,21 @@ function ntfCheck(){if(!S.loaded.jobs||!myGroup())return;const A=actItems().filt
   if(!ntfOn()||document.visibilityState==='visible')return;
   if(A.length>3)return ntfShow('CLEANLINE · ความเคลื่อนไหวใหม่ '+A.length+' รายการ',A.slice(0,3).map(x=>(x.j.title||'')+': '+x.h.text).join('\n'),A[0].j.id);
   A.forEach(x=>ntfShow((S.names[x.h.by]||'ทีมงาน')+' · '+(x.j.title||cOf(x.j).name||'งาน'),x.h.text,x.j.id))}
+/* 1.2.18 แจ้งเตือนทาง LINE (ออฟฟิศ): ข้อความจากหน้างาน · ปิดงานสำรวจ · ติดตั้งเสร็จ */
+function lineCard(){const u=S.me;if(u.lineReady===undefined)return '';const c=S.lineCode&&S.lineCode.exp>Date.now()?S.lineCode:null,oa=String(c&&c.oa||'');
+  const head=`<h2 style="margin:0;font-size:16px">แจ้งเตือนทาง LINE</h2>`;
+  if(!u.lineReady)return `<section class="card pad lnc">${head}<p class="sub" style="margin:0">ยังไม่เปิดใช้ · เจ้าของระบบต้องตั้งค่า LINE Official Account ที่ตัวกลางก่อน</p></section>`;
+  if(u.line)return `<section class="card pad lnc">${head}<p class="sub" style="margin:0">เชื่อมแล้ว · เด้งเตือนใน LINE เมื่อมีข้อความจากหน้างาน ปิดงานสำรวจ และติดตั้งเสร็จ</p><div><button type="button" class="btn" data-lineoff>เลิกเชื่อม</button></div></section>`;
+  if(c)return `<section class="card pad lnc">${head}<ol class="lnol"><li>${oa?`เพิ่มเพื่อน <b>${esc(oa)}</b> <a class="btn sm" href="https://line.me/R/ti/p/${encodeURIComponent(oa)}" target="_blank" rel="noopener">เปิด LINE</a>`:'เปิดแชต LINE ของ CLEANLINE'}</li><li>ส่งรหัสนี้ในแชต (ใช้ได้ 10 นาที)</li></ol>
+    <div class="lncode">${esc(c.code)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-cpy="${esc(c.code)}">คัดลอกรหัส</button><button type="button" class="btn pri" data-linechk>ส่งแล้ว ตรวจอีกครั้ง</button></div></section>`;
+  return `<section class="card pad lnc">${head}<p class="sub" style="margin:0">เด้งเตือนในมือถือแม้ปิดเว็บ เมื่อมีข้อความจากหน้างาน ปิดงานสำรวจ และติดตั้งเสร็จ</p><div><button type="button" class="btn pri" data-lineon>เชื่อม LINE</button></div></section>`}
+async function lineMe(){try{const r=await S.db.call('me');if(r&&r.me&&'lineReady' in r.me){S.me.line=!!r.me.line;S.me.lineReady=!!r.me.lineReady}}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lineon],[data-linechk],[data-lineoff]');if(!b)return;
+  if('lineon' in b.dataset){try{const r=await S.db.call('lineCode');if(r.off){S.me.lineReady=false;render();return}S.lineCode=r;render();clearInterval(S.lineT);
+    S.lineT=setInterval(async()=>{if(!S.lineCode||S.lineCode.exp<Date.now()){clearInterval(S.lineT);S.lineCode=null;render();return}await lineMe();if(S.me.line){clearInterval(S.lineT);S.lineCode=null;render();toast('เชื่อม LINE แล้ว')}},5000)}
+    catch(x){toast(/ไม่รู้จักคำสั่ง/.test(x&&x.message||'')?'ตัวกลางยังเป็นรุ่นเก่า ต้องอัปเดต Code.gs 1.2.18':'ขอรหัสไม่สำเร็จ ลองอีกครั้ง')}return}
+  if('linechk' in b.dataset){await lineMe();if(S.me.line){S.lineCode=null;clearInterval(S.lineT);toast('เชื่อม LINE แล้ว')}else toast('ยังไม่ได้รับรหัส ส่งรหัสในแชต LINE แล้วลองอีกครั้ง');render();return}
+  if('lineoff' in b.dataset){if(!await confirmBox('เลิกเชื่อม LINE?','จะไม่ได้รับแจ้งเตือนทาง LINE อีก','เลิกเชื่อม'))return;try{await S.db.call('lineUnlink');S.me.line=false;render();toast('เลิกเชื่อมแล้ว')}catch(x){toast('ไม่สำเร็จ ลองอีกครั้ง')}}});
 function ntfCard(){if(!('Notification' in window)||/Android/i.test(navigator.userAgent))return '';const p=Notification.permission,on=ntfOn();
   return `<section class="card pad" style="display:flex;flex-direction:column;gap:12px" aria-label="แจ้งเตือนบนเครื่องนี้"><h2 style="margin:0;font-size:16px">แจ้งเตือนบนเครื่องนี้</h2>
     <p class="sub" style="margin:0">เด้งแจ้งเตือนเมื่อมีคนบันทึกในงาน ขณะเปิดแอปค้างไว้ (สลับไปทำอย่างอื่นได้) · ถ้าปิดแอปไปแล้วจะไม่เด้ง</p>
@@ -492,12 +507,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
 /* 21 กระดิ่ง: ความเคลื่อนไหวจากคนอื่น แยก วันนี้ / ก่อนหน้า · อ่านแล้วทั้งหมด */
 const actKey=()=>'cl.actSeen.'+(S.me.id||'');
 function actSeen(){try{return +localStorage.getItem(actKey())||0}catch(e){return 0}}
-function actItems(){const L=[],lim=Date.now()-7*864e5;visibleJobs().forEach(j=>(j.history||[]).forEach(h=>{if(h.by&&h.by!==S.me.id&&h.text&&h.at>lim)L.push({j,h,at:h.at})}));return L.sort((a,b)=>b.at-a.at).slice(0,30)}
+const MSGK={msg:'ส่งข้อความ',request:'ขอข้อมูลเพิ่ม',resolved:'ตอบว่าแก้แล้ว'};
+function actItems(){const L=[],lim=Date.now()-7*864e5,vj={};visibleJobs().forEach(j=>{vj[j.id]=j;(j.history||[]).forEach(h=>{if(h.by&&h.by!==S.me.id&&h.text&&h.at>lim)L.push({j,h,at:h.at})})});
+  Object.values(S.messages||{}).forEach(m=>{const j=vj[m.jobId];if(j&&m.by&&m.by!==S.me.id&&m.at>lim)L.push({j,h:{by:m.by,at:m.at,text:(MSGK[m.kind]||MSGK.msg)+': '+(m.text||'')},at:m.at,msg:m.kind||'msg'})});
+  return L.sort((a,b)=>b.at-a.at).slice(0,60)}
+/* รวมความเคลื่อนไหวเป็นเรื่องเดียวต่องาน (แบบเธรด Gmail) · ข้อความแชตขึ้นก่อนและเด่นกว่า */
+function actGroups(A){const G={};A.forEach(x=>{const g=G[x.j.id]||(G[x.j.id]={j:x.j,items:[],at:0,msg:null});g.items.push(x);if(x.at>g.at)g.at=x.at;if(x.msg&&!g.msg)g.msg=x});
+  return Object.values(G).sort((a,b)=>b.at-a.at)}
 function ago(ms){const m=Math.floor((Date.now()-ms)/6e4);return m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':m<1440?Math.floor(m/60)+' ชั่วโมงที่แล้ว':Math.floor(m/1440)+' วันที่แล้ว'}
-function actBody(A){if(!A.length)return `<div class="nte">${svg('check','currentColor',2)}<b>ยังไม่มีความเคลื่อนไหว</b><span>คนอื่นบันทึกในงานแล้วจะขึ้นที่นี่</span></div>`;
-  const seen=actSeen(),t0=new Date();t0.setHours(0,0,0,0);const G=[['วันนี้',A.filter(x=>x.at>=+t0)],['ก่อนหน้า',A.filter(x=>x.at<+t0)]];
-  return G.filter(g=>g[1].length).map(([t,L],gi)=>`<div class="ntact"><h6>${t}</h6>${gi===0&&A.some(x=>x.at>seen)?'<button type="button" data-ntread>อ่านแล้วทั้งหมด</button>':''}</div>${L.map(({j,h})=>{const nm=S.names[h.by]||'ทีมงาน',ph=(S.members[h.by]||{}).photo;
-    return `<a class="nta ${h.at>seen?'new':''}" href="#job-${esc(j.id)}"><span class="av">${ph?`<img src="${esc(ph)}" alt="">`:esc(nm.slice(0,1))}</span><div><b>${esc(nm)}</b> ${esc(h.text)}<small>${esc(j.title||cOf(j).name||'')} · ${ago(h.at)}</small></div></a>`}).join('')}`).join('')}
+function actBody(A){if(!A.length)return `<div class="nte">${svg('check','currentColor',2)}<b>ยังไม่มีความเคลื่อนไหว</b><span>คนอื่นบันทึกในงานหรือส่งข้อความแล้วจะขึ้นที่นี่</span></div>`;
+  const seen=actSeen(),t0=new Date();t0.setHours(0,0,0,0),GR=actGroups(A);const G=[['วันนี้',GR.filter(g=>g.at>=+t0)],['ก่อนหน้า',GR.filter(g=>g.at<+t0)]];
+  return G.filter(g=>g[1].length).map(([t,L],gi)=>`<div class="ntact"><h6>${t}</h6>${gi===0&&A.some(x=>x.at>seen)?'<button type="button" data-ntread>อ่านแล้วทั้งหมด</button>':''}</div>${L.map(g=>{const top=g.msg&&g.msg.at>seen?g.msg:g.items[0],h=top.h,j=g.j,nm=S.names[h.by]||'ทีมงาน',ph=(S.members[h.by]||{}).photo,nw=g.items.filter(x=>x.at>seen).length,more=g.items.length-1;
+    const ppl=[...new Set(g.items.map(x=>S.names[x.h.by]||'ทีมงาน'))];
+    return `<a class="nta ${nw?'new':''} ${top.msg?'msg':''}" href="#job-${esc(j.id)}" ${top.msg?`data-ochat="${esc(j.id)}"`:''}><span class="av">${ph?`<img src="${esc(ph)}" alt="">`:esc(nm.slice(0,1))}</span><div><b>${esc(ppl.slice(0,2).join(', ')+(ppl.length>2?' +'+(ppl.length-2):''))}</b> ${esc(h.text)}${more?`<em class="ntmore">และอีก ${more} รายการ</em>`:''}<small>${esc(j.title||cOf(j).name||'')} · ${ago(g.at)}</small></div>${nw>1?`<i class="ntn">${nw}</i>`:''}</a>`}).join('')}`).join('')}
 /* 20 พาทัวร์ครั้งแรก: การ์ดชี้ทีละจุด · กดข้ามได้ · จำต่อคน */
 const tourKey=()=>'cl.tour.'+(S.me.id||'');
 function tourSeen(){try{return !!localStorage.getItem(tourKey())}catch(e){return true}}
@@ -666,7 +688,7 @@ function bellItems(){
 }
 function bellSeen(){try{return +localStorage.getItem('cl.bellSeen')||0}catch(e){return 0}}
 function bellBtn(){
-  const L=bellItems();const nw=L.filter(x=>(x.at||0)>bellSeen()).length+actItems().filter(x=>x.at>actSeen()).length;
+  const L=bellItems(),as=actSeen();const nw=L.filter(x=>(x.at||0)>bellSeen()).length+actGroups(actItems().filter(x=>x.at>as)).length;
   return `<button class="tic" id="bellbtn" aria-haspopup="true" aria-expanded="${!!S.bell}" aria-label="แจ้งเตือน ${L.length} เรื่อง${nw?' ใหม่ '+nw:''}" title="แจ้งเตือน">${svg('bell','#55575e',1.9)}${nw?`<b class="nb new">${nw>99?'99+':nw}</b>`:''}</button>`;
 }
 function bellPanel(){
@@ -674,7 +696,7 @@ function bellPanel(){
   const G=[['c','แจ้งซ่อมยังไม่ปิด','wrench'],['q','คิวสำรวจรอตอบรับ','inbox'],['i','รอจองคิวติดตั้ง','cal'],['d','เอกสารขนานไฟฟ้า','file'],['p','ตรวจเช็กประจำปี ภายใน 30 วัน','clock']];
   const body=G.map(([k,t,ic])=>{const it=L.filter(x=>x.g===k);if(!it.length)return '';
     return `<div class="ntg"><div class="ntgh">${svg(ic,'currentColor',2)}<span>${t}</span><i>${it.length}</i></div>${it.slice(0,4).map(x=>`<a class="nti ${(x.at||0)>seen?'new':''}" href="${x.site||x.g==='p'?'#site-'+esc(x.site||x.j.siteId):'#job-'+esc(x.j.id)}"><b>${esc(x.t)}</b><span class="${x.warn?'warn':''}">${esc(x.s)}</span>${x.at&&k!=='p'?`<small>${days(x.at)?days(x.at)+' วันที่แล้ว':'วันนี้'}</small>`:''}</a>`).join('')}${it.length>4?`<a class="ntm" href="#jobs" data-mine="1">ดูอีก ${it.length-4} งาน</a>`:''}</div>`}).join('');
-  const A=actItems(),an=A.filter(x=>x.at>actSeen()).length,tab=S.ntTab||(an?'a':'w');
+  const A=actItems(),an=actGroups(A.filter(x=>x.at>actSeen())).length,tab=S.ntTab||(an?'a':'w');
   return `<div class="ntp" role="dialog" aria-label="แจ้งเตือน"><div class="nth"><b>แจ้งเตือน</b><span>${L.length?L.length+' เรื่องรอดำเนินการ':''}</span></div>
     <div class="nttab" role="tablist"><button type="button" role="tab" data-nttab="a" class="${tab==='a'?'on':''}" aria-selected="${tab==='a'}">ความเคลื่อนไหว${an?`<i>${an}</i>`:''}</button><button type="button" role="tab" data-nttab="w" class="${tab==='w'?'on':''}" aria-selected="${tab==='w'}">งานค้าง</button></div>
     ${tab==='a'?`<div class="ntb">${actBody(A)}</div>`:`<div class="ntb">${body||`<div class="nte">${svg('check','currentColor',2)}<b>ไม่มีงานค้าง</b><span>คิว แจ้งซ่อม และตรวจเช็กที่ต้องทำจะขึ้นที่นี่</span></div>`}</div>`}
@@ -1777,6 +1799,22 @@ function showVal([k,l,t],v){
   if(k==='phase')return v+' เฟส';
   return String(v);
 }
+/* ข้อมูลที่คนสำรวจเสนอใน Man (แผง แบต ออปชัน สายไฟ แบบสำรอง) · ดูอย่างเดียว */
+function svExtra(j){
+  const P=Array.isArray(j.proposals)&&j.proposals.length?j.proposals:[{systemType:j.request&&j.request.systemType,proposedKw:j.proposedKw,proposedModel:j.proposedModel,inverterQty:j.inverterQty,
+    batteryModel:j.proposedBatteryModel,batteryQty:j.proposedBatteryQty,panelModel:j.proposedPanelModel,panelQty:j.proposedPanelQty,kwp:j.proposedKwp,options:j.proposedOptions}];
+  const kv=(l,v,cls)=>v?`<div class="kv ${cls||''}"><span>${esc(l)}</span><b>${v}</b></div>`:'';
+  const panel=p=>{if(!+p.panelQty)return '';const kwp=+p.kwp||0,r=kwp&&+p.proposedKw?Math.round(kwp/p.proposedKw*100):0;
+    return esc(`${p.panelModel||'แผง'} × ${p.panelQty} แผง${kwp?' = '+kwp+' kWp':''}`)+(r?` <span class="${r>150?'svover':'sub'}">(${r}% ของอินเวอร์เตอร์${r>150?' · เกิน 150%':''})</span>`:'')};
+  const bat=p=>p.batteryModel?esc(`${p.batteryModel} × ${p.batteryQty||1}`):'';
+  const opt=p=>{const o=p.options||{};return esc([o.ats&&'ATS',o.birdNet&&'ตาข่ายกันนก'].filter(Boolean).join(' · '))};
+  const a=P[0];let h=kv('ประเภทระบบที่เสนอ',esc(a.systemType||''))+kv('แผงโซลาร์',panel(a))+kv('แบตเตอรี่',bat(a))+kv('ออปชันเสริม',opt(a))
+    +kv('เหตุผลที่แผงเกิน 150%',esc(a.overReason||''),'full')
+    +kv('สายไฟ AC',esc([j.cableAcM!==''&&j.cableAcM!=null?j.cableAcM+' ม.':'',j.cableNote||''].filter(Boolean).join(' · ')));
+  P.slice(1).forEach((p,i)=>{h+=kv(`แบบที่ ${i+2}`,esc([p.systemType,p.proposedModel&&`${p.proposedModel} × ${p.inverterQty||1}`,p.proposedKw&&p.proposedKw+' kW'].filter(Boolean).join(' · '))
+    +(+p.panelQty?'<br>'+panel(p):'')+(p.batteryModel?'<br>แบต '+bat(p):'')+(opt(p)?'<br>'+opt(p):'')+(p.overReason?'<br>เหตุผลที่แผงเกิน: '+esc(p.overReason):''),'full')});
+  return h;
+}
 function summaryCard(j,c,s,curSecs,cur=''){
   const n=j.status==='active'?j.stage:99;
   const secs=SECTIONS.filter(sec=>!curSecs.has(sec.id)&&(sec.id==='pm'?j.status==='done':Math.min(...sec.stages)<=n));
@@ -1791,7 +1829,7 @@ function summaryCard(j,c,s,curSecs,cur=''){
     if(S.edit===sec.id)return secForm(sec,j,c,s,false);
     const obj=getT(sec.tgt,j,c,s);
     const rows=sec.fields.map(f=>{const v=showVal(f,obj[f[0]]);return v==null?'':`<div class="kv ${f[2]==='area'||(f[3]&&f[3].full)?'full':''}"><span>${esc(f[1])}${sec.id==='eq'&&invUnits(obj).length>1&&['model','sn','wifiSn'].includes(f[0])?' (Master)':''}</span><b>${esc(v)}${svTick(sec.id,f[0])}</b></div>`}).join('')
-      +(sec.id==='eq'?invUnits(obj).slice(1).map((u,i)=>`<div class="kv full"><span>Slave ${i+1}</span><b>${esc([u.model,u.sn&&'S/N '+u.sn,u.wifiSn&&'WiFi '+u.wifiSn].filter(Boolean).join(' · '))}${svTick(sec.id,'units')}</b></div>`).join(''):'');
+      +(sec.id==='survey'?svExtra(j):'')+(sec.id==='eq'?invUnits(obj).slice(1).map((u,i)=>`<div class="kv full"><span>Slave ${i+1}</span><b>${esc([u.model,u.sn&&'S/N '+u.sn,u.wifiSn&&'WiFi '+u.wifiSn].filter(Boolean).join(' · '))}${svTick(sec.id,'units')}</b></div>`).join(''):'');
     const canEd=!!S.db&&secEditable(sec,j);
     return `<div class="sblk"><div class="sh"><h3>${esc(sec.title)}</h3>${canEd?`<button class="lnk" data-edit="${sec.id}">แก้ไข</button>`:''}</div>${rows?`<div class="kvg">${rows}</div>`:'<span class="sub">ยังไม่มีข้อมูล</span>'}</div>`;
   }).join('');
@@ -1951,7 +1989,7 @@ function cvPkParts(sel,d,t1,t2,skip,attr,exclude){const P=cvPeople().filter(p=>p
     list=`<div class="pkl" role="listbox">${tms.map(tm=>`<div class="pkg">${esc(tm)}</div>`+L.filter(p=>p.team===tm).map(p=>{const I=cvPkInfo(p.n,d,t1,t2,skip,BW);return `<button type="button" class="pko ${I.b?'b':''}" role="option" data-pkopt ${attr}="${esc(p.n)}" ${I.hard?'disabled':''}>${cvAv(p.n,p.team)}<b>${esc(p.n)}</b><small>${esc(I.b?I.why:'ว่าง')}</small></button>`}).join('')).join('')}${q&&!P.some(p=>p.n.toLowerCase().includes(q.toLowerCase()))&&!sel.includes(q)?`<button type="button" class="pko add" role="option" data-pkopt ${attr}="${esc(q.slice(0,40))}"><span class="pkplus">+</span><b>เพิ่ม “${esc(q)}”</b><small>ไม่มีในรายชื่อ</small></button>`:''}${!L.length&&!q?'<p class="cvnote">เลือกครบทุกคนแล้ว</p>':''}</div>`}
   return {chosen,list}}
 function cvPick(...a){const attr=a[5];CV.pka[attr]=a;const {chosen,list}=cvPkParts(...a);
-  return `<div class="pk" data-pk="${attr}"><div class="pkc">${chosen}</div><div class="pkin"><input class="pkq" data-pkq="${attr}" placeholder="+ เพิ่มคน · พิมพ์ชื่อ" value="${esc(CV.po===attr?CV.pq:'')}" autocomplete="off" aria-label="เพิ่มคน" aria-expanded="${CV.po===attr}"></div><div class="pkw">${list}</div></div>`}
+  return `<div class="pk" data-pk="${attr}"><div class="pkc">${chosen}</div><div class="pkin"><input class="pkq" data-pkq="${attr}" placeholder="+ เพิ่มคน · พิมพ์ชื่อ" value="${esc(CV.po===attr?CV.pq:'')}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-label="เพิ่มคน" aria-expanded="${CV.po===attr}"></div><div class="pkw">${list}</div></div>`}
 /* วาดเฉพาะรายการ ไม่แตะช่องพิมพ์ (ไม่ให้เคอร์เซอร์หลุด/ป๊อปอัปปิด) */
 function cvPkPaint(attr){const box=document.querySelector(`[data-pk="${attr}"]`),a=CV.pka[attr];if(!box||!a)return;const {list}=cvPkParts(...a);box.querySelector('.pkw').innerHTML=list;const x=box.querySelector('.pkq');if(x)x.setAttribute('aria-expanded',CV.po===attr);cvFlFit()}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.pkq&&CV.po!==t.dataset.pkq){const old=CV.po;CV.po=t.dataset.pkq;CV.pq=t.value;if(old)cvPkPaint(old);cvPkPaint(CV.po)}});
@@ -2426,7 +2464,7 @@ async function saveProfile(photo){
 }
 function viewSettings(){
   const adm=S.me.owner||S.me.edit;const mem=Object.values(S.members);
-  return pageHead('ตั้งค่า','')+`${S.me.role?profCard():''}${myGroup()?ntfCard():''}
+  return pageHead('ตั้งค่า','')+`${S.me.role?profCard():''}${myGroup()?ntfCard():''}${['admin','dispatch','sysadmin'].includes(S.me.role)?lineCard():''}
 
   
   ${(S.me.role?isSys():adm)?`<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px">นำเข้าตารางงาน</h2>
@@ -2497,7 +2535,7 @@ function slHome(){
 /* ฟอร์มแจ้งขอคิว: ค่าเก็บใน S.sf (หน้าจอวาดใหม่ทุกครั้งที่ข้อมูลอัปเดต) */
 function slLoadSlots(){if(S.slq&&Date.now()-S.slq.at<60e3||S.slqBusy)return;if(!S.db||!S.db.call){S.slq={at:Date.now(),days:{}};return}
   S.slqBusy=1;S.db.call('slots',{days:14}).then(r=>{S.slq={at:Date.now(),days:r.days||{},order:r.order||[]}}).catch(()=>{S.slq={at:Date.now(),days:{},err:1}}).finally(()=>{S.slqBusy=0;schedule()})}
-const slHalfFree=(d,h,k)=>!d||k&&halfGone(k,h)?0:Math.max(0,(d.cap||0)-(d[h]||0));
+const slHalfFree=(d,h,k)=>!d||k&&halfGone(k,h)?0:d[h+'Free']!=null?d[h+'Free']:Math.max(0,(d.cap||0)-(d[h]||0)); // 1.2.18 ตัวกลางนับด้วยกติกาทีมเดียวกับปฏิทินออฟฟิศ
 function slNewView(){
   const f=S.sf||(S.sf={kwp:'',sys:'On Grid'});slLoadSlots();
   const q=S.slq;const order=q&&q.order&&q.order.length?q.order:[...Array(14)].map((_,i)=>{const x=new Date(Date.now()+i*864e5);return isoOf(x)});
@@ -2566,13 +2604,14 @@ function slJobView(id){
 /* แชตงาน (ใช้ร่วม เซลส์ + ออฟฟิศ) */
 function chatBody(id,msgs){S.chd=S.chd||{};
   return `<div class="slch" id="slch">${msgs.length?msgs.map(m=>`<div class="slm ${m.by===S.me.id?'mine':''} ${m.kind==='request'?'rq':''}"><small>${esc(slName(m.by)||'—')} · ${fdt(m.at)}${m.kind==='request'?' · ขอข้อมูลเพิ่ม':m.kind==='resolved'?' · แก้แล้ว':''}</small><span>${esc(m.text||'')}</span></div>`).join(''):'<p class="sub" style="margin:0">ยังไม่มีข้อความ</p>'}</div>
-  <div class="slci"><textarea id="chat-${esc(id)}" rows="2" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">${esc(S.chd[id]||'')}</textarea><button type="button" class="btn pri" data-chsend="${esc(id)}">ส่ง</button></div>`}
+  <div class="slci"><textarea id="chat-${esc(id)}" rows="2" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">${esc(S.chd[id]||'')}</textarea><button type="button" class="btn pri" data-chsend="${esc(id)}">ส่ง</button></div>
+  ${S.me&&['admin','dispatch','sysadmin'].includes(S.me.role)?`<div class="slrq"><button type="button" class="btn sm" data-chsend="${esc(id)}" data-chreq="1">${svg('bolt','currentColor',2)}ส่งเป็น "ขอข้อมูลเพิ่ม"</button><span class="sub">คนหน้างานจะเห็นเป็นงานที่ต้องตอบ และกด "แก้แล้ว" ได้</span></div>`:''}`}
 const chatN=id=>Object.values(S.messages||{}).filter(m=>m.jobId===id).length;
 function jobChat(j){const by=j.salesId?slName(j.salesId)||j.salesPerson:'';
   return `${j.fromSales?`<div class="slreq"><b>คำขอจาก ${esc(by||'เซลส์')}</b><small>${esc([j.request&&j.request.wantKwp?j.request.wantKwp+' kWp':'',j.request&&j.request.systemType,'ขอ '+fd(j.queueDate)+' '+(j.queueTime||'')].filter(Boolean).join(' · '))}</small></div>`:''}${chatBody(j.id,slMsgs(j.id))}`}
-async function chSend(id){const el=document.getElementById('chat-'+id);const tx=(el?.value||'').trim();if(!tx)return;
+async function chSend(id,req){const el=document.getElementById('chat-'+id);const tx=(el?.value||'').trim();if(!tx){if(req){toast('พิมพ์ว่าต้องการข้อมูลอะไรก่อน');el?.focus()}return}
   const mid=S.db.collection('messages').doc().id;S.chd[id]='';
-  try{await w('messages/'+mid,{jobId:id,at:Date.now(),by:S.me.id,text:tx,kind:'msg'},'set','ส่งข้อความ');render();requestAnimationFrame(()=>{const b=$('#slch');if(b)b.scrollTop=b.scrollHeight})}catch(e){S.chd[id]=tx;showErr(e,'ส่งไม่ได้')}}
+  try{await w('messages/'+mid,{jobId:id,at:Date.now(),by:S.me.id,text:tx,kind:req?'request':'msg'},'set',req?'ขอข้อมูลเพิ่ม':'ส่งข้อความ');if(req)toast('ส่งคำขอข้อมูลเพิ่มแล้ว');render();requestAnimationFrame(()=>{const b=$('#slch');if(b)b.scrollTop=b.scrollHeight})}catch(e){S.chd[id]=tx;showErr(e,'ส่งไม่ได้')}}
 /* ภาพรวมของออฟฟิศ: คำขอคิวจากเซลส์ที่ยังไม่ยืนยัน */
 function salesReqBanner(h){
   const L=Object.values(S.jobs||{}).filter(j=>j.fromSales&&(j.status||'active')==='active'&&j.stage===ST.BOOK).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
@@ -2588,7 +2627,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sld],[data
   if(t.dataset.sld){const f=S.sf||(S.sf={});f.date=t.dataset.sld;f.time='';render();return}
   if(t.dataset.sls){S.sf.time=t.dataset.sls;render();return}
   if(t.dataset.slsend){slSend();return}
-  if(t.dataset.chsend){chSend(t.dataset.chsend);return}});
+  if(t.dataset.chsend){chSend(t.dataset.chsend,!!t.dataset.chreq);return}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id?.startsWith('chat-')){e.preventDefault();chSend(e.target.id.slice(5))}});
 
 
@@ -2664,7 +2703,7 @@ async function saveMeterNow(){const v=readF('mtN');const E=$('#mtNE');const dev=
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   if(e.target.closest('.ibs a'))return;
-  if(e.target.closest('a.mi[target]:not([data-plant])'))return;const t=e.target.closest('[data-plant],[data-jmine],[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
+  if(e.target.closest('a.mi[target]:not([data-plant])'))return;const t=e.target.closest('[data-plant],[data-jmine],[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-ochat],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
   if(!t)return;
   if(t.dataset.cnp){S.f.cnp=!S.f.cnp;render();return}
   if(t.dataset.mpop){const k=t.dataset.mpop;if(S.mp&&S.mp.key===k){S.mp=null}else{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(S.f[k]||0));S.mp={key:k,y:d.getFullYear()}}render();return}
@@ -2727,6 +2766,7 @@ document.addEventListener('click',async e=>{
     S.f.qsel=isoOf(d);S.f.qm=(d.getFullYear()-n.getFullYear())*12+(d.getMonth()-n.getMonth());render();return}
   if(t.dataset.qsel&&!e.target.closest('[data-osel],[data-qd],a,button')){S.f.qsel=t.dataset.qsel;render();setTimeout(()=>document.querySelector('.kd.kon')?.focus(),0);return}
   if(t.dataset.sst){S.f.sst=t.dataset.sst;S.f.limit=40;S.f.pg=0;render();return}
+  if(t.dataset.ochat){e.preventDefault();const id=t.dataset.ochat;S.bell=false;if(route()!=='jobs'){S.sel=id;S.dtab='chat';document.body.classList.add('dlock');location.hash='jobs'}else{openDrawer(id);S.dtab='chat';render()}return}
   if(t.dataset.osel){const id=t.dataset.osel;if(route()!=='jobs'){S.sel=id;S.dtab=null;document.body.classList.add('dlock');location.hash='jobs'}else openDrawer(id);return}
   if(t.dataset.dtab){S.dtab=t.dataset.dtab;render();return}
   if(t.dataset.regedit){openRegForm(t.dataset.regedit);return}
@@ -3061,7 +3101,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-retry]'))locati
   if(!(window.CLEANLINE_CONFIG&&CLEANLINE_CONFIG.api&&window.CLGDB)){S.noDb=true;render();return}
   try{
     const {db,user,me}=await CLGDB.connect('admin');
-    document.body.classList.add('rocat');S.db=db;S.user=user;S.me.id=me.id;S.me.owner=!!me.owner;S.me.edit=['admin','sysadmin'].includes(me.role);S.me.role=me.role;S.me.email=me.email;S.me.name=me.name;S.me.pages=me.pages||[];
+    document.body.classList.add('rocat');S.db=db;S.user=user;S.me.id=me.id;S.me.owner=!!me.owner;S.me.edit=['admin','sysadmin'].includes(me.role);S.me.role=me.role;S.me.email=me.email;S.me.name=me.name;S.me.pages=me.pages||[];if('lineReady' in me){S.me.line=!!me.line;S.me.lineReady=!!me.lineReady}
     ['jobs','customers','sites','products','members','config','articles','services','forms','meters','messages','photos','appts'].forEach(subscribe);
     names([S.me.id]).then(schedule);render();
   }catch(e){showErr(e,'เชื่อมต่อไม่สำเร็จ');S.noDb=true;render()}

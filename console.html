@@ -322,7 +322,7 @@ nav button{position:relative;z-index:1}
 .sh-r span{color:var(--m);font-size:14px}
 .sh-t{flex:0 0 46px;color:var(--m2)}
 .sh-d{font-family:"Mitr",sans-serif;font-weight:600;color:var(--t)!important;font-size:15px!important;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.1)}
-.sh-d.w{background:var(--orS);color:var(--bad-t)!important}
+.sh-d.w{background:var(--orS);color:#a52f15!important}
 .sh-r:nth-child(2){animation-delay:.03s}
 .sh-r:nth-child(3){animation-delay:.06s}
 .sh-r:nth-child(4){animation-delay:.09s}
@@ -563,7 +563,7 @@ html{caret-color:var(--ink);accent-color:var(--mn)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="pulse" aria-live="polite"></div>
 <div id="modal"><div class="bx" id="mbx" role="dialog" aria-modal="true" aria-labelledby="mttl"></div></div>
-<div id="pal"><div class="bx"><input type="search" id="palq" placeholder="ไปที่เมนู ค้นหาคน หรือสั่งงาน" autocomplete="off"><ul id="pall"></ul></div></div>
+<div id="pal"><div class="bx"><input type="search" id="palq" placeholder="ไปที่เมนู ค้นหาคน หรือสั่งงาน" autocomplete="off" role="combobox" aria-controls="pall" aria-expanded="true" aria-label="ค้นหาด่วน"><ul id="pall" role="listbox" tabindex="0" aria-label="ผลการค้นหา"></ul></div></div>
 <script src="config.js"></script>
 <script src="gdb.js"></script>
 <script src="shared.js"></script>
@@ -708,7 +708,7 @@ function vUsers(){
   ${mem.map(m=>{const e=P[m.id]||{};const role=e.role??m.role;const sus=m.status==='suspended';const dirty=['name','phone','role','queue','team'].some(k=>k in e&&e[k]!==(m[k]||''));
     return `<tr class="${dirty?'dirty':''}" style="${sus?'opacity:.55':''}"><td>${who(m)}</td>
     <td><input type="text" class="uin" data-mname="${m.id}" value="${esc(e.name??m.name??'')}"></td><td><input type="tel" data-mphone="${m.id}" value="${esc(e.phone??m.phone??'')}" class="uph"></td>
-    <td>${roleSel(m.id,role,'data-mrole')}<small class="upg">${sus?'<span class="pill bad">ระงับอยู่</span>':esc(ROLE_PAGE[role]||'-')}</small></td><td>${teamSel(m.id,e.queue??m.queue??'','data-mteam',role,e.team??m.team??'')}</td>
+    <td>${roleSel(m.id,role,'data-mrole')}<small class="upg">${sus?'<span class="pill bad">ระงับอยู่</span>':esc(ROLE_PAGE[role]||'-')}${m.line?' · LINE ✓':''}</small></td><td>${teamSel(m.id,e.queue??m.queue??'','data-mteam',role,e.team??m.team??'')}</td>
     <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${dirty?`<button class="btn g sm" data-save="${m.id}" ${S.busy?'disabled':''}>บันทึก</button>`:''}
       <button class="btn l sm" data-sus="${m.id}" ${S.busy?'disabled':''}>${sus?'เปิดใช้':'ระงับ'}</button><button class="btn l sm" data-del="${m.id}" title="ลบผู้ใช้" ${S.busy?'disabled':''}>ลบ</button></div></td></tr>`}).join('')}
   </tbody></table></div>`:'<div class="empty">ยังไม่มีผู้ใช้</div>'}
@@ -1238,7 +1238,7 @@ function palItems(q){q=q.trim().toLowerCase();if(!isSys()){const it=myTabs().map
   ...Object.values(S.members).map(m=>({t:m.name||m.email,k:'users',sub:(ROLE[m.role]||'ผู้ดูแลระบบ')})),...Object.values(S.joinreq).map(r=>({t:(r.name||r.email)+' (รออนุมัติ)',k:'users',sub:'คำขอ'}))];
   return (q?it.filter(x=>(x.t+' '+x.sub).toLowerCase().includes(q)):it).slice(0,12)}
 let palI=0;
-function palDraw(){const L=palItems($('#palq').value);palI=Math.min(palI,Math.max(0,L.length-1));$('#pall').innerHTML=L.map((x,i)=>`<li class="${i===palI?'on':''}" data-pk="${x.k}" data-pi="${i}">${esc(x.t)}<small>${esc(x.sub)}</small></li>`).join('')||'<li>ไม่พบ</li>'}
+function palDraw(){const L=palItems($('#palq').value);palI=Math.min(palI,Math.max(0,L.length-1));$('#pall').innerHTML=L.map((x,i)=>`<li id="pi${i}" role="option" aria-selected="${i===palI}" class="${i===palI?'on':''}" data-pk="${x.k}" data-pi="${i}">${esc(x.t)}<small>${esc(x.sub)}</small></li>`).join('')||'<li>ไม่พบ</li>';$('#palq').setAttribute('aria-activedescendant',L.length?'pi'+palI:'')}
 function palOpen(){$('#pal').style.display='flex';$('#palq').value='';palI=0;palDraw();$('#palq').focus()}
 function palClose(){$('#pal').style.display='none'}
 function palGo(k){palClose();goTab(k)}
