@@ -98,7 +98,7 @@ function needs(n,j,c,s){
   const L={1:[['ทีมขาย',j.salesTeam],['ชื่อ-นามสกุลลูกค้า',c.firstName&&c.lastName],['เบอร์ติดต่อ',c.phone],['ตำแหน่ง (ลิงก์ Google Maps)',s.mapLink],['วันและเวลานัดสำรวจ',j.queueDate&&j.queueTime]],
    2:[['ทีมสำรวจ',j.surveyTeam||j.surveyor]],
    3:[...svSteps(j,s).map(x=>[x.t,x.ok]),['ขนาดที่เสนอ',j.proposedKw],['รุ่นอินเวอร์เตอร์ที่เสนอ',j.proposedModel]],
-   4:[['วันที่ลูกค้าตกลง',j.agreedDate]],5:[['วันติดตั้งที่จอง',j.installDate]],
+   4:[],5:[['วันติดตั้งที่จอง',j.installDate]],
    6:[['ผู้รับเหมา / ทีมช่าง',j.installTeam],['ผู้คุมงาน',j.supervisor]],
    7:[['รุ่นเครื่อง',e.model],['S/N เครื่อง',e.sn],['จำนวนแผง',e.panels],['Single Line ตามจริง',e.sldAsBuilt]],
    8:[['เตรียมเอกสาร',d.prepared],['ลูกค้าเซ็น',d.signed],['ยื่นเอกสารต่อการไฟฟ้า',d.sentTon],['การไฟฟ้าตรวจ',d.inspected],['ส่งเอกสารสรุปงานให้ลูกค้า',d.summary]]};
@@ -1605,6 +1605,7 @@ function viewJob(id){
     if(n===ST.ACCEPT){right=acceptCard(j,act);}
     else if(n===ST.BOOK&&act&&ready){right=acceptCard(j,act,nextRole);}
     else if(n===ST.SURVEY){right=svCard(j,c,s,act);if(isImp(j)&&myGroup()==='admin')other+=`<section class="act" aria-label="ปิดงานสำรวจแทน"><div><h2>ปิดงานสำรวจแทนคนสำรวจ</h2><span class="sub">สำหรับงานที่นำเข้าจาก Excel และสำรวจเสร็จไปแล้วนอกระบบ · งานจะไปขั้น "${esc(STAGES[ST.OFFER].name)}"</span></div><div class="btns"><button class="btn" data-act="impsv">ปิดงานสำรวจแทน</button></div></section>`;}
+    else if(n===ST.OFFER){right=insCard(j,act,true);}
     else if(n===ST.INSREQ){right=insCard(j,act);}
     else if(n===ST.INSTALL){right=asgCard(j,act);}
     else if(n===ST.COMM&&j.status==='active'){right=insFormCard(j,'');if(isImp(j)&&['admin','dispatch'].includes(myGroup()))other+=`<section class="act" aria-label="ติดตั้งเสร็จแล้ว"><div><h2>ติดตั้งเสร็จไปแล้ว</h2><span class="sub">สำหรับงานที่นำเข้าจาก Excel และติดตั้งเสร็จนอกระบบ · ไม่ต้องมีใบงานติดตั้ง · งานจะไปขั้น "${esc(STAGES[ST.DOCS].name)}" แล้วทีมใน Man อัปโหลด Single Line</span></div><div class="btns"><button class="btn" data-act="impins">ย้ายไป${esc(STAGES[ST.DOCS].name)}</button></div></section>`;}
@@ -1650,7 +1651,7 @@ function viewJob(id){
     <div class="jsc"><span class="sub">ขั้นปัจจุบัน</span><span class="pill ${PHC2[phaseOf(n)?.k]||'gy'} big${S.stAnim&&S.stAnim.id===j.id?' pp':''}">${esc(st.name)}</span></div>
     <div class="jsc"><span class="sub">ผู้รับผิดชอบ</span><b>${mineNow?'คุณ':esc(ownerOf(j))}</b></div>
     <div class="jsc"><span class="sub">อยู่ขั้นนี้มา</span><b class="${dd>30?'tcrit':dd>14?'twarn':''}">${dd} วัน</b></div>
-    <div class="jsc grow"><span class="sub">${n<LAST?`ถัดไป: ${esc(STAGES[n+1].name)}`:'ขั้นสุดท้าย'}</span>
+    <div class="jsc grow"><span class="sub">${n<LAST?`ถัดไป: ${esc(STAGES[n===ST.OFFER?ST.INSTALL:n+1].name)}`:'ขั้นสุดท้าย'}</span>
       <div class="jprog" role="progressbar" aria-label="ความคืบหน้า ขั้น ${n} จาก ${LAST}${STAGES[n]?' · '+esc(STAGES[n].name):''}" aria-valuemin="0" aria-valuemax="${LAST}" aria-valuenow="${n-1}">${STAGES.slice(1).map((x,i)=>`<i class="${i+1<n?'d':i+1===n?'c':''}${i+2===n&&S.stAnim&&S.stAnim.id===j.id?' grow':''}" title="${esc(x.name)}"></i>`).join('')}${S.stAnim&&S.stAnim.id===j.id?(S.stAnim=null,''):''}</div></div>
   </section>`:`<section class="card jst"><div class="jsc"><span class="sub">สถานะ</span>${stOf(j)==='cancelled'?'<span class="pill gy big">ยกเลิก</span>':j.status==='lost'?'<span class="pill gy big">ลูกค้ายังไม่ตกลง</span>':'<span class="pill ok big">ปิดงานแล้ว · ดูแลหลังการขาย</span>'}</div></section>`}
   <div class="banner" id="heldNote" hidden>งานนี้มีการอัปเดตระหว่างแก้ไข บันทึกหรือยกเลิกเพื่อดูข้อมูลล่าสุด</div>
@@ -1668,14 +1669,14 @@ function engList(){return [...new Set([...Object.values(S.members).filter(m=>m.r
 function insDays(j){const a=j.installDate;if(!a||!/^\d{4}-\d{2}-\d{2}$/.test(a))return [];const b=j.installEnd&&j.installEnd>a?j.installEnd:a;const L=[];let k=a;while(k<=b&&L.length<31){L.push(k);k=isoAdd(k,1)}return L}
 const onIns=(j,k)=>insDays(j).includes(k);
 function installsOn(k,exceptId){return Object.values(S.jobs).filter(x=>x.id!==exceptId&&x.status==='active'&&x.stage>=ST.INSTALL&&x.stage<=ST.INSTALL&&onIns(x,k))}
-function insCard(j,act){
+function insCard(j,act,offer){
   const d0=j.installDate||j.wantInstallDate||'';const L=d0?installsOn(d0,j.id):[];
   return `<section class="act" aria-label="จองคิวติดตั้ง">
-    <div><h2>จองคิวติดตั้ง</h2><span class="sub">ลูกค้าตกลง ${j.agreedDate?fd(j.agreedDate):''}${j.wantInstallDate?' · สะดวก '+fd(j.wantInstallDate):''}</span></div>
+    <div><h2>จองคิวติดตั้ง</h2><span class="sub">${offer?'กดจองคิวติดตั้ง = ลูกค้าตกลง (บันทึกวันตกลงให้อัตโนมัติ)':'ลูกค้าตกลง '+(j.agreedDate?fd(j.agreedDate):'')}${j.wantInstallDate?' · สะดวก '+fd(j.wantInstallDate):''}</span></div>
     <div class="fld">วันติดตั้ง${act?dateCtl('ins-d',d0,today(),'วันติดตั้ง'):`<b>${d0?fd(d0):'—'}</b>`}</div>
     <label class="fld" for="ins-t">ผู้รับเหมา<input id="ins-t" value="${esc(j.installTeam||'')}" placeholder="ชื่อผู้รับเหมา / ทีมช่าง" ${act?'':'disabled'}></label>
     <span class="sub">${L.length?`วันนั้นมีงานติดตั้งแล้ว ${L.length} งาน: ${L.map(x=>esc(x.title)).join(' · ')}`:'เลือกวัน ใส่ผู้รับเหมา แล้วกดจอง'}</span>
-    <div class="btns"><button class="btn dk" data-act="bookins" ${act?'':'disabled'}>จองคิวติดตั้ง</button></div>
+    <div class="btns"><button class="btn dk" data-act="bookins" ${act?'':'disabled'}>จองคิวติดตั้ง</button>${offer?`<button class="btn" data-act="lost" ${act?'':'disabled'}>ลูกค้ายังไม่ตกลง</button>${act?'<button class="btn sm" data-act="back" style="align-self:flex-start;box-shadow:none;color:var(--mut)">ย้อนกลับขั้นก่อนหน้า</button>':''}`:''}</div>
     ${act?'':`<span class="sub">รอ${esc(ownerOf(j))}จองคิว</span>`}</section>`;
 }
 function dateCtl(id,val,min,label){return `<label class="dctl" for="${id}"><span>${val?fd(val):'เลือกวัน'}</span>${svg('cal','#6b6e76',2)}<input type="date" id="${id}" value="${esc(val||'')}" ${min?`min="${min}"`:''} aria-label="${esc(label||'วันที่')}"></label>`}
@@ -2905,10 +2906,12 @@ async function doAct0(a,jid){
     await pushHist(j,ev('handoff',`ส่งใบงาน ${no} · สำรวจ ${fd(j.queueDate)} ${j.queueTime||''} · ${eng}${outSv?' (นอกระบบ)':''}${help?' + '+help:''}`,{from:j.stage,to:ST.SURVEY}),{jobNo:no,surveyor:eng,surveyTeam:SV_TEAMS.includes(eng)?eng:'',...(S.me.role?{surveyorId:who?who[0]:'',surveyHelpers:help}:{}),surveyDate:j.queueDate,woNote:wn,stage:ST.SURVEY,stageSince:now});
     toast('ส่งใบงาน '+no+' ให้ '+eng+(help?' + '+help:'')+' แล้ว');return}
   if(a==='bookins'){
+    if(n!==ST.OFFER&&n!==ST.INSREQ)return;const ag=n===ST.OFFER;
     const d=(($('#ins-d-'+j.id)||$('#ins-d'))?.value||'').trim();if(!d)return toast('เลือกวันเริ่มติดตั้งก่อน');
     let e2=(($('#ins-e-'+j.id))?.value||'').trim();if(e2&&e2<d)return toast('วันสุดท้ายต้องไม่ก่อนวันเริ่มติดตั้ง');if(e2===d)e2='';
     const lb=e2?`${fd(d)} – ${fd(e2)}`:fd(d);const tm=(($('#ins-t'))?.value||'').trim();
-    await pushHist(j,ev('handoff',`จองคิวติดตั้ง ${lb}${tm?' · ผู้รับเหมา '+tm:''}`,{from:ST.INSREQ,to:ST.INSTALL}),{installDate:d,installEnd:e2,...(tm?{installTeam:tm}:{}),stage:ST.INSTALL,stageSince:now});
+    if(ag){const r=await askResurvey(j);if(r!==false)return}
+    await pushHist(j,ev('handoff',`${ag?'ลูกค้าตกลง · ':''}จองคิวติดตั้ง ${lb}${tm?' · ผู้รับเหมา '+tm:''}`,{from:n,to:ST.INSTALL}),{...(ag&&!j.agreedDate?{agreedDate:today()}:{}),installDate:d,installEnd:e2,...(tm?{installTeam:tm}:{}),stage:ST.INSTALL,stageSince:now});
     toast('จองคิวติดตั้ง '+lb+' แล้ว');return}
   if(a==='impins'){if(!isImp(j)||n!==ST.COMM||j.status!=='active')return;
     if(!await confirmBox('ติดตั้งเสร็จไปแล้ว?','งานนำเข้าที่ติดตั้งเสร็จนอกระบบ · งานจะไปขั้น "'+STAGES[ST.DOCS].name+'" โดยไม่มีใบงานติดตั้ง และบันทึกในไทม์ไลน์','ย้ายขั้น','pri'))return;
@@ -2944,12 +2947,13 @@ async function doAct0(a,jid){
   if(a==='resume'){await pushHist(j,ev('handoff','เปิดงานต่อ ('+STAGES[n].name+')'),{status:'active',stageSince:now,cancelReason:'',cancelledAt:null,autoCancelled:false});toast('เปิดงานต่อแล้ว');return}
   if(a==='rebook'){if(!await confirmBox('จองใหม่','ใช้ข้อมูลเดิม แล้วเลือกวันสำรวจใหม่','จองใหม่','dk'))return;
     await pushHist(j,ev('handoff','จองใหม่ (ข้อมูลเดิม)',{to:ST.BOOK}),{status:'active',stage:ST.BOOK,stageSince:now,cancelReason:'',cancelledAt:null,autoCancelled:false,surveyTeam:'',surveyor:'',surveyorId:'',surveyHelpers:'',queueUnlock:''});toast('เปิดงานแล้ว เลือกวันใหม่');return}
-  if(a==='reopen'){await pushHist(j,ev('handoff','ลูกค้าตกลง ไปนัดติดตั้ง',{to:ST.INSREQ}),{status:'active',stage:ST.INSREQ,stageSince:now,lostReason:''});return}
+  if(a==='reopen'){await pushHist(j,ev('handoff','เปิดงานกลับมา รอจองคิวติดตั้ง',{to:ST.OFFER}),{status:'active',stage:ST.OFFER,stageSince:now,lostReason:''});return}
   if(a==='lost'||a==='back'){
-    const title={lost:'ลูกค้ายังไม่ตกลง',back:`ย้อนกลับไป${STAGES[n-1].name}`}[a];
+    const pv=n===ST.INSTALL?ST.OFFER:n-1;
+    const title={lost:'ลูกค้ายังไม่ตกลง',back:`ย้อนกลับไป${STAGES[pv].name}`}[a];
     const r=await ask(title,'เหตุผล');if(r==null)return;
     if(a==='lost')await pushHist(j,ev('lost','ลูกค้ายังไม่ตกลง: '+r),{status:'lost',lostReason:r,stageSince:now});
-    if(a==='back')await pushHist(j,ev('back',`ย้อนกลับไป${STAGES[n-1].name}: ${r}`,{from:n,to:n-1}),{stage:n-1,stageSince:now});
+    if(a==='back')await pushHist(j,ev('back',`ย้อนกลับไป${STAGES[pv].name}: ${r}`,{from:n,to:pv}),{stage:pv,stageSince:now});
   }
 }
 function confirmBox(title,msg,ok,cls){return new Promise(res=>{
@@ -3257,7 +3261,7 @@ function cvInsList(){const o=CV.ins,q=o.q.trim().toLowerCase();
   const L=cvInsJobs().filter(j=>!q||[j.title,j.jobNo,cOf(j).name,cOf(j).phone,sOf(j).label].join(' ').toLowerCase().includes(q));
   if(!cvInsJobs().length)return '<p class="cvnote">ไม่มีงานที่รอจองคิวติดตั้ง (ต้องสำรวจและส่งแบบให้เซลส์แล้ว)</p>';
   if(!L.length)return '<p class="cvnote">ไม่พบงาน</p>';
-  return L.map(j=>`<button type="button" class="cvtpi cvij ${o.jid===j.id?'on':''}" data-cvinsj="${esc(j.id)}" aria-pressed="${o.jid===j.id}"><span class="cvljt"><b>${esc(j.title||cOf(j).name||'ไม่มีชื่อไซต์')}</b><small>${esc([j.jobNo,j.proposedKw?j.proposedKw+' kW':'',j.agreedDate?'ตกลง '+fd(j.agreedDate):'',j.wantInstallDate?'สะดวก '+fd(j.wantInstallDate):''].filter(Boolean).join(' · '))}</small>${j.stage===ST.OFFER?'<small class="cvio">ยังไม่กดลูกค้าตกลง · จองแล้วจะบันทึกว่าลูกค้าตกลงให้</small>':''}</span></button>`).join('')}
+  return L.map(j=>`<button type="button" class="cvtpi cvij ${o.jid===j.id?'on':''}" data-cvinsj="${esc(j.id)}" aria-pressed="${o.jid===j.id}"><span class="cvljt"><b>${esc(j.title||cOf(j).name||'ไม่มีชื่อไซต์')}</b><small>${esc([j.jobNo,j.proposedKw?j.proposedKw+' kW':'',j.agreedDate?'ตกลง '+fd(j.agreedDate):'',j.wantInstallDate?'สะดวก '+fd(j.wantInstallDate):''].filter(Boolean).join(' · '))}</small>${j.stage===ST.OFFER?'<small class="cvio">เสนอลูกค้าแล้ว · จองแล้วถือว่าลูกค้าตกลง</small>':''}</span></button>`).join('')}
 function cvInsPop(anchor){const o=CV.ins;if(!o)return;CV.pr=()=>cvInsPop(null);CV.pr.k='ins';
   const busy=installsOn(o.d,o.jid);const fl=cvFlOk();
   cvOpen(`${fl?'<div class="gkh"><span class="gkg" aria-hidden="true"></span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>':`<div class="cvph"><b class="cvpt">จองคิวติดตั้งโซลาร์</b><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div>`}
