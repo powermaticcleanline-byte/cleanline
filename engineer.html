@@ -931,6 +931,8 @@ html.desk .wrap.dhm{min-height:0}
 /* 4 ธ.ค. audit: ข้ามไปเนื้อหา · แท็บรายการงาน */
 .skip{position:fixed;top:12px;left:12px;z-index:100001;padding:10px 16px;border-radius:12px;border:0;background:#16171d;color:#fff;font:inherit;font-size:15px;font-weight:600;transform:translateY(-200%);cursor:pointer}.skip:focus-visible{transform:none;outline:3px solid #7ec242;outline-offset:2px}
 html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
+/* ปุ่มเครื่องมือในแถบเขียว (ผู้ใช้เลือก 6 ธ.ค.: ไม่ต้องเลื่อนหา) */
+.hqa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:14px -4px 0}.hqa button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;color:#fff;padding:4px 0;min-height:44px}.hqa .ki{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;position:relative;transition:transform .16s cubic-bezier(.23,1,.32,1)}.hqa button:active .ki{transform:scale(.92)}.hqa .ki svg{width:22px;height:22px}.hqa small{font-size:12px;line-height:1.2;text-align:center}.hqa .bd{position:absolute;top:-4px;right:-4px}
 </style>
 <link rel="stylesheet" media="(min-width:1024px)" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 </head>
@@ -2205,11 +2207,10 @@ function viewToday(){
     <div class="hbt"><button class="hbav" data-go="#me" aria-label="โปรไฟล์ของฉัน">${meAv(u,'hav')}</button><div class="hbn"><small>${esc(fdLong(T))}</small></div>
      <button class="hbi" data-go="#noti" aria-label="การแจ้งเตือน${nNew?' ใหม่ '+nNew+' เรื่อง':''}">${ic('bell')}${nNew?`<span class="bd">${nNew}</span>`:''}</button></div>
     <div class="hrow"><div><p class="hgreet">${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'เย็นแล้ว เหนื่อยไหม'}</p><p class="hname" role="heading" aria-level="1">${esc(u.name||'')}</p>
-     <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div></div></div></div>
+     <div class="ringw"><button type="button" class="hring" data-dayline aria-label="งานวันนี้ เสร็จ ${dn} จาก ${D.length} งาน ดูเส้นทางวันนี้"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span></button><div class="rtxt">${rtx}</div></div></div></div><nav class="hqa" aria-label="เครื่องมือ">${qa.map(([h,i,t,c,n])=>`<button data-go="${h}"><span class="ki ${c}">${ic(i)}${n?`<i class="bd">${n}</i>`:''}</span><small>${t}</small></button>`).join('')}</nav></div></div>
    <div id="hmini" aria-hidden="true"><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
    <main class="wrap hm${first?' intro':''}">
     ${nxCard}${myWeek()}${pendBanner()}${slHome()}
-    <section class="qa">${qa.map(([h,i,t,c,n])=>`<button data-go="${h}"><span class="ki ${c}">${ic(i)}${n?`<i class="bd">${n}</i>`:''}</span><small>${t}</small></button>`).join('')}</section>
     <section class="ls"><div class="lsh"><b>${all?'งานทุกคน':'งานของฉัน'}</b><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
      <div class="tb" role="tablist">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div>
      ${list.length?list.map(j=>`<div class="jsw" data-sw="${esc(j.id)}"><div class="jsu" aria-hidden="true"><span>${ic('phone')} โทร</span><span>นำทาง ${ic('nav')}</span></div>${jrow(j,all)}</div>`).join(''):emptyState(tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง',!all?'ดูได้ว่าทีมมีงานอะไรบ้าง':'',!all?'<button class="btn" data-scope="all">ดูงานของทุกคน</button>':'')}</section>
