@@ -542,7 +542,7 @@ function tour(){if(tourSeen()||document.getElementById('tour')||route()!=='today
 let drwFrom=null;
 /* ย้อนกลับแบบ Gmail: ← / Back ของเบราว์เซอร์ / Esc กลับไปหน้าเดิม ตัวกรองและตำแหน่งเลื่อนยังอยู่ */
 const NAV={prev:'',inApp:false,scr:{},fromJob:''};
-const ROUTE_NAME={today:'ภาพรวม',equip:'สรุปอุปกรณ์',jobs:'รายการงาน',service:'งานบริการ',queue:'ปฏิทินงาน',customers:'ลูกค้า',meter:'สมาร์ทมิเตอร์'};
+const ROUTE_NAME={today:'ภาพรวม',jobs:'รายการงาน',service:'งานบริการ',queue:'ปฏิทินงาน',customers:'ลูกค้า',meter:'สมาร์ทมิเตอร์'};
 function backTo(){return NAV.inApp&&NAV.prev&&!NAV.prev.startsWith('job-')?NAV.prev:(S.f&&S.f.mine?'jobs':'jobs')}
 function backLabel(){const r=backTo();return 'กลับไป'+(ROUTE_NAME[r]||'รายการงาน')}
 async function jobBack(){if(S.dirty&&S.dirty.size&&!await confirmBox('ทิ้งการแก้ไข?','ข้อมูลที่แก้ในหน้านี้ยังไม่ได้บันทึก','ทิ้ง','pri'))return;S.dirty.clear();S.edit=null;
@@ -580,7 +580,7 @@ function render(){
   else if(r==='service')h=viewJobs('service');
   else if(r==='kb')h=viewKb();
   else if(r==='meter')h=viewMeter();
-  else if(r==='equip')h=viewEquipRpt();
+  else if(r==='equip'){location.replace('#today');return}   // สรุปอุปกรณ์ย้ายไป Console › KPI (6 ธ.ค.)
   else if(r==='trash')h=viewTrash();
   else if(r==='kb-new')h=viewKbEdit('');
   else if(r.startsWith('kb-edit-'))h=viewKbEdit(r.slice(8));
@@ -747,7 +747,7 @@ function renderSide(r){
   $('#nav1').innerHTML=`<a class="sbr" href="#today" aria-label="CLEANLINE Management · หน้าภาพรวม">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><em class="sbm" aria-hidden="true">CL</em></a>
     ${SN('today','#today','home','ภาพรวม')}
     ${SG('งาน',SN('queue','#queue','cal','ปฏิทินงาน')+SN('jobs','#jobs','list','รายการงาน','data-mine="0"',mine)+SN('service','#service','wrench','งานบริการ'))}
-    ${SG('อุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์')+(canEquip()?SN('equip','#equip','layers','สรุปอุปกรณ์'):''))}
+    ${SG('อุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์'))}
     ${SG('คลังข้อมูล',SN('form','#kb','file','แบบฟอร์มเอกสาร','data-kbt="form"')+SN('eq','#products','layers','แคตตาล็อกสินค้า','data-kbt="eq"'))}
     <div class="sgp sgend">${Object.keys(TRASH_COLS).some(canTrash)?SN('trash','#trash','trash','ถังขยะ','',trashList().length||''):''}${SN('settings','#settings','gear','ตั้งค่า')}</div>
     <div class="sft"><button type="button" class="sbtog" data-sbtog="1" aria-expanded="${!document.body.classList.contains('sbmin')}" title="${document.body.classList.contains('sbmin')?'ขยายเมนู':'ย่อเมนู'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="sbar" d="M15 10l-2 2 2 2"/></svg><span>ย่อเมนู</span></button></div>`;
