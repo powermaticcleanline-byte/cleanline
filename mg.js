@@ -130,10 +130,14 @@ const PHASES=[{k:'pre',name:'สำรวจ ออกแบบ',st:[1,2,3]},{k:
 const CADABRA='https://claude.ai/artifact/C86iFGHG9map4bEpAVTyzX';
 /* เว็บดูอินเวอร์เตอร์ (ไม่มี API · ผู้ใช้ 4 ธ.ค.): กดแล้วเปิดเว็บตามประเภทระบบ + คัดลอกชื่อ Plant ไว้วางค้นหา */
 const INV_WEB=[['Hybrid','https://www.cleanlinesolarplus.com/'],['On Grid','https://www.cleanline.solar/dist/#/login/index']];
-const invSys=j=>{const t=String((j.equipment||{}).systemType||j.request?.systemType||'').toLowerCase().replace(/[\s-]/g,'');return t==='hybrid'?'Hybrid':t==='ongrid'?'On Grid':''};
+/* ประเภทระบบ: ของที่ติดจริงก่อน (ใบติดตั้ง → รุ่นในแคตตาล็อก) แล้วค่อยที่เสนอ/ที่ลูกค้าอยากได้ · ชื่อรุ่นที่มีคำ hybrid/on grid ก็ใช้ได้ */
+const invNorm=v=>{const t=String(v||'').toLowerCase().replace(/[\s_-]/g,'');return /hybrid|hyb/.test(t)?'Hybrid':/ongrid|gridtie|ongird/.test(t)?'On Grid':''};
+const invSys=j=>{const e=j.equipment||{},P=Array.isArray(j.proposals)?j.proposals[0]:null;if(invNorm(e.systemType))return invNorm(e.systemType);
+  for(const m of [e.model,e.inverterModel,j.proposedModel,P&&P.proposedModel]){if(!m)continue;const c=eqrCat(m);const t=invNorm(c&&c.type)||invNorm(m);if(t)return t}
+  return invNorm(P&&P.systemType)||invNorm(j.request&&j.request.systemType)};
 const invWebs=j=>{const t=invSys(j);return INV_WEB.filter(w=>!t||w[0]===t)};
 const invOn=j=>j.status==='done'||(j.status==='active'&&j.stage>=ST.COMM)||!!(j.equipment||{}).commissionDate;
-function invLinks(j,cls){const pn=(j.equipment||{}).plantName||'',W=invWebs(j);return W.map(([t,u])=>`<a class="${cls}" href="${u}" target="_blank" rel="noopener" data-plant="${esc(pn)}" title="เปิดเว็บอินเวอร์เตอร์${pn?' · คัดลอกชื่อ Plant ไว้วางค้นหา':''}">${svg('bolt','currentColor',2)}ดูอินเวอร์เตอร์${W.length>1?' '+t:''}</a>`).join('')}
+function invLinks(j,cls){const pn=(j.equipment||{}).plantName||'',W=invWebs(j);return W.map(([t,u])=>`<a class="${cls}" href="${u}" target="_blank" rel="noopener" data-plant="${esc(pn)}" title="เปิดเว็บอินเวอร์เตอร์${pn?' · คัดลอกชื่อ Plant ไว้วางค้นหา':''}">${svg('bolt','currentColor',2)}ดูอินเวอร์เตอร์ ${t}</a>`).join('')+(W.length>1&&cls!=='mi'?'<span class="invq" title="ใบติดตั้ง/รุ่นที่เสนอยังไม่บอกประเภท">ยังไม่รู้ว่าเป็นแบบไหน</span>':'')}
 const IC={
  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
