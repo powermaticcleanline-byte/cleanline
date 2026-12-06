@@ -463,20 +463,7 @@
       '#clg .cg-ft{margin-top:46px;font-size:13px;color:#8a9484}' +
       '@media (max-width:820px){#clg{grid-template-columns:1fr;grid-template-rows:minmax(300px,46vh) auto}' +
         '#clg .cg-sc{margin:10px 10px 0;border-radius:24px}#clg .cg-bx{padding:30px 26px 34px;max-width:none}#clg .cg-h{font-size:38px}#clg .cg-lg{margin-bottom:22px}#clg .cg-ft{margin-top:28px}}' +
-      '#clg.man{display:block;background:radial-gradient(120% 60% at 50% 0%,#b5e54a 0%,#93d209 55%,#84c40b 100%);font-family:Prompt,"Noto Sans Thai",Inter,system-ui,sans-serif;color:#16171d;overflow-x:hidden}' +
-      '#clg.man .cm{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}' +
-      '#clg.man .cm-bl{position:absolute;border-radius:50%;background:rgba(255,255,255,.22);pointer-events:none}' +
-      '#clg.man .cm-top{position:relative;flex:1;min-height:300px;display:flex;align-items:flex-end;justify-content:center;padding-top:max(24px,env(safe-area-inset-top))}' +
-      '#clg.man .cm-top{align-items:center}#clg.man .cm-ic{position:relative;z-index:2;width:120px;height:120px;border-radius:28px;box-shadow:0 14px 32px -12px rgba(22,23,29,.5)}' +
-      '#clg.man .cm-sh{position:relative;z-index:1;background:#fbf7ec;border-radius:36px 36px 0 0;border-top:3px solid #16171d;padding:30px 28px calc(28px + env(safe-area-inset-bottom))}' +
-      '#clg.man .cm-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #16171d;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}' +
-      '#clg.man .cm-chip img{height:11px;width:auto}' +
-      '#clg.man .cm-h{font-size:28px;font-weight:600;line-height:1.25;margin:12px 0 6px}' +
-      '#clg.man .cm-s{font-size:15.5px;color:#4b4f59;margin:0 0 22px;line-height:1.5}' +
-      '#clg.man #clg-btn{justify-content:center;margin:0 0 4px}#clg.man .cg-m{text-align:center}' +
-      '#clg.man .cm-ft{margin-top:10px;font-size:12.5px;color:#6b6f7b;text-align:center}' +
-      '#clg.man .cg-p{font-size:15px;color:#3a3d47}#clg.man .b{background:#16171d}#clg.man .b.l{background:#eceee8;color:#16171d}' +
-      '#clg.mg{display:block;overflow:auto;background:#fff;color:#16171d;font-family:"Noto Sans Thai Looped","Noto Sans Thai",Inter,system-ui,sans-serif}' +
+      '#clg.mg{display:block;max-width:none;overflow:auto;background:#fff;color:#16171d;font-family:"Noto Sans Thai Looped","Noto Sans Thai",Inter,system-ui,sans-serif}' +
       '#clg.mg .mg-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}' +
       '#clg.mg .mg-art{position:relative;background:#16171d;color:#fff;overflow:hidden;min-height:560px}' +
       '#clg.mg .mg-art::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 25% 75%,rgba(147,210,9,.13),transparent 70%)}' +
@@ -601,7 +588,7 @@
         '<div class="cg-h" role="heading" aria-level="1">' + esc(nm) + '</div><div class="cg-tg">' + esc(PAGE_TAG[st.page] || '') + '</div>' + body +
         '<div class="cg-ft">แผนก Energy เพาเวอร์เมติค</div></div>';
     };
-    if (st.page === 'admin') {   // Management: การ์ดกลางจอ ภาพซ้าย ฟอร์มขวา (ตามภาพอ้างอิงจากผู้ใช้ 20 พ.ย.)
+    if (st.page === 'admin' || st.page === 'engineer') {   // Management + Man (Man ใช้แบบเดียวกันตั้งแต่ 6 ธ.ค.): การ์ดกลางจอ ภาพซ้าย ฟอร์มขวา (ตามภาพอ้างอิงจากผู้ใช้ 20 พ.ย.)
       el.className = 'mg';
       var LA = kind === 'login' && lastAcct();
       var HM = { login: LA ? ['ยินดีต้อนรับกลับ', 'เครื่องนี้เคยเข้าในชื่อนี้'] : ['เข้าสู่ระบบ', 'ใช้บัญชี Google ของบริษัท'], pending: ['อีกนิดเดียว', 'ส่งคำขอเข้าใช้แล้ว รออนุมัติบัญชีนี้'], wrong: ['บัญชีนี้ใช้ Management ไม่ได้', 'ลองเปลี่ยนบัญชี หรือไปหน้าที่บัญชีนี้ใช้ได้'] };
@@ -609,20 +596,8 @@
         var hd = HM[kind] || HM.login;
         return '<div class="mg-c"><div class="mg-art"><img class="mg-lg" src="logo.webp" alt="CLEANLINE">' +
           '<div class="mg-ck" aria-hidden="true"></div><p class="mg-dt">' + thDate(new Date()) + '</p><p class="mg-ft">แผนก Energy เพาเวอร์เมติค</p></div>' +
-          '<div class="mg-f"><div class="mg-in"><p class="mg-k">CLEANLINE MANAGEMENT</p><div class="mg-h" role="heading" aria-level="1">' + hd[0] + '</div><p class="mg-s">' + hd[1] + '</p>' + body + '</div>' +
+          '<div class="mg-f"><div class="mg-in"><p class="mg-k">' + (st.page === 'engineer' ? 'CLEANLINE MAN' : 'CLEANLINE MANAGEMENT') + '</p><div class="mg-h" role="heading" aria-level="1">' + hd[0] + '</div><p class="mg-s">' + hd[1] + '</p>' + body + '</div>' +
           '<p class="mg-hp">ติดปัญหาเข้าไม่ได้ ติดต่อผู้ดูแลระบบ</p></div></div>';
-      };
-    } else if (st.page === 'engineer') {
-      el.className = 'man';
-      var MG = false;
-      var HEAD = { login: [MG ? 'สวัสดี! เริ่มงานกัน' : 'สวัสดี! ไปลุยงานกัน', 'ลงชื่อเข้าใช้ครั้งเดียว ใช้ได้ยาว ๆ'], pending: ['อีกนิดเดียวนะ', 'รอผู้ดูแลระบบอนุมัติบัญชีของคุณ'], wrong: ['บัญชีนี้ใช้ ' + (MG ? 'Management' : 'Man') + ' ไม่ได้', 'ลองเปลี่ยนบัญชี หรือไปหน้าที่บัญชีนี้ใช้ได้'] };
-      frame = function (body) {
-        var hd = HEAD[kind] || HEAD.login;
-        return '<div class="cm"><i class="cm-bl" style="width:260px;height:260px;left:-90px;top:40px"></i><i class="cm-bl" style="width:120px;height:120px;right:-30px;top:230px"></i>' +
-          '<div class="cm-top"><img class="cm-ic" src="icon-man-192.png?v=20261206" alt="" width="120" height="120"></div>' +
-          '<div class="cm-sh"><span class="cm-chip"><img src="logo.webp" alt="CLEANLINE">' + (MG ? 'Management' : 'Man') + '</span>' +
-          '<div class="cm-h" role="heading" aria-level="1">' + hd[0] + '</div><p class="cm-s">' + hd[1] + '</p>' + body +
-          (kind === 'login' ? '<div class="cm-ft">ใช้บัญชี Google ของบริษัท</div>' : '') + '</div></div>';
       };
     } else if (st.page === 'console') {   // Console (28 พ.ย.): ฟ้าตามเวลาจริง + ทุ่งแผงโซลาร์ + การ์ดกระจก · สไตล์อยู่ใน console.html (#clg.cs)
       el.className = 'cs';
