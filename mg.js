@@ -93,7 +93,6 @@ function svSteps(j,s){
    {k:'folder',t:'สร้างโฟลเดอร์งาน',ok:!!v.folder,at:v.folderAt},
    {k:'onsite',t:'ออกไปสำรวจ ถึงหน้างาน',ok:!!v.onsite,at:v.onsite},
    {k:'form',t:'กรอกข้อมูลตามใบงาน',ok:formOk,auto:true},
-   {k:'photos',t:'ถ่ายรูป ส่งเข้าโฟลเดอร์',ok:!!v.photos,at:v.photosAt},
    {k:'sign',t:'ลูกค้าเซ็นปิดงานสำรวจ',ok:!!v.sign,at:v.sign?.at},
    {k:'draw',t:'อัปโหลดแบบติดตั้ง (ทีมช่างทำในแอปช่าง)',ok:!!(v.cad&&v.cadFiled),at:v.cadFiled}];
 }

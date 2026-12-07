@@ -1446,7 +1446,6 @@ function svSteps(j,s){
    {k:'folder',t:'สร้างโฟลเดอร์งาน',ok:!!v.folder,at:v.folderAt},
    {k:'onsite',t:'ออกไปสำรวจ ถึงหน้างาน',ok:!!v.onsite,at:v.onsite},
    {k:'form',t:'กรอกข้อมูลตามใบงาน FM-EN-028-A',ok:formOk,auto:true},
-   {k:'photos',t:'ถ่ายรูป ส่งเข้าโฟลเดอร์',ok:!!v.photos||!!v.backfill,at:v.photosAt},
    {k:'sign',t:'ลูกค้าเซ็นปิดงานสำรวจ',ok:!!v.sign||!!v.backfill,at:v.sign?.at},
    {k:'draw',t:'อัปโหลดแบบติดตั้ง',ok:!!(v.cad&&v.cadFiled),at:v.cadFiled}];
 }
@@ -2169,7 +2168,7 @@ async function ifMakePdf(id){const j=C().jobs[id];if(!j||!j.installForm)return f
   catch(err){console.warn('pdf:',err&&err.message||err);toast('สร้าง PDF ไม่สำเร็จ กด "สร้างใบงาน PDF" อีกครั้งในหน้างาน');return false}}
 const icCan=j=>actionable(j)&&j.stage===ST.COMM&&(ownedByMe(j)||me().role==='lead');
 function icMissing(j){const d=icDraft(j),P=S.api.listPhotos(j.id),m=[];if(!d.model)m.push('รุ่นอินเวอร์เตอร์');if(!d.sn)m.push('S/N เครื่อง');(d.slaves||[]).forEach((u,i)=>{if(!String(u.sn||'').trim())m.push('S/N Slave '+(i+1))});if(!(+d.panels>0))m.push('จำนวนแผง');
-  IC_KINDS.forEach(([k,t,r])=>{if(r&&!P.some(p=>p.kind===k))m.push('รูป '+t)});return m.concat(ifMissing(j))}
+  return m.concat(ifMissing(j))}
 function viewIc(id){
   const j=C().jobs[id];if(!j)return topBar('ใบงานติดตั้ง',{back:true})+`<main class="wrap">${emptyBox('ไม่พบงานนี้','','x')}</main>`;
   const s=sOf(j),c=cOf(j),done=j.stage>ST.COMM||j.status==='done';
@@ -2200,7 +2199,7 @@ function viewIc(id){
     <div class="tst"><span>จำนวนแผง ${esc((panelProduct().watt||625)+' W')}</span><div class="qs"><button type="button" data-icstep="-1">−</button><input id="ic-panels" data-ic="panels" type="number" inputmode="numeric" value="${esc(d.panels)}"><button type="button" data-icstep="1">+</button></div></div>
     ${(()=>{const kw=inv?inv.kw*(1+(icDraft(j).slaves||[]).length):0,r=+d.panels>0&&kw?Math.round(kwpOf(+d.panels)/kw*100):0;return `<p class="${r>150?'twarn':'hint'}" style="margin:4px 0 12px">${+d.panels>0?`รวม ${kwpOf(+d.panels)} kWp${r?` · ${r}% ของอินเวอร์เตอร์`:''}${r>150?' · เกิน 150% ตรวจจำนวนแผงหรือรุ่นอีกครั้ง':''}`:'ใส่จำนวนแผงที่ติดจริง'}</p>`})()}
     ${inp('plantName','Plant name (ในแอปมอนิเตอร์)','เช่น Akkharet_Home')}${inp('commissionDate','วันที่ติดตั้งเสร็จ','',0,'date')}</section>
-   <section class="card"><h2>${ic('cam')}รูปงานติดตั้ง</h2>${photoTiles(j,false,IC_KINDS)}</section>
+
    ${ifCards(j)}
    <section class="card ${m.length?'icmiss':'icok'}" id="icm">${m.length?`<b>${ic('doc')}ยังขาด ${m.length} รายการ</b><p>${esc(m.join(' · '))}</p>`:`<b>${ic('check')}ครบแล้ว พร้อมส่งต่อทำเอกสารขนานไฟ</b>`}</section></main>
    <div class="abar"><div class="in"><span class="icst" id="icst" aria-live="polite">${icStTxt(id)}</span><button class="btn pri" data-icclose ${m.length||S.busy?'disabled':''}${m.length&&!S.busy?` data-try="${esc(j.id)}"`:''}>${ic('check')}ปิดงาน ส่งต่อ</button></div></div>`;
@@ -2208,7 +2207,7 @@ function viewIc(id){
 function icSummary(j){const e=j.equipment||{},row=(l,v)=>v?`<div class="sr"><span>${l}</span><b>${esc(v)}</b></div>`:'';
   return `<section class="card"><h2>${ic('check')}ติดตั้งเสร็จ ${e.commissionDate?fd(e.commissionDate):''}</h2><div class="slb">${row('อินเวอร์เตอร์',e.model)}${row(invUnits(e).length>1?'S/N Master':'S/N',e.sn)}${row('S/N WiFi',e.wifiSn)}${invUnits(e).slice(1).map((u,i)=>row('Slave '+(i+1),[u.model,u.sn&&'S/N '+u.sn,u.wifiSn&&'WiFi '+u.wifiSn].filter(Boolean).join(' · '))).join('')}${row('Smart meter',e.meter)}${row('CT',e.ct)}${row('แบตเตอรี่',[e.batteryModel,e.batterySn].filter(Boolean).join(' · '))}${row('แผง',e.panels?e.panels+' แผง':'')}${row('Plant name',e.plantName)}</div></section>
    ${j.installForm?`<section class="card"><h2>${ic('doc')}ใบงานติดตั้ง</h2>${j.installForm.pdf&&j.installForm.pdf.url?`<button class="btn" style="width:100%" data-open="${esc(j.installForm.pdf.url)}">${ic('doc')}เปิดใบงาน (PDF)</button>`:`<button class="btn" style="width:100%" data-ifpdf="${esc(j.id)}" ${S.busy?'disabled':''}>${ic('doc')}สร้างใบงาน PDF</button>`}</section>`:''}
-   <section class="card"><h2>${ic('cam')}รูปงานติดตั้ง</h2>${photoTiles(j,true,IC_KINDS)}</section>`}
+`}
 function icPatch(j){const d=icDraft(j),inv=S.api.listProducts().find(p=>p.model===d.model),P=S.api.listPhotos(j.id);
   return {...(j.equipment||{}),model:d.model,kw:inv?inv.kw:'',systemType:inv?inv.type:'',sn:String(d.sn).trim(),wifiSn:String(d.wifiSn).trim(),meter:d.meter,ct:d.ct,panels:+d.panels||'',plantName:String(d.plantName).trim(),
     batteryModel:inv&&inv.type==='Hybrid'?d.batteryModel:'',batterySn:inv&&inv.type==='Hybrid'&&d.batteryModel?String(d.batterySn).trim():'',commissionDate:d.commissionDate,sldAsBuilt:P.some(p=>p.kind==='sld')?(j.equipment?.sldAsBuilt||Date.now()):'',
@@ -2424,8 +2423,8 @@ function viewReport(id){
    <section class="card rcard"><h2>${ic('phone')}ลูกค้า</h2>
     <div class="rcust"><div><b>${val(c.name)}</b><span>${val(s.address)}</span><span>ทีมขาย ${val([j.salesTeam,j.salesPerson].filter(Boolean).join(' · '))}</span></div>
      ${c.phone?`<button class="rb grn" data-tel="${esc(j.id)}" aria-label="โทร ${esc(c.phone)}">${ic('phone')}</button>`:''}</div></section>
-   <section class="card rcard"><h2>${ic('cam')}รูปหน้างาน <span class="cnt">${P.length}</span></h2>
-    ${P.length?`<div class="rgrid">${PHOTO_KINDS.flatMap(([k,t])=>P.filter(p=>p.kind===k).map(p=>`<button class="rcell" data-view="${esc(p.id)}" aria-label="ดูรูป${esc(t)}"><img src="${esc(/^data:image\//.test(p.dataRef)||safeUrl(p.dataRef)?p.dataRef:'')}" alt=""><small>${esc(t)}</small></button>`)).join('')}</div>`:`<p class="rmiss">${v.photos?'บันทึกไว้ '+esc(v.photos)+' รูป (อยู่ในโฟลเดอร์งาน)':'ยังไม่มีรูป'}</p>`}</section>
+   ${P.length?`<section class="card rcard"><h2>${ic('cam')}รูปหน้างาน <span class="cnt">${P.length}</span></h2>
+    ${P.length?`<div class="rgrid">${PHOTO_KINDS.flatMap(([k,t])=>P.filter(p=>p.kind===k).map(p=>`<button class="rcell" data-view="${esc(p.id)}" aria-label="ดูรูป${esc(t)}"><img src="${esc(/^data:image\//.test(p.dataRef)||safeUrl(p.dataRef)?p.dataRef:'')}" alt=""><small>${esc(t)}</small></button>`)).join('')}</div>`:`<p class="rmiss">${v.photos?'บันทึกไว้ '+esc(v.photos)+' รูป (อยู่ในโฟลเดอร์งาน)':'ยังไม่มีรูป'}</p>`}</section>`:''}
    <section class="card rcard"><h2>${ic('check')}ลายเซ็นลูกค้า</h2>
     ${v.sign?`${v.sign.img&&/^data:image\/png/.test(v.sign.img)?`<div class="sigshow"><img src="${esc(v.sign.img)}" alt="ลายเซ็น"></div>`:''}<p class="rmiss" style="color:var(--ink2)">${esc(v.sign.name||'')}${v.sign.relation?' (ผู้แทน: '+esc(v.sign.relation)+')':''} · ${fdt(v.sign.at)}</p>`:'<p class="rmiss">ยังไม่ได้เซ็น</p>'}</section>
    <section class="card rcard"><h2>${ic('list')}การสำรวจ</h2>
@@ -2444,14 +2443,14 @@ function viewPhoto(pid){
   m.querySelector('.lbx').onclick=close;
 }
 const SAMPLE_COL={meter:'#5b8def',mdb:'#34a36b',roof:'#e0883a',inverterSpot:'#8a63d2',other:'#6b7280',nameplate:'#334155',sld:'#0e7490',invDone:'#4f9a12',panelDone:'#b45309'};
-const NS_PAGES=['หน้างาน','ลูกค้า','ที่เสนอ','รูป · เซ็น','ส่งงาน'];
+const NS_PAGES=['หน้างาน','ลูกค้า','ที่เสนอ','ลายเซ็น','ส่งงาน'];
 function nsMissing(j){
   const d=draftOf(j),v=j.sv||{};
   return [null,
     SITE_F.filter(f=>f[4]&&!d.site[f[0]]).map(f=>f[1]),
     [!d.request.systemType&&'ระบบที่ลูกค้าสนใจ',d.request.govSubsidy===''&&'โครงการรัฐ',d.request.taxDeduction===''&&'ลดหย่อนภาษี'].filter(Boolean),
     d.props.flatMap((p,k)=>{const t=d.props.length>1?' แบบที่ '+(k+1):'';return [!p.proposedModel&&'รุ่นอินเวอร์เตอร์'+t,overOf(p)&&!String(p.overReason||'').trim()&&'เหตุผลที่แผงเกิน 150%'+t]}).filter(Boolean),
-    (v.backfill?[]:[...missingPhotos(j).map(x=>'รูป'+x),...(v.sign?[]:['ลายเซ็นลูกค้า'])]),
+    (v.backfill||v.sign?[]:['ลายเซ็นลูกค้า']),
     [!(v.cad&&v.cadFiled)&&'อัปโหลดแบบติดตั้ง'].filter(Boolean)];
 }
 function nsLive(j){const m=nsMissing(j),pg=nsPageOf(j),bx=$('#nsmiss');
@@ -2489,8 +2488,7 @@ function viewNs(id){
   if(pg===2)body=`<h2 class="nsp">ลูกค้าอยากได้</h2>${miss}<div class="card">${REQ_F.map(f=>fld('request.'+f[0],f[1],f[2],f[3],0,f[5],d.request[f[0]])).join('')}</div>`;
   if(pg===3)body=`<h2 class="nsp">ที่เสนอ</h2>${miss}<button class="cgo" data-go="#tool-calc-${esc(j.id)}">${ic('sun')}<span><b>คำนวณจากค่าไฟ</b><small>ได้ขนาด รุ่น จำนวนแผง แล้วกดใส่ในแบบให้เลย</small></span>${ic('go')}</button><div class="card"><div id="eqbox">${eqBlock(d,0)}</div></div><div class="card"><h2>${ic('nav')}สายไฟ (ใช้คิดราคา)</h2>${cableFields(d)}</div>`;
   if(pg===4){const resign=!v.sign||S.nsResign===id;
-    body=`<h2 class="nsp">รูป · ลายเซ็น</h2>${miss}<button class="cgo" data-go="#tool-drone-${esc(j.id)}">${ic('nav')}<span><b>เข็มทิศบนรูปโดรน</b><small>วัดทิศหลังคาจากรูปมุมสูง แล้วบันทึกเข้ารูปหลังคา</small></span>${ic('go')}</button>
-    <div class="card"><h2>${ic('cam')}รูปหน้างาน</h2>${photoTiles(j,false)}</div>
+    body=`<h2 class="nsp">ลายเซ็น</h2>${miss}<button class="cgo" data-go="#tool-drone-${esc(j.id)}">${ic('nav')}<span><b>เข็มทิศบนรูปโดรน</b><small>วัดทิศหลังคาจากรูปมุมสูง แล้วบันทึกเข้ารูปหลังคา</small></span>${ic('go')}</button>
     <div class="card"><h2>${ic('check')}ลายเซ็นลูกค้า</h2>${resign?`<div id="svsign">${fld('signWho','ผู้เซ็น','radio',['ลูกค้า','ผู้แทน'],0,'',d.signWho)}
       ${d.signWho==='ผู้แทน'?fld('signRel','เกี่ยวข้องกับลูกค้าเป็น','text',null,0,'เช่น ภรรยา บุตร',d.signRel):''}${fld('signName','ชื่อผู้เซ็น','text',null,0,'',d.signName)}
       <div class="sigbox"><canvas id="sigpad" aria-label="ช่องเซ็นชื่อ"></canvas><span class="sigph" id="sigph">ให้ลูกค้าเซ็นในกรอบนี้</span></div>
@@ -2521,7 +2519,6 @@ async function nsSave(id,pg){
     if(pg===3){const eq=eqPatch(d);if(Object.keys(eq).some(k=>!same(eq[k],j[k]??(k==='cableNote'?'':k==='cableAcM'?'':undefined))))
       await S.api.updateJob(id,eq,{kind:'edit',text:`บันทึกที่เสนอ ${eq.proposedKw?eq.proposedKw+' kW ':''}${eq.proposedModel}`+(eq.proposals.length>1?` (${eq.proposals.length} แบบ)`:'')},exp)}
     if(pg===4){const v={...(j.sv||{})};let hist=null,extra={};
-      const n=S.api.listPhotos(id).length;if(!missingPhotos(j).length&&v.photos!==n){v.photos=n;v.photosAt=now;hist={kind:'edit',text:`ส่งรูปหน้างาน ${n} รูปเข้าโฟลเดอร์`}}
       if(S.sig&&S.sig.id===id&&S.sig.strokes.some(x=>x.length>1)){
         if(!String(d.signName).trim()){toast('ใส่ชื่อผู้เซ็นก่อน');return false}
         if(d.signWho==='ผู้แทน'&&!String(d.signRel).trim()){toast('ใส่ความเกี่ยวข้องของผู้แทน');return false}
