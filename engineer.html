@@ -935,6 +935,139 @@ html.desk .dtabg{display:flex;align-items:center;gap:22px;align-self:stretch}
 .hqa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:14px -4px 0}.hqa button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;color:#fff;padding:4px 0;min-height:44px}.hqa .ki{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;position:relative;transition:transform .16s cubic-bezier(.23,1,.32,1)}.hqa button:active .ki{transform:scale(.92)}.hqa .ki svg{width:22px;height:22px}.hqa small{font-size:12px;line-height:1.2;text-align:center}.hqa .bd{position:absolute;top:-4px;right:-4px}
 .apc{background:#fff;border-radius:20px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}.apch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.apch span{font-size:14px;color:#6b6e76}.apr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 0;border-top:1px solid #eef0f2;text-align:left;font:inherit;cursor:pointer;color:inherit}.apr:first-of-type{border-top:0}.apd{display:flex;flex-direction:column;min-width:64px}.apd small,.apb small{font-size:14px;color:#6b6e76}.apb{flex:1;display:flex;flex-direction:column;min-width:0}.apkv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;font-size:15px}.apkv dt{color:#6b6e76}.apkv dd{margin:0}.apbt{display:flex;gap:8px;flex-wrap:wrap}.apbt .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .wk7d.ba{background:#dff3f7;color:#0e5566}.wk7d.ba small{color:#2c7a8c}.wk7l i.a{background:#7cc9d9}.cdots .a,.clg .a{background:#0891b2}.ca.a .cat{color:#0891b2}html.desk .wkb-e.a{background:#dff3f7;color:#0e5566}
+
+/* ===== 7 ธ.ค. จอคอม: โครงเดียวกับ Management (ผู้ใช้: "ทำบ้าทำบออะไรมา")
+ * เดิม: ทุกหน้าถูกยัดในแผ่นเทาก้อนเดียว + การ์ดขาวซ้อนข้างใน · หน้างานไม่มีระยะขอบ · ปฏิทินเป็นแบบมือถือยืด
+ * ใหม่: หัวข้อหน้าอยู่บนพื้น (32px) · เนื้อหาเป็นการ์ดกระจกแยกใบแบบ Management · รายการ/ตารางเป็นแผ่นขาว
+ * บล็อกนี้อยู่ท้ายสุด ชนะบล็อก html.desk ก่อนหน้า · มือถือไม่โดน (ทุกกฎขึ้นต้น html.desk) */
+html.desk{--gcard:linear-gradient(rgba(246,247,249,.92),rgba(238,240,244,.88));--gsh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.03),0 30px 60px -40px rgba(30,40,60,.38);--wline:rgba(16,24,40,.07)}
+/* แถบซ้าย: โลโก้ตัวอักษร + ป้ายชื่อแอป แบบ Management */
+html.desk .dbrand{display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:4px 8px 0;margin:0 0 20px;color:inherit}
+html.desk .dbrand img{width:140px;height:auto;border-radius:0}
+html.desk .dbrand span{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#f3f5f8;font-size:14px;font-weight:600;color:#676e7c}
+html.desk .dbrand .dbm{display:none}
+html.desk .mehero .av{background:linear-gradient(140deg,#4b5563,#111214)!important;color:#fff!important}
+html.desk .dbrand span::before{content:'';width:6px;height:6px;border-radius:50%;background:#7cc242}
+html.desk .dnew{height:44px;border-radius:999px;background:#fff;color:#1b1d22;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 8px 16px -12px rgba(20,30,50,.45);justify-content:flex-start;padding:0 16px;margin-bottom:12px}
+html.desk .dnew svg{color:#3d7c0e}html.desk .dnew:hover{background:#f6f9f2}
+html.desk .dni{color:#4b5060;gap:8px}
+html.desk .dni .bd{background:#3d7c0e;font-size:13px;min-width:22px;height:22px}
+html.desk .dsh{font-weight:700;color:#676e7b;padding:18px 12px 8px}
+/* แถบบน: ปุ่มกลม + รูปโปรไฟล์แบบ Management */
+html.desk .dib{width:46px;height:46px;background:#f3f4f6;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 1px 0 #fff,0 8px 16px -10px rgba(0,0,0,.35)}
+html.desk .dib .bd{background:#e5372b;top:-4px;right:-4px;min-width:20px;height:20px;font-size:12px}
+html.desk .dav{width:46px;height:46px;background:none;box-shadow:none}
+html.desk .dav .av{width:46px!important;height:46px!important;font-size:17px!important;background:linear-gradient(140deg,#4b5563,#111214)!important;color:#fff!important;box-shadow:0 0 0 3px #f3f4f6,0 8px 16px -8px rgba(0,0,0,.5)}
+html.desk .dav .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+html.desk .dcrumb{font-size:15px}
+/* พื้นที่เนื้อหา: ไม่มีแผ่นเทาครอบ */
+html.desk .wrap{margin:0 32px 40px;padding:20px 0 0;background:none;box-shadow:none;border-radius:0;min-height:0}
+html.desk .top~.wrap{min-height:0;padding-top:4px}
+html.desk .glow{display:none}
+html.desk .mode{display:none}
+/* หัวข้อหน้า (ทุกแบบ) = ขนาด/น้ำหนักเดียวกับ Management */
+html.desk .dht h1,html.desk .pagehead h1,html.desk .top .ttl{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.25;color:#16171a}
+html.desk .dht p,html.desk .pagehead p{font-size:14px;color:#525c6e;margin-top:8px}
+html.desk .dhead{margin-bottom:24px;align-items:flex-end}
+html.desk .shd{margin:0 0 20px}html.desk .pagehead{margin:0}
+html.desk .top .in{padding:20px 32px 8px;gap:12px}
+html.desk .top .ib{width:40px;height:40px;background:none;box-shadow:none}
+html.desk .top .ib:hover{background:rgba(0,0,0,.05)}
+/* การ์ดกระจก (ระดับบนสุดของหน้า) */
+html.desk .wkb,html.desk .dbox,html.desk .wrap>.card,html.desk .wrap>section.card,html.desk .dcol>.card,html.desk .cgridw,html.desk .wrap>.tiles>.tile,html.desk .mehero,html.desk .dstrip,html.desk .wrap>div>.card{background:var(--gcard);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;border-radius:32px;box-shadow:var(--gsh)}
+html.desk .wkb{padding:22px 24px 24px}
+html.desk .dbox{padding:22px 24px}
+html.desk .wrap>.card,html.desk .wrap>div>.card{padding:22px 24px;margin-bottom:16px}
+html.desk .wkb-c{background:#fff;box-shadow:0 0 0 1px var(--wline)}html.desk .wkb-c.t{box-shadow:inset 0 0 0 2px #3d7c0e}html.desk .wkb-c.off{background:rgba(255,255,255,.35);box-shadow:none}
+/* แผ่นขาว (รายการ/ตาราง) แบบตารางใน Management */
+html.desk .ls,html.desk .dtbl,html.desk .melist,html.desk .mestat{background:#fff;border:0;border-radius:24px;box-shadow:0 0 0 1px var(--wline),0 20px 40px -32px rgba(30,40,60,.35);overflow:hidden}
+html.desk .ls{padding:0}
+html.desk .ls>.dg,html.desk .ls>.lsh{margin:0;padding:14px 20px;background:#f9fafb;border-bottom:1px solid var(--wline);font-size:14px;font-weight:600;color:#6a6e78}
+html.desk .ls>.lsh b{font-size:16px;color:#1b1d22}
+html.desk .ls .jr{margin:0;width:100%;border-radius:0;padding:14px 20px;border-bottom:1px solid #f0f1f3}
+html.desk .ls .jr:last-child{border-bottom:0}
+html.desk .ls .jr:hover{background:#f7faf3}
+html.desk .dday .dtc{background:#fff;border:0;border-radius:20px;box-shadow:0 0 0 1px var(--wline),0 20px 40px -32px rgba(30,40,60,.35)}
+/* รายการงาน: ช่องกรองในหน้าอยู่แถวเดียวกับตัวกรองสถานะ (ช่องค้นหาด้านบน = ค้นทั้งระบบ แบบ Management) */
+html.desk main.wrap:has(>label.search+.fbar){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) auto;column-gap:12px;align-content:start}
+html.desk main.wrap:has(>label.search+.fbar)>*{grid-column:1/-1}
+html.desk main.wrap:has(>label.search+.fbar)>.shd{grid-column:1;grid-row:1;margin:0;align-self:center}
+html.desk main.wrap:has(>label.search+.fbar)>label.search{grid-column:2;grid-row:1;margin:0;align-self:center}
+html.desk main.wrap:has(>label.search+.fbar)>.fbar{grid-column:3;grid-row:1;margin:0;align-self:center}
+html.desk main.wrap:has(>label.search+.fbar)>.hint{margin:18px 4px 10px}
+html.desk .search{background:#fff;border-radius:999px;min-height:44px;box-shadow:inset 0 0 0 1px #c9cdd4}
+html.desk .search:focus-within{box-shadow:inset 0 0 0 2px #3d7c0e}
+html.desk .fbar .fsel{min-height:44px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #c9cdd4}
+/* หน้างาน */
+html.desk .dstrip{padding:22px 28px 18px;margin:0 0 20px}
+html.desk .dstrip .dstp{margin-bottom:16px}html.desk .dstrip .dnow{margin:0}html.desk .dstrip .dprog{margin:14px 0 0}
+html.desk .djob .dcol>.card{padding:22px 26px 14px;margin:0 0 16px}
+html.desk .djob .card .jh{margin:0 0 6px}html.desk .djob .card .jh b{font-size:18px;font-weight:600}
+html.desk .djob .card .sr{grid-template-columns:150px minmax(0,1fr);padding:12px 0;border-bottom:1px solid rgba(16,24,40,.06)}
+html.desk .djob .card .sr:last-child{border-bottom:0}
+html.desk .djob .card .sr>span{max-width:none}
+html.desk .djob .dcols{gap:20px}
+/* หน้า "ฉัน" และ "บริการ" */
+html.desk .mev{max-width:880px}
+html.desk .mehero{padding:28px;margin-bottom:16px}
+html.desk .mestat{margin:0 0 20px}
+html.desk .wrap>.tiles{gap:16px}html.desk .wrap>.tiles>.tile{padding:22px 24px}
+html.desk .card.empty{background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px var(--wline);border-radius:24px;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* ปฏิทิน: เดือนเต็มจอแบบ Management (ชื่องานในช่อง) + รายการวันที่เลือกด้านขวา */
+html.desk .wrap.dcal{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+html.desk .dcalh{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html.desk .dcalh .cnav{order:0;display:flex;align-items:center;gap:4px;margin:0}
+html.desk .dcalh .cnav>div{order:-1;min-width:170px;margin-right:8px;text-align:left}
+html.desk .dcalh .cnav>div b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}
+html.desk .dcalh .cnav>div small{font-size:14px;color:#525c6e}
+html.desk .dcalh .cnav .ib{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+html.desk .dcalh .cbar{margin:0 0 0 auto}html.desk .dcalh .mine-t{margin:0}
+html.desk .dcal .cgridw{padding:0;overflow:hidden}
+html.desk .dcal .cgr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+html.desk .dcal .cw{padding:10px 0;text-align:center;font-size:14px;font-weight:600;color:#6a6e78;background:rgba(255,255,255,.45);border-bottom:1px solid var(--wline)}
+html.desk .dcal .cd{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:112px;height:auto;aspect-ratio:auto;padding:6px 6px 8px;border-radius:0;border-right:1px solid var(--wline);border-bottom:1px solid var(--wline);background:none;text-align:left;overflow:hidden}
+html.desk .dcal .cd:nth-child(7n+7){border-right:0}
+html.desk .dcal .cd>b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;font-weight:600;background:none;color:#1b1d22;margin:0 0 2px}
+html.desk .dcal .cd.co>b{color:#a5aab3}html.desk .dcal .cd.cs>b{color:#d23b2b}
+html.desk .dcal .cd.ct>b{background:#111214;color:#fff}
+html.desk .dcal .cd.con{background:#fff;box-shadow:inset 0 0 0 2px #3d7c0e}
+html.desk .dcal .cd:hover{background:rgba(255,255,255,.6)}
+html.desk .dcal .cd .cdots,html.desk .dcal .cd>small{display:none}
+html.desk .cev{display:block;min-width:0;padding:2px 6px;border-radius:6px;font-size:13px;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1b1d22}
+html.desk .cev.i{background:#15803d;color:#fff}
+html.desk .cev.s::before,html.desk .cev.p::before,html.desk .cev.a::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#7c3aed}
+html.desk .cev.p::before{background:none;box-shadow:inset 0 0 0 2px #d97706}
+html.desk .cev.a::before{background:#0891b2}
+html.desk .cev.more{color:#525c6e;font-weight:500}
+html.desk .dcal .clg{padding:10px 16px;border-top:0;justify-content:flex-start;gap:16px}
+html.desk .dcal .clg .i{background:#15803d}html.desk .dcal .clg .s{background:#7c3aed}
+html.desk .dcal>.ls{position:sticky;top:calc(var(--topb) + 8px)}
+@media (max-width:1279px){html.desk .wrap.dcal{grid-template-columns:minmax(0,1fr)}html.desk .dcal>.ls{position:static}}
+html.desk .djob .dcol+.dcol>.card{background:var(--gcard);border:0;border-radius:32px;box-shadow:var(--gsh);padding:22px 24px}
+html.desk .ls>.ca{padding:12px 20px;border-bottom:1px solid #f0f1f3}html.desk .ls>.ca:last-child{border-bottom:0}html.desk .ls>.ca:hover{background:#f7faf3}
+html.desk .ls>.lse{padding:24px 20px}
+/* ป้ายสถานะแบบ Management (จุด + ตัวหนา) */
+html.desk em.pill,html.desk span.pill{gap:8px;padding:2px 12px;font-size:14px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px -5px rgba(24,32,18,.25)}
+html.desk em.pill::before,html.desk span.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+html.desk em.pill.m,html.desk span.pill.m{background:#eef0f3;color:#4b5060}
+html.desk em.pill.g,html.desk span.pill.g{background:#e5f2d3;color:#2f6b0a}
+/* กระดาน 7 วัน: สีเดียวกับปฏิทิน Management (ติดตั้ง = เขียวเข้ม · สำรวจ = ขาว + จุดม่วง) */
+html.desk .wkb-e{background:#fff;color:#1b1d22;box-shadow:inset 0 0 0 1px rgba(16,24,40,.1)}
+html.desk .wkb-e.i{background:#15803d;color:#fff;box-shadow:none}
+html.desk .wkb-e:not(.i):not(.a) small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#7c3aed;margin-right:5px;vertical-align:1px}
+html.desk .wkb-c{background:#f7f8fa}html.desk .wkb-c.t{background:#fff}
+html.desk .wkb .wk7l i.s{background:#7c3aed;border-radius:50%;width:8px;height:8px}html.desk .wkb .wk7l i.i{background:#15803d}
+/* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
+@media (max-width:1100px){
+ html.desk{--side:104px}
+ html.desk .dnav{width:72px;padding:16px 8px;align-items:center}
+ html.desk .dbrand{align-items:center;padding:0}html.desk .dbrand img{display:none}
+ html.desk .dbrand .dbm{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#111214;color:#fff;font-style:normal;font-weight:800;font-size:16px;box-shadow:inset 0 -3px 0 #7cc242}
+ html.desk .dbrand span,html.desk .dni span:not(.bd),html.desk .dsh,html.desk .dnew span{display:none}
+ html.desk .dni{justify-content:center;padding:0;width:48px;position:relative}html.desk .dni .bd{position:absolute;top:-2px;right:-4px}
+ html.desk .dnew{width:48px;padding:0;justify-content:center}
+ html.desk .dsh{display:block;height:1px;padding:0;margin:10px 8px;background:var(--wline);font-size:0;width:40px}
+}
 </style>
 <link rel="stylesheet" media="(min-width:1024px)" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 </head>
@@ -1332,7 +1465,7 @@ function viewJob(id){
     return `<main class="wrap djob">
     <div class="dhead"><div class="dht"><h1>${esc(j.title||s.label||'งาน')}</h1><p>${esc([c.name,s.area,'#'+(j.jobNo||'—')].filter(Boolean).join(' · '))}</p></div>
      <div class="dact">${qa.map(([i,t,a,on])=>`<button class="ob" ${a} ${on?'':'disabled'}>${ic(i)}<span>${t}</span></button>`).join('')}${cta&&canBack(j)&&!osv?`<button class="ob" data-bfjob="${esc(j.id)}">${ic('doc')}<span>กรอกย้อนหลัง</span></button>`:''}${cta}</div></div>
-    ${stp}<div class="dnow"><span class="pill ${stt.c==='f-red'?'r':stt.c==='f-grn'?'g':''}">${esc(now)}</span>${next?`<span>ถัดไป: <b>${esc(next)}</b></span>`:''}</div>${prog?`<div class="dprog">${prog}</div>`:''}
+    <section class="dstrip">${stp}<div class="dnow"><span class="pill ${stt.c==='f-red'?'r':stt.c==='f-grn'?'g':''}">${esc(now)}</span>${next?`<span>ถัดไป: <b>${esc(next)}</b></span>`:''}</div>${prog?`<div class="dprog">${prog}</div>`:''}</section>
     <div class="dcols"><div class="dcol">
     ${osv?`<div class="take"><b>${esc(j.surveyor)} สำรวจ (นอกระบบ)</b><p>${esc(j.surveyor)} ไม่ได้ใช้แอป · คนในทีมกรอกผลสำรวจแทนได้ ชื่อผู้สำรวจยังเป็น ${esc(j.surveyor)} และระบบบันทึกว่าใครกรอก</p><button class="btn blu" style="width:100%" data-bfjob="${esc(j.id)}">${ic('doc')}กรอกผลสำรวจแทน</button></div>`:canTake(j)?`<div class="take"><b>งานนี้ของ ${esc(assignee(j)||'ยังไม่ระบุ')}</b><p>ถ้าเจ้าของงานติดธุระ กดรับงานต่อแล้วทำแทนได้ทันที ระบบบันทึกในประวัติงาน</p><button class="btn blu" style="width:100%" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ</button></div>`:''}
     ${openReqs(j.id).map(m=>`<button class="alert alb" data-msgjump>${ic('bolt')}<span><b>${esc((C().members[m.by]||{}).name?C().members[m.by].name+' ':'')}ขอข้อมูลเพิ่ม</b>${esc(m.text)}</span>${ic('go')}</button>`).join('')}
@@ -1381,7 +1514,7 @@ function deskNav(nk){
   const jid=/^(job|rpt|ic|ns)-/.test(rt)?rt.slice(rt.indexOf('-')+1):'',jj=jid&&C().jobs[jid];
   const crumb=jj?`<nav class="dcrumb" aria-label="ตำแหน่ง"><button data-go="#mine">งานทั้งหมด</button>${ic('go')}<b>${esc(jj.jobNo?'#'+jj.jobNo:(jj.title||'งาน'))}</b></nav>`:'';
   const nxl=nx?(nx.stage===ST.SURVEY?svCta(nx):'เปิดงานถัดไป'):'';
-  return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="icon-man-192.png?v=20261206" alt="" width="32" height="32"><span>CLEANLINE Man</span></div>
+  return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="logo.webp" alt="CLEANLINE" width="140" height="19"><span>Man</span><em class="dbm" aria-hidden="true">CL</em></div>
    ${nx?`<button class="dnew" data-go="${destOf(nx)}" title="${esc(nx.title||'')}">${ic(nx.stage===ST.SURVEY?'play':'go')}<span>${nxl}</span></button>`:''}
    ${B('#today','today','หน้าหลัก','home')}${B('#mine','mine','งานทั้งหมด','list',nNew?`<span class="bd">${nNew}</span>`:'')}${B('#service','service','บริการ','tool')}${B('#me','me','ฉัน','me')}
    <div class="dsh">เครื่องมือ</div>${TOOLS.map(([k,i,t])=>`<button data-go="#tool-${k}" class="dni ${rt==='tool-'+k?'on':''}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>
@@ -2645,7 +2778,7 @@ function viewTool(name){
   if(name==='sim')return simView(ctx);
   const t=TOOLS.find(x=>x[0]===name);if(!t)return viewToday();
   const body={cal:toolCal,calc:toolCalc,drone:toolDrone,route:toolRoute,spec:toolSpec,load:toolLoad}[name](ctx);
-  return topBar(t[2],{back:true})+`<div class="glow"></div><main class="wrap tool">${body}</main>`;
+  return topBar(t[2],{back:true})+`<div class="glow"></div><main class="wrap tool${name==='cal'&&DESK()?' dcal':''}">${body}</main>`;
 }
 function calEvents(){
   const u=me(),all=S.scope==='all'||u.role==='lead',kf=TV('ck','all'),by={};
@@ -2656,18 +2789,22 @@ function calEvents(){
   Object.values(by).forEach(L=>L.sort((a,b)=>(a.k==='i')-(b.k==='i')||String(a.tm||'99').localeCompare(String(b.tm||'99'))));
   return by;
 }
+/* จอคอม: ชื่องานในช่องวัน (ติดตั้ง = แถบเขียว · สำรวจ/นัด = จุด + เวลา) สูงสุด 3 รายการ */
+function calChips(L){const o=[...L].sort((a,b)=>(b.k==='i')-(a.k==='i')),sh=o.slice(0,3);
+  const t=x=>{if(x.a)return (x.a.tm?x.a.tm+' ':'')+(x.a.title||apTy(x.a));const j=x.j,n=j.title||sOf(j).label||'';return x.k==='i'?n+(x.of>1?` (${x.day}/${x.of})`:''):(x.tm?x.tm+' ':'')+n};
+  return sh.map(x=>`<span class="cev ${x.k}">${esc(t(x))}</span>`).join('')+(o.length>3?`<span class="cev more">อีก ${o.length-3}</span>`:'')}
 function toolCal(){
   const T=today(),b=new Date(T+'T00:00:00');b.setDate(1);b.setMonth(b.getMonth()+(+TV('cm',0)));
-  const y=b.getFullYear(),m=b.getMonth(),mK=`${y}-${pad(m+1)}`,st=new Date(y,m,1-((b.getDay()+6)%7)),by=calEvents();
+  const y=b.getFullYear(),m=b.getMonth(),mK=`${y}-${pad(m+1)}`,st=new Date(y,m,1-((b.getDay()+6)%7)),by=calEvents(),dk=DESK();
   let sel=TV('cd','');if(!sel.startsWith(mK))sel=T.startsWith(mK)?T:mK+'-01';
   const cnt=k=>Object.entries(by).filter(([d])=>d.startsWith(mK)).flatMap(([,L])=>L).filter(x=>k==='i'?x.k==='i':x.k!=='i').length;
   let cells='';for(let i=0;i<42;i++){const d=new Date(st);d.setDate(st.getDate()+i);const k=isoOf(d),inM=d.getMonth()===m;if(i===35&&!inM)break;
     const L=by[k]||[],dots=[...new Set(L.map(x=>x.k))];
-    cells+=`<button class="cd ${inM?'':'co'} ${k===T?'ct':''} ${k===sel?'con':''} ${d.getDay()===0?'cs':''}" data-tv="cd" data-v="${k}"><b>${d.getDate()}</b><span class="cdots">${dots.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length>1?`<small>${L.length}</small>`:''}</button>`}
+    cells+=`<button class="cd ${inM?'':'co'} ${k===T?'ct':''} ${k===sel?'con':''} ${d.getDay()===0?'cs':''}" data-tv="cd" data-v="${k}"><b>${d.getDate()}</b><span class="cdots">${dots.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length>1?`<small>${L.length}</small>`:''}${dk?calChips(L):''}</button>`}
   const SL=by[sel]||[],sd=new Date(sel+'T00:00:00');
   const row=x=>{if(x.a){const a=x.a;return `<button class="ca a" data-ap="${esc(a.id)}"><span class="cat">${esc(a.tm||'ทั้งวัน')}</span><span class="cab"><b>${esc(a.title||'')}</b><small>${esc(apTy(a))}${a.place?' · '+esc(a.place):''}${(a.who||[]).length?' · '+esc(a.who.join(', ')):''}</small></span>${ic('go','jrc')}</button>`}const j=x.j,s=sOf(j);return `<button class="ca ${x.k}" data-go="${destOf(j)}"><span class="cat">${x.k==='i'?(x.of>1?`วันที่ ${x.day}/${x.of}`:'ทั้งวัน'):esc(x.tm||'—')}</span><span class="cab"><b>${esc(j.title||s.label||'')}</b><small>${x.k==='i'?'ติดตั้ง':x.k==='p'?'สำรวจ · รอตอบรับคิว':'สำรวจ'}${s.area?' · '+esc(s.area):''} · ${esc(assignee(j)||'ยังไม่มีผู้รับผิดชอบ')}</small></span>${ic('go','jrc')}</button>`};
-  return `${scopeBar()}<div class="cnav"><button class="ib" data-tv="cm" data-v="${+TV('cm',0)-1}" aria-label="เดือนก่อน">${ic('back')}</button><div><b>${TMF[m]} ${y+543}</b><small>สำรวจ ${cnt('s')} · ติดตั้ง ${cnt('i')}</small></div><button class="ib" data-tv="cm" data-v="${+TV('cm',0)+1}" aria-label="เดือนถัดไป">${ic('go')}</button></div>
-   <div class="cbar">${tchips('ck',[['all','ทั้งหมด'],['s','สำรวจ'],['i','ติดตั้ง']],TV('ck','all'))}${+TV('cm',0)||sel!==T?`<button class="lk" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}</div>
+  return `${dk?'<div class="dcalh">':''}${scopeBar()}<div class="cnav"><button class="ib" data-tv="cm" data-v="${+TV('cm',0)-1}" aria-label="เดือนก่อน">${ic('back')}</button><div><b>${TMF[m]} ${y+543}</b><small>สำรวจ ${cnt('s')} · ติดตั้ง ${cnt('i')}</small></div><button class="ib" data-tv="cm" data-v="${+TV('cm',0)+1}" aria-label="เดือนถัดไป">${ic('go')}</button></div>
+   <div class="cbar">${tchips('ck',[['all','ทั้งหมด'],['s','สำรวจ'],['i','ติดตั้ง']],TV('ck','all'))}${+TV('cm',0)||sel!==T?`<button class="lk" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}</div>${dk?'</div>':''}
    <section class="cgridw" data-swipe><div class="cgr">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells}</div>
     <div class="clg"><span><i class="s"></i>สำรวจ</span><span><i class="p"></i>รอตอบรับคิว</span><span><i class="i"></i>ติดตั้ง</span><span><i class="a"></i>นัดอื่น</span></div></section>
    <section class="ls"><div class="lsh"><b>${sel===T?'วันนี้ · ':''}${TD[sd.getDay()]} ${sd.getDate()} ${TMF[sd.getMonth()]}</b><span class="cnt">${SL.length} นัด</span></div>${SL.map(row).join('')||'<div class="lse">ไม่มีนัด</div>'}</section>`;
