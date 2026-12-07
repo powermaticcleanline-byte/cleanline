@@ -20,7 +20,10 @@ function svPeopleSync(){if(!S.me||!S.me.role)return;const L=Object.entries(S.mem
   const reg=L.filter(m=>q(m)==='regular').map(m=>m.name).sort((a,b)=>a.localeCompare(b,'th')),apr=L.filter(m=>q(m)==='approval').map(m=>m.name).sort((a,b)=>a.localeCompare(b,'th'));
   SV_TEAMS=[...reg,...apr];SV_APPROVAL=apr}
 const halfOf=t=>t&&t<'12:00'?'am':'pm';
-const svLocked=j=>SV_TEAMS.filter(t=>j.queueUnlock!==t&&(SV_APPROVAL.includes(t)||pendDraw(t)>=drawLimit()));   // คนที่ต้องกด "ขอใช้" ก่อนเลือก
+function svLeave(t,k,time){const L=(S.config&&S.config.people&&Array.isArray(S.config.people.leave))?S.config.people.leave:[];
+  const x=L.find(x=>x&&x.n===t&&x.from&&x.from<=k&&k<=(x.to||x.from)&&(!x.part||x.part==='all'||!time||halfOf(time)===x.part));
+  if(!x)return '';const w=x.kind==='leave'?'ลา':'ไม่ว่าง';return (x.part==='am'?w+'ครึ่งเช้า':x.part==='pm'?w+'ครึ่งบ่าย':w)+(x.note?' ('+String(x.note).slice(0,30)+')':'')}
+const svLocked=j=>SV_TEAMS.filter(t=>j.queueUnlock!==t&&SV_APPROVAL.includes(t));   // คนที่ต้องกด "ขอใช้" ก่อนเลือก
 const drawLimit=()=>+((S.config&&S.config.queue&&S.config.queue.drawLimit)||3);
 const pendDraw=t=>Object.values(S.jobs).filter(j=>j.status==='active'&&j.stage===ST.SURVEY&&(j.surveyTeam===t||j.surveyor===t)&&j.sv&&j.sv.sign&&!j.sv.cad).length;
 const svJobsOn=(t,k,ex)=>Object.values(S.jobs).filter(j=>j.id!==ex&&!['lost','cancelled'].includes(j.status)&&(j.surveyTeam||'')===t&&(j.surveyDate||j.queueDate)===k);
@@ -31,7 +34,8 @@ function teamBlock(t,k,ex,time,job){
   if(c>=PER_TEAM)return 'เต็มวันนี้';
   if(time&&on.some(j=>halfOf(j.queueTime)===halfOf(time)))return halfOf(time)==='am'?'เช้ามีงานแล้ว':'บ่ายมีงานแล้ว';
   if(!c&&((w(-1)&&w(-2))||(w(1)&&w(2))||(w(-1)&&w(1))))return 'ออกติดกันเกิน 2 วัน';
-  const pd=pendDraw(t);if(!c&&pd>=drawLimit()&&!(job&&job.queueUnlock===t))return 'รออัปโหลดแบบ '+pd+' งาน';
+  /* 7 ธ.ค. ผู้ใช้: ยกเลิกกฎค้างวาดแบบเกิน 3 งาน · คนที่ใส่วันไม่ว่าง/ลาใน Console (config/people.leave) เลือกไม่ได้ */
+  const lv=svLeave(t,k,time);if(lv)return lv;
   return ''} /* ทีมสำรวจ 4 ทีม ทีมละ 2 ที่ต่อวัน ออกสำรวจวันไหน วันถัดไปไม่ออก */
 const ROLES={sales_en:['เซลส์ EN','sales'],sales_pm:['เซลส์ Powermatic','sales'],admin:['แอดมิน','admin'],dispatch:['หัวหน้าจัดงาน','dispatch'],lead:['หัวหน้าตรวจแบบ','lead'],eng:['วิศวกร / ผู้คุมงาน','eng'],exec:['ผู้บริหาร','exec']};
 const TEAMS=['EN','SA-D1','SA-D2','SA-D3','SA-D4','SA-D5','SA-DD','SA-DP'];

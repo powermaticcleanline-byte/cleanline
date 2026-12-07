@@ -1035,8 +1035,8 @@ function vSystem(){
   <p class="mut" style="margin:0 0 12px">ระหว่างปิด ทุกคนดูข้อมูลได้แต่บันทึกไม่ได้</p>
   <div class="row"><label class="switch"><input type="checkbox" id="mt" ${m?'checked':''} ${S.busy?'disabled':''}><i></i><span>${m?'ปิดปรับปรุงอยู่':'ปิดปรับปรุง'}</span></label>
   <input type="text" id="mmsg" placeholder="ข้อความแจ้ง เช่น ถึง 20:00" value="${esc(S.mmsg??S.sys.msg??'')}" style="width:260px"><button class="btn l sm" data-mmsg ${S.busy?'disabled':''}>บันทึกข้อความ</button></div></section>
-  <section class="card"><h2>คิวสำรวจ</h2><div class="row"><span>หยุดรับงานใหม่เมื่อค้างวาดแบบถึง</span><input type="number" id="dlim" aria-label="จำนวนงานค้างวาดแบบที่หยุดรับงานใหม่" min="1" max="20" value="${esc((S.config.queue||{}).drawLimit||3)}" style="width:70px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 8px"><span>งาน</span><button class="btn l sm" data-dlim ${S.busy?'disabled':''}>บันทึก</button></div>
-  <p class="mut" style="margin:10px 0 0">คนละไม่เกิน 2 งานต่อวัน (เช้า 1 บ่าย 1) · ออกสำรวจติดกันไม่เกิน 2 วัน</p></section>
+  <section class="card"><h2>คิวสำรวจ</h2>
+  <p class="mut" style="margin:0">คนละไม่เกิน 2 งานต่อวัน (เช้า 1 บ่าย 1) · ออกสำรวจติดกันไม่เกิน 2 วัน · คนที่มีวันไม่ว่าง/ลา เลือกไม่ได้ในวันนั้น</p></section>
   <section class="card"><h2>สถานะ<span class="sp"></span><button class="btn l sm" data-health ${S.busy?'disabled':''}>รีเฟรช</button></h2>
   ${h?`<div class="grid">${[['jobs','งาน'],['customers','ลูกค้า'],['photos','รูป'],['logs','บันทึกการใช้งาน']].map(([k,l])=>`<div class="stat"><b>${(h.rows[k]||0).toLocaleString('th-TH')}</b><span>${l}</span></div>`).join('')}</div>
   <p style="margin:16px 0 0" class="row"><a href="${esc(h.dataUrl)}" target="_blank" rel="noopener">เปิดตาราง Google Sheets (ข้อมูลหลัก)</a><a href="${esc(h.rootUrl)}" target="_blank" rel="noopener">เปิดโฟลเดอร์งานใน Drive</a><span class="sp"></span><span class="mut">ตัวกลางรุ่น ${esc(h.version)}</span></p>
