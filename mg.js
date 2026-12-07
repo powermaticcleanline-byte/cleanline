@@ -862,7 +862,7 @@ function eqrCsv(){const p=S.eqrp||'12',D=eqrData(p),pl=(EQR_P.find(x=>x[0]===p)|
 /* ภาพรวมใช้นัดชุดเดียวกับหน้าปฏิทิน (ผู้ใช้ 28 พ.ย. 06:06): งาน + คิวอื่น + นัดใน Google (ลิงก์แล้ว = งาน) · ไม่รวมวันหยุด */
 function ovEv(k,AE){const TY=cvTY();return cvSortT(AE.filter(e=>cvOn(e,k))).map(e=>{const c=e.lj?e.lkind:e.k==='p'?'s':e.k==='s'||e.k==='i'?e.k:'o';const jid=e.src==='job'?e.j.id:e.lj||'';
   const of=cvDiff(e.d,cvEnd(e))+1,day=cvDiff(e.d,k)+1;
-  const ty=c==='s'?'สำรวจ':c==='i'?'ติดตั้ง':e.k==='g'?'Google':(TY[e.ty]&&TY[e.ty].n)||'นัด';
+  const ty=c==='s'?'สำรวจ':c==='i'?'ติดตั้ง':c==='v'?cvSvcName(e.n):e.k==='g'?'Google':(TY[e.ty]&&TY[e.ty].n)||'นัด';
   const who=c==='s'&&e.src==='job'?(e.j.surveyor||'ยังไม่มีคนสำรวจ'):cvWho(e).join(' + ')||e.place||'';
   return {e,k:c,tm:e.tm||'',n:e.n||'ไม่มีชื่อ',ty,who,of,day,col:c==='o'?cvCol(e):'',href:jid?'#job-'+jid:'#queue',wkd:jid?'':k}})}
 const ovA=x=>`href="${x.href}"${x.wkd?` data-wkd="${x.wkd}"`:''}${x.col?` style="--c:${x.col}"`:''}`;
@@ -2028,7 +2028,7 @@ function cvCovers(){if(cvCovers.v===S.appts)return cvCovers.m;const m={};Object.
 const cvCovered=(j,x)=>(cvCovers()[j.id]||[]).some(L=>x.d<=L.end&&cvEnd(x)>=L.d);
 const cvJobShown=j=>cvJobEvents(j).filter(x=>!cvCovered(j,x));
 function cvGEvents(){const out=[],LK=cvLinks();Object.values(CV.g).forEach(m=>{(m.ev||[]).forEach(g=>{const e={id:'g:'+g.id,src:'g',g,k:'g',d:g.d,end:g.end||'',tm:g.tm||'',dur:g.tm&&g.tm2?Math.max(.5,cvH(g.tm2)-cvH(g.tm)):1,n:g.n,by:g.by};
-    const L=LK[g.id],j=L&&S.jobs[L.jobId];if(j){e.lj=j.id;e.lk=L.id;e.j=j;const ov=cvJobEvents(j).find(x=>x.d<=cvEnd(e)&&cvEnd(x)>=e.d);e.lkind=ov&&ov.k==='i'?'i':'s'}out.push(e)});
+    const L=LK[g.id],j=L&&S.jobs[L.jobId];if(j){e.lj=j.id;e.lk=L.id;e.j=j;const ov=cvJobEvents(j).find(x=>x.d<=cvEnd(e)&&cvEnd(x)>=e.d);e.lkind=cvSvcKw(e.n)?'v':ov&&ov.k==='i'?'i':'s'}out.push(e)});
   (m.hol||[]).forEach(g=>out.push({id:'h:'+g.d+g.n,src:'g',g,k:'h',d:g.d,end:g.end||'',n:g.n}))});const seen=new Set();return out.filter(e=>!seen.has(e.id)&&seen.add(e.id))}
 function cvAll(){const out=[];visibleJobs().forEach(j=>out.push(...cvJobShown(j)));Object.values(S.appts||{}).forEach(a=>{if(a&&a.d)out.push(cvApEvent(a))});out.push(...cvGEvents());return out}
 const cvLay=e=>e.lj?e.lkind:e.k==='o'?e.ty:e.k==='p'?'s':e.k;
@@ -2036,7 +2036,9 @@ const cvGray=e=>false; /* เดิมนัดจาก Google เป็นก�
 /* สีตาม Google (ผู้ใช้ 27 พ.ย. 19:42): นัดจาก Google ใช้สีที่ตั้งใน Google (ไม่ตั้ง = สีปฏิทิน Tasks EN Team) · สำรวจ = องุ่น (ม่วง) ติดตั้ง = ใบโหระพา (เขียว) แบบที่ Team EN ใช้ */
 const CV_SV='3',CV_IN='10',CV_GDEF='#d50000';
 const cvCol=e=>e.k==='g'?(CV_GCC[e.g&&e.g.c]||CV_GDEF):e.k==='s'||e.k==='p'?CV_GCC[CV_SV]:e.k==='i'?CV_GCC[CV_IN]:e.k==='o'?(CV_GCC[e.c]||CV_GCC['8']):e.k==='h'?'#7a6a4f':'#98a2b3';
-const cvLab=e=>e.lj?(e.lkind==='i'?'ติดตั้งโซลาร์':'สำรวจโซลาร์')+' · จาก Team EN':e.k==='g'?'จาก Google (Team EN)':e.k==='s'?'สำรวจโซลาร์':e.k==='p'?'สำรวจ · รอตอบรับคิว':e.k==='i'?'ติดตั้งโซลาร์':e.k==='g'?'พิมพ์เองใน Google':e.k==='h'?'วันหยุด':((cvTY()[e.ty]||{}).n||'คิวอื่น');
+const cvSvcKw=n=>/ล้าง|clean|ตรวจเช็[กค]|เซอร์วิส|service|ซ่อม|แจ้งซ่อม|\bPM\b|\bCM\b/i.test(n||'')&&!/survey|สำรวจ|เซอร์เวย์/i.test(n||'');
+const cvSvcName=n=>/ล้าง|clean/i.test(n||'')?'ล้างแผง':/ซ่อม|\bCM\b/i.test(n||'')?'ซ่อม':'งานบริการ';
+const cvLab=e=>e.lj?(e.lkind==='i'?'ติดตั้งโซลาร์':e.lkind==='v'?cvSvcName(e.n):'สำรวจโซลาร์')+' · จาก Team EN':e.k==='g'?'จาก Google (Team EN)':e.k==='s'?'สำรวจโซลาร์':e.k==='p'?'สำรวจ · รอตอบรับคิว':e.k==='i'?'ติดตั้งโซลาร์':e.k==='g'?'พิมพ์เองใน Google':e.k==='h'?'วันหยุด':((cvTY()[e.ty]||{}).n||'คิวอื่น');
 const cvEnd=e=>e.end||e.d;
 const cvOn=(e,k)=>e.d<=k&&cvEnd(e)>=k;
 function cvShown(e){if(cvOff().has(cvLay(e)))return false;if(CV.who&&!cvWho(e).includes(CV.who))return false;const q=CV.q.trim().toLowerCase();if(!q)return true;return (e.n+' '+(e.who||'')+' '+(e.place||'')).toLowerCase().includes(q)}
@@ -3327,7 +3329,8 @@ function cvSitePick(q,sid){const j=mainJob(sid),c=j?cOf(j):{},x=S.sites[sid]||{}
   const tn=(cvTY()[q.ty]||{}).n||'';if(!q.title.trim())q.title=(tn?tn+' · ':'')+cvSiteName(sid);
   if(!q.place.trim())q.place=x.area||x.label||'';if(!q.tel.trim()&&c.phone)q.tel=c.phone;if(!q.map.trim()&&x.mapLink)q.map=x.mapLink}
 /* งานบริการที่กำลังจะมาถึง: นัดแล้ว / ปุ่มนัดวัน */
-const cvSvcNext=sid=>Object.values(S.appts||{}).filter(a=>a&&a.siteId===sid&&!a.link&&a.d&&(a.end||a.d)>=today()).sort((a,b)=>String(a.d).localeCompare(String(b.d)))[0];
+/* นัดบริการถัดไปของไซต์: นัดในระบบที่ผูกไซต์ หรือนัด Google ที่ลิงก์กับงานของไซต์นี้และชื่อเป็นงานบริการ (ล้างแผง ซ่อม ตรวจเช็ก) · ผู้ใช้ 7 ธ.ค. */
+const cvSvcNext=sid=>{const T=today();return Object.values(S.appts||{}).map(a=>{if(!a)return null;if(a.link){const j=a.jobId&&S.jobs[a.jobId];return j&&j.siteId===sid&&a.gd&&cvSvcKw(a.gn)?{d:a.gd,end:a.gend||'',tm:'',title:a.gn}:null}return a.siteId===sid&&a.d?a:null}).filter(a=>a&&(a.end||a.d)>=T).sort((a,b)=>String(a.d).localeCompare(String(b.d)))[0]};
 function cvSvcBk(sid,ty){if(!sid)return '';const a=cvSvcNext(sid);if(a)return `<span class="pill ok" title="${esc(a.title||'')}">นัดแล้ว ${esc(fd(a.d))}${a.tm?' '+esc(a.tm):''}</span>`;
   return cvCanAp()?`<button class="btn sm" data-svbk="${esc(sid)}" data-svty="${esc(ty)}">นัดวัน</button>`:''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-svbk]');if(!t)return;e.stopPropagation();e.preventDefault();
