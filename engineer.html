@@ -3379,7 +3379,7 @@ function calcEval(n,I,F){
   const P=S.api.listProducts(),pw=(panelProduct().watt||625)/1000,kwp=Math.round(n*pw*100)/100,orf=F?F.or:I.or;let inv,qty=1,bat=null,bq=0;
   if(F){inv=F.inv;qty=F.qty;bat=F.bat;bq=F.bat?F.bq:0}else{
     const L=P.filter(p=>p.category==='INVERTER'&&String(p.phase)===I.ph&&p.type===I.sys).sort((a,b)=>a.kw-b.kw);if(!L.length)return null;
-    inv=L.find(p=>p.kw*1.3>=kwp);if(!inv){inv=L[L.length-1];qty=Math.ceil(kwp/(inv.kw*1.3))}}
+    inv=L.find(p=>p.kw*L_OVER>=kwp);if(!inv){inv=L[L.length-1];qty=Math.ceil(kwp/(inv.kw*L_OVER))}}
   const kw=inv.kw*qty,E=I.U/30.4,day=I.dayU/I.U,pv=f=>kwp*PSH*orf*f;
   if(!F&&I.sys==='Hybrid'){const B=P.filter(p=>p.category==='BATTERY'&&(I.ph==='1'?/^CBL02/:/^CBL03/).test(p.model)).sort((a,b)=>a.kwh-b.kwh),fx=B.find(b=>b.model===I.batm);
     if(fx){bat=fx;bq=1}else if(B.length){const r0=simDay(E,day,pv(1),kw,0),need=Math.min(r0.ex,E*(1-day));if(need>0.5){bat=B.find(b=>b.kwh*0.9>=need)||B[B.length-1];bq=bat.kwh*0.9>=need?1:Math.min(3,Math.ceil(need/(bat.kwh*0.9)))}}}
@@ -3442,7 +3442,7 @@ function calcRes(ctx){
   const I=A.I,si=Math.min(+TV('opt',A.opts.findIndex(o=>o[0]==='แนะนำ')),A.opts.length-1),o=A.opts[si<0?0:si][1];
   const after=Math.max(0,A.bill-o.save),pct=Math.round(o.save/A.bill*100),lo=Math.min(...o.saveM),hi=Math.max(...o.saveM);
   const W=[];if(o.qty>1&&!A.pkg)W.push(`ต้องใช้อินเวอร์เตอร์ ${o.qty} เครื่อง`);if(I.ph==='1'&&o.kw>5)W.push('ไฟ 1 เฟส ขนานไฟได้ไม่เกิน 5 kW — ต้องขอเปลี่ยนเป็น 3 เฟส');
-  if(o.kwp>o.kw*1.3)W.push(`แผง ${fmt(o.kwp,2)} kWp เกิน 130% ของอินเวอร์เตอร์ ${o.kw} kW — ไฟช่วงเที่ยงจะถูกตัด`);if(o.kwp<o.kw*0.6)W.push('แผงน้อยเมื่อเทียบกับขนาดอินเวอร์เตอร์');
+  if(o.kwp>o.kw*L_OVER+1e-9)W.push(`แผง ${fmt(o.kwp,2)} kWp = ${Math.round(o.kwp/o.kw*100)}% ของอินเวอร์เตอร์ ${o.kw} kW (เกิน 150%) — ลดแผงหรือเพิ่มอินเวอร์เตอร์`);if(o.kwp<o.kw*0.6)W.push('แผงน้อยเมื่อเทียบกับขนาดอินเวอร์เตอร์');
   if(A.roofN&&o.n>=A.roofN)W.push(`หลังคา ${fmt(+TV('roof',0))} ตร.ม. วางได้ประมาณ ${A.roofN} แผง`);
   if(I.sys==='Hybrid'&&!o.bat)W.push('Hybrid ไม่มีแบต — ไฟกลางคืนยังซื้อจากการไฟฟ้าทั้งหมด');if(o.exp>o.prod*0.35&&I.right!=='gov')W.push(`ไฟเหลือใช้ไม่หมด ~${fmt(o.exp)} หน่วย/เดือน (ไม่ขายไฟ ระบบลดกำลังผลิต ไม่ส่งออก) — ลดแผงหรือเพิ่มแบต`);
   const items=[['อินเวอร์เตอร์',`${esc(o.inv.model)}${o.qty>1?' ×'+o.qty:''}`,`${o.kw} kW`],...(o.bat?[['แบตเตอรี่',`${esc(o.bat.model)}${o.bq>1?' ×'+o.bq:''}`,`${fmt(o.bat.kwh*o.bq)} kWh`]]:[]),['แผง',`${esc((panelProduct().brand||'')+' '+(panelProduct().watt||625)+' W')} ×${o.n}`,`${fmt(o.kwp,2)} kWp`]];
