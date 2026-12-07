@@ -1057,6 +1057,32 @@ html.desk .wkb-e.i{background:#15803d;color:#fff;box-shadow:none}
 html.desk .wkb-e:not(.i):not(.a) small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#7c3aed;margin-right:5px;vertical-align:1px}
 html.desk .wkb-c{background:#f7f8fa}html.desk .wkb-c.t{background:#fff}
 html.desk .wkb .wk7l i.s{background:#7c3aed;border-radius:50%;width:8px;height:8px}html.desk .wkb .wk7l i.i{background:#15803d}
+/* 7 ธ.ค. audit ปุ่มทุกหน้า: ภาษาปุ่มเดียวกับ Management (ปุ่มรอง = ขาวขอบเทา ตัวหนา · ปุ่มหลัก = ดำ · ตัวเลือก = รางเทา + ตัวที่เลือกเป็นดำ) */
+html.desk .ob,html.desk .btn,html.desk .dact .btn{min-height:40px;height:auto;border-radius:999px;font-size:15px;font-weight:600;background:#fff;color:#1b1d22;box-shadow:inset 0 0 0 1px #d5d9e0,0 6px 14px -10px rgba(20,30,50,.35)}
+html.desk .ob:hover,html.desk .btn:not([disabled]):hover{background:#f6f7f9}
+html.desk .ob:disabled,html.desk .btn[disabled]{background:#f2f4f7;color:#a2a7b0;box-shadow:inset 0 0 0 1px #e4e7ec}
+html.desk .pb,html.desk .btn.pri,html.desk .btn.blu,html.desk .dact .btn.pri,html.desk .dact .btn.blu{background:#111214;color:#fff;font-weight:700;box-shadow:0 6px 14px -8px rgba(24,32,18,.45),inset 0 1px 0 rgba(255,255,255,.15)}
+html.desk .pb:hover,html.desk .btn.pri:not([disabled]):hover,html.desk .btn.blu:not([disabled]):hover{background:#2a2c33}
+html.desk .chips2{display:inline-flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;margin:0 0 12px;padding:4px;overflow:visible;border-radius:22px;background:rgba(0,0,0,.05);box-shadow:inset 0 2px 4px rgba(0,0,0,.06)}
+html.desk .chips2 button{min-height:36px;padding:0 14px;background:none;box-shadow:none;font-size:15px;font-weight:700;color:#4b5060}
+html.desk .chips2 button:hover{color:#1b1d22}
+html.desk .chips2 button.on{background:#111214;color:#fff;box-shadow:0 6px 14px -8px rgba(24,32,18,.45),inset 0 1px 0 #ffffff26}
+html.desk .chips2 button.on span{color:rgba(255,255,255,.8)}
+html.desk .seg2{display:inline-grid;width:auto;min-width:420px;border-radius:999px;background:rgba(0,0,0,.05);box-shadow:inset 0 2px 4px rgba(0,0,0,.06)}
+html.desk .seg2 button{border-radius:999px;font-size:15px;font-weight:700;min-height:36px;padding:0 16px}
+html.desk .seg2 .on{background:#111214;color:#fff}
+html.desk .wkb-e.i small{opacity:1;color:#fff}
+html.desk em.pill.r,html.desk span.pill.r{color:#b91c1c}
+html.desk .ca.i .cat{color:#15803d}
+/* แผ่นล่างแบบมือถือ → กล่องกลางจอแบบ Management */
+html.desk #dayl{left:var(--side);align-items:center}
+html.desk #dayl .dlb{border-radius:28px;width:min(100% - 48px,480px);padding:24px;max-height:calc(100vh - 64px);animation:none;box-shadow:0 30px 80px -30px rgba(20,30,50,.5)}
+html.desk #dayl .dlb:focus{outline:none}
+html.desk #dayl .grab,html.desk .stsheet .grab{display:none}
+/* แถบปุ่มล่าง: ปุ่มชิดขวาขนาดพอดี ไม่ใช่แถบดำยาวเต็มจอ */
+html.desk .abar{left:var(--side);right:0;padding:16px 32px 24px;background:linear-gradient(rgba(230,232,236,0),#e3e6ea 45%)}
+html.desk .abar .in{justify-content:flex-end;max-width:none}
+html.desk .abar .btn,html.desk .abar .in .btn+.btn{flex:0 0 auto;min-width:220px;min-height:48px}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
