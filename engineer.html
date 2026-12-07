@@ -1074,6 +1074,7 @@ html.desk .seg2 button{border-radius:999px;font-size:15px;font-weight:700;min-he
 html.desk .seg2 .on{background:#111214;color:#fff}
 html.desk .wkb-e.i small{opacity:1;color:#fff}
 html.desk em.pill.r,html.desk span.pill.r{color:#b91c1c}
+html.desk em.pill.v,html.desk span.pill.v{color:#5b21b6}html.desk em.pill.o,html.desk span.pill.o{color:#9a3412}
 html.desk .ca.i .cat{color:#15803d}
 /* แผ่นล่างแบบมือถือ → กล่องกลางจอแบบ Management */
 html.desk #dayl{left:var(--side);align-items:center}
@@ -1208,6 +1209,128 @@ html.desk .dtdm{margin-top:10px}
 html.desk .wrap.sv svg[viewBox^="0 0 340"]{display:block;max-width:600px;margin:0 auto}
 html.desk .simgo{width:auto;display:inline-flex;background:#111214;border-radius:999px;padding:10px 22px 10px 12px;box-shadow:0 6px 14px -8px rgba(24,32,18,.45)}
 html.desk .simgo:hover{background:#2a2c33}
+/* งานทั้งหมด: ปุ่มเดือน ตัวกรองหัวคอลัมน์ แบ่งหน้า แบบ Management */
+html.desk .dmnav{position:relative;display:flex;align-items:center;gap:2px;height:44px;padding:4px;border-radius:999px;background:#fff;border:1px solid #ecebf4}
+html.desk .dmnav>button{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;color:#1b1d22}html.desk .dmnav>button:hover{background:#f3f5f0}html.desk .dmnav svg{width:18px;height:18px}
+html.desk .dmnav .dmlbl{width:176px;display:flex;justify-content:center;gap:8px;font-size:16px;font-weight:600}
+html.desk .dmrst{border:0;box-shadow:none;background:none}
+html.desk .dmpop{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:300px;padding:12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 16px 40px -12px rgba(16,24,40,.3)}
+html.desk .dmph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}html.desk .dmph b{font-size:16px}html.desk .dmph button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}html.desk .dmph svg{width:16px;height:16px}
+html.desk .dmpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html.desk .dmpg button{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;font-size:15px;font-weight:600}html.desk .dmpg button small{font-size:12px;font-weight:500;color:#6d6c81}
+html.desk .dmpg button:hover{background:#f3f5f0}html.desk .dmpg button.cur{box-shadow:inset 0 0 0 1px #3d7c0e}html.desk .dmpg button.sel{background:#111214;color:#fff}html.desk .dmpg button.sel small{color:#d0d3d9}
+html.desk .dmpf{display:flex;justify-content:center;margin-top:8px}html.desk .dmpf button{font-size:14px;font-weight:600;color:#3d7c0e;padding:6px 12px;border-radius:999px}
+html.desk .dseg{margin:0}html.desk .dsn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#e5372b;color:#fff;font-size:12px}
+html.desk .dclr{border:0;box-shadow:none;background:none}
+html.desk .djt .thf{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;margin:0 -6px;border-radius:8px;font:inherit;font-size:14px;font-weight:500;color:#5f6672}
+html.desk .djt .thf svg{width:14px;height:14px}html.desk .djt .thf:hover{background:rgba(0,0,0,.05)}html.desk .djt .thf.on{color:#3d7c0e;font-weight:600}
+html.desk .djt .pillf{padding:0;background:none;border:0;cursor:pointer}
+html.desk .djt .nil{color:#a2a7b0}
+html.desk .djt .dempty{height:auto;padding:40px 16px;white-space:normal}
+html.desk .dempty .dei{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:#f1f2f4;color:#4b5060}html.desk .dempty .dei svg{width:20px;height:20px}
+html.desk .dempty b{display:block;font-size:16px;color:#1b1d22}html.desk .dempty small{display:block;margin-top:6px;font-size:14px;color:#525c6e}
+html.desk .dpgf{display:flex;align-items:center;gap:16px;padding:0 24px 18px;font-size:14px;color:#525c6e}
+html.desk .dpgf select{height:32px;margin-left:6px;padding:0 8px;border-radius:8px;border:1px solid #d5d9e0;background:#fff;font:inherit}
+html.desk .dpgn{margin-left:auto;display:flex;align-items:center;gap:4px}html.desk .dpgn .ib{width:32px;height:32px;border-radius:50%;background:none;box-shadow:none}html.desk .dpgn .ib svg{width:16px;height:16px}
+html.desk .dpgb{min-width:32px;height:32px;border-radius:999px;font-size:14px;font-weight:600;color:#4b5060}html.desk .dpgb.on{background:#111214;color:#fff}html.desk .dpgn em{font-style:normal;padding:0 4px}
+html.desk .dfoot{margin:14px 4px 0;font-size:14px;color:#525c6e}
+.thpop{position:fixed;z-index:80;width:300px;max-height:min(480px,calc(100vh - 16px));display:flex;flex-direction:column;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 16px 40px -12px rgba(16,24,40,.3)}
+.thpop .thp-b{overflow:auto;padding:12px 12px 4px}.thpop fieldset{border:0;margin:0;padding:0}.thpop legend{font-size:15px;font-weight:700;padding:0 8px 6px}
+.thpop .thp-r{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px;border-radius:10px;font-size:15px;cursor:pointer}.thpop .thp-r:hover{background:#f6f7f9}
+.thpop .thp-r input{width:18px;height:18px;accent-color:#111214}.thpop .thp-r span{flex:1;min-width:0}.thpop .thp-r em{display:block;font-style:normal;font-size:12px;color:#6d6c81}.thpop .thp-r small{font-size:14px;color:#525c6e}
+.thpop .thp-all{border-bottom:1px solid #eef0f2;border-radius:10px 10px 0 0;margin-bottom:4px}
+.thpop .thp-q{width:auto;margin:0 0 6px}
+.thpop .thp-f{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #eef0f2}.thpop .thp-f .ob,.thpop .thp-f .pb{min-height:34px;padding:0 14px}
+/* แคตตาล็อก: การ์ดแบบ Management (.pdg .pdc) */
+html.desk .pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;padding:4px 20px 24px}
+html.desk .pdc{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(20,30,50,.05),0 10px 24px -18px rgba(30,40,60,.35);cursor:pointer}
+html.desk .pdc:hover{box-shadow:0 2px 4px rgba(20,30,50,.06),0 18px 32px -18px rgba(30,40,60,.45)}
+html.desk .pdc:focus-visible{outline:2px solid #3d7c0e;outline-offset:2px}
+html.desk .pdv{height:150px;display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(145deg,#f2f4ef,#e4e8df);color:#3d7c0e}
+html.desk .pdvi{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -12px rgba(69,140,16,.6)}html.desk .pdvi svg{width:26px;height:26px}
+html.desk .pdvn{display:flex;align-items:baseline;gap:4px;color:#16171a;font-size:14px;font-weight:600}html.desk .pdvn b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+html.desk .pdt{position:absolute;top:12px;left:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.9);font-size:14px;font-weight:700;color:#3c3f46}
+html.desk .pdb{display:flex;flex-direction:column;gap:4px;padding:16px 16px 8px}html.desk .pdb b{font-size:16px;color:#16171a}html.desk .pdb span{font-size:14px;color:#6a6e78}
+html.desk .pdf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding:8px 16px 16px;border-top:1px solid #f1f2f5}
+html.desk .pdd{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#676e7b}html.desk .pdd svg,html.desk .pdgo svg{width:14px;height:14px}html.desk .pdd.on{color:#15803d}
+html.desk .pdgo{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:#3d7c0e}
+html.desk .dsc{font-weight:600;opacity:.7;margin-left:2px}
+html.desk .djtab button,html.desk .dtqn{white-space:nowrap}html.desk .dtqb{flex-wrap:wrap}html.desk .dtqb .dsrch{flex:0 1 300px;min-width:220px}
+html.desk .pds{margin:0;padding:4px 16px;border-radius:16px;background:#f7f8fa}html.desk .pds div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eceef1}html.desk .pds div:last-child{border:0}
+html.desk .pds dt{color:#6a6e78;font-size:14px}html.desk .pds dd{margin:0;font-weight:600}html.desk .pdsk{font-size:14px;font-weight:600;color:#6a6e78}
+html.desk #dayl .apbt{display:flex;gap:8px;margin-top:14px}html.desk #dayl .apbt .btn{flex:1}
+/* audit B (วัดจริง): แถวป้าย/ค่า ช่องกรอก และรายการ ไม่ยืดเต็มจอ */
+html.desk .wrap .sr:not(.slip .sr){display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;justify-content:start}
+html.desk .wrap .sr>span{max-width:none}html.desk .wrap .sr>b{text-align:left}
+html.desk .wrap .slph,html.desk .wrap .ifth{justify-content:flex-start;gap:24px}
+html.desk .wrap :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){max-width:560px}
+html.desk .wrap label.search input,html.desk .wrap .dsrch input{max-width:none}
+html.desk:is([data-rt="noti"],[data-rt="tool-route"],[data-rt="tool-drone"],[data-rt="service"]) .wrap{max-width:960px}
+html.desk:is([data-rt="noti"],[data-rt="tool-route"],[data-rt="tool-drone"],[data-rt="service"]) .top .in{max-width:960px}
+/* จำลองระบบ: ช่องกรอกซ้าย ผลคำนวณขวา (ไม่ใช่คอลัมน์ยาวเต็มจอ) */
+html.desk[data-rt="tool-calc"] main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+html.desk[data-rt="tool-calc"] main.wrap>*{grid-column:1}
+html.desk[data-rt="tool-calc"] main.wrap>div:not(.seg2):last-child{grid-column:2;grid-row:1/span 3;position:sticky;top:calc(var(--topb) + 8px)}
+html.desk[data-rt="tool-calc"] main.wrap>div:not(.seg2):last-child:empty{display:none}
+html.desk[data-rt="tool-calc"] .seg2{min-width:0;width:100%}
+/* audit A รอบรวม: เปลือก ป๊อปอัป หน้าเครื่องมือ ฟอร์ม ใบสำรวจ ผลจำลอง ฉัน บริการ */
+/* แถบบน: ช่องค้นหากลางจอแบบ Management */
+html.desk .dtop{justify-content:center}html.desk .dtop .dq{flex:0 1 620px;margin:0 auto}html.desk .dtop .dsp{display:none}
+html.desk .dtop .dib{position:absolute;right:88px}html.desk .dtop .dav{position:absolute;right:32px}
+/* หน้าในเมนูซ้ายไม่มีปุ่มย้อนกลับ */
+html.desk:is([data-rt^="tool-"]):not([data-rt="tool-sim"]) .top [data-back],html.desk[data-rt="noti"] .top [data-back]{display:none}
+/* ป๊อปอัป: พื้นมืดคลุมทั้งจอ · ปุ่มชิดขวาขนาดพอดี */
+html.desk #dayl,html.desk .ov{left:0}
+html.desk #dayl .dlb{display:flex;flex-direction:column}
+html.desk #dayl .apbt{justify-content:flex-end;flex-wrap:wrap}html.desk #dayl .apbt .btn{flex:0 0 auto;width:auto}
+html.desk #dayl .dlb>button[data-dlx]{align-self:flex-end;width:auto!important}
+html.desk .ov .sheet .btn{width:auto!important;align-self:flex-end}html.desk .ov .sheet{display:flex;flex-direction:column}
+/* ปุ่มยาวเต็มความกว้างแบบมือถือ → ขนาดพอดี */
+html.desk .wrap .btn[style*="width:100%"],html.desk .wrap .slacts .btn{width:auto!important;flex:0 0 auto}
+html.desk .wrap .slacts{justify-content:flex-start}
+/* หน้าหลัก: ตารางไม่มีคอลัมน์พื้นที่ (อยู่ในการ์ดด้านบนแล้ว) · ชื่อในกระดาน 7 วันบรรทัดเดียว */
+html.desk .dtbl th:nth-child(3),html.desk .dtbl td:nth-child(3){display:none}
+html.desk .wkb-e span{-webkit-line-clamp:1}
+/* ใบสำรวจ (หน้าเต็ม): กระดาษกว้างพอดีซ้าย รายละเอียดขวา */
+html.desk[data-rt="rpt"] main.wrap{max-width:1180px;display:grid;grid-template-columns:560px minmax(0,1fr);column-gap:20px;align-items:start}
+html.desk[data-rt="rpt"] main.wrap>*{grid-column:2}
+html.desk[data-rt="rpt"] main.wrap>.slip{grid-column:1;grid-row:1/span 20}
+html.desk[data-rt="rpt"] main.wrap>.rsec{margin-top:0}
+html.desk .wrap .slip .sr{display:flex;justify-content:space-between}html.desk .wrap .slip .sr>b{text-align:right}
+/* แท็บสำรวจในหน้างาน: กระดาษ 560px + การ์ดรายละเอียด 2 คอลัมน์ */
+html.desk .djrpt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+html.desk .djrpt>*{grid-column:1/-1}html.desk .djrpt>.slip{max-width:560px}
+html.desk .djrpt>.rcard{grid-column:auto;margin:0}
+/* ฟอร์มสำรวจ/ใบงานติดตั้ง: ปุ่มไปหน้าถัดไป/ปิดงาน เป็นแผงขวาติดจอ ไม่ลอยทับช่องกรอก */
+html.desk:is([data-rt="ns"],[data-rt="ic"]) main.wrap{max-width:1180px;padding-right:320px;padding-bottom:40px!important}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .top .in{max-width:1180px}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar{left:auto;right:max(32px,calc(100vw - var(--side) - 1180px + 32px));bottom:auto;top:calc(var(--topb) + 110px);width:280px;padding:20px;border-radius:28px;background:var(--gcard);box-shadow:var(--gsh)}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in{flex-direction:column;align-items:stretch;gap:10px;max-width:none}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn,html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in .btn+.btn{min-width:0;width:100%!important;flex:0 0 auto}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn[disabled]:empty,html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn[disabled]:not(:has(*)):not(:has(+*)){display:none}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .icst{min-height:44px}
+/* ผลจำลองระบบ: แดชบอร์ด ภาพซ้าย กราฟขวา */
+html.desk .wrap.sv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:20px;align-items:start}
+html.desk .wrap.sv>*{grid-column:1/-1}
+html.desk .wrap.sv>:nth-child(2){grid-column:1;grid-row:2}html.desk .wrap.sv>:nth-child(3){grid-column:1;grid-row:3}html.desk .wrap.sv>:nth-child(4){grid-column:1;grid-row:4/span 5}
+html.desk .wrap.sv>:nth-child(5){grid-column:2;grid-row:2}html.desk .wrap.sv>:nth-child(6){grid-column:2;grid-row:3}html.desk .wrap.sv>:nth-child(7){grid-column:2;grid-row:4}
+html.desk .wrap.sv>:nth-child(8){grid-column:2;grid-row:5}html.desk .wrap.sv>:nth-child(9){grid-column:2;grid-row:6}html.desk .wrap.sv>:nth-child(10){grid-column:2;grid-row:7}html.desk .wrap.sv>:nth-child(11){grid-column:2;grid-row:8}
+html.desk .wrap.sv>.btn{justify-self:start;width:auto}
+html.desk[data-rt="service"] .wrap .card .btn{width:auto;flex:0 0 auto}
+html.desk .wrap.sv svg[viewBox^="0 0 340"]{max-width:none}
+/* เข็มทิศโดรน: สองโหมดเป็นการ์ดคู่ */
+html.desk[data-rt="tool-drone"] main.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1100px}
+html.desk[data-rt="tool-drone"] main.wrap>*{grid-column:1/-1}html.desk[data-rt="tool-drone"] main.wrap>.dpick{grid-column:auto;margin:0}
+html.desk .dpick .btn,html.desk .dpick label.btn{width:auto!important;align-self:center;padding:0 24px}
+/* หน้าฉัน: สองคอลัมน์แบบหน้าตั้งค่า (โปรไฟล์+สถิติซ้าย บัญชี+แจ้งเตือนขวา) */
+html.desk .wrap.mev{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+html.desk .wrap.mev>*{grid-column:2}html.desk .wrap.mev>.mehero{grid-column:1;grid-row:1}html.desk .wrap.mev>.mestat{grid-column:1;grid-row:2}
+html.desk .wrap.mev>.meft{grid-column:1/-1}
+/* บริการ: ตัวเลขเป็นการ์ดเล็ก ไม่ยืดครึ่งจอ */
+html.desk .wrap>.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,260px))}
+/* เส้นทาง/แจ้งเตือน: รายการกว้างพออ่าน */
+html.desk:is([data-rt="noti"],[data-rt="tool-route"]) .wrap{max-width:800px}
+html.desk[data-rt="tool-load"] .wrap>.card{max-width:960px}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
@@ -1484,25 +1607,96 @@ function openStSheet(){
   m.querySelector('[data-ov]').onclick=e=>{if(e.target.dataset.ov!==undefined)done()};
   const on=m.querySelector('.fso.on');if(on)on.focus();
 }
-/* จอคอม: ตารางแบบ "รายการงาน" ของ Management (ผู้ใช้เลือก 7 ธ.ค.) · ค่าขนาด/สีคัดจาก mg.css .tq .tqb .jtw .jt2 */
-function mineTable({u,q,f,cnt,list,show,lim,nMine}){
-  const cur=ALL_ST.find(x=>x[0]===f)||ALL_ST[0];
-  const kwOf=j=>{const pv=hasSurvey(j)?propsView(j)[0]:null;return (pv&&pv.kw)||j.proposedKw||''};
-  const pc=(j,stt)=>j.status==='cancelled'||j.status==='lost'?'m':stt.c==='f-grn'?'g':stt.c==='f-red'?'r':stt.c==='f-org'?'o':stt.c==='f-vio'?'v':'m';
-  const row=j=>{const s=sOf(j),stt=statusOf(j),d=jobDateOf(j),k=kwOf(j),who=j.stage>=ST.INSREQ?(j.supervisor||j.installTeam||''):(j.surveyor||'');
-    return `<tr data-go="#job-${esc(j.id)}" tabindex="0" aria-label="เปิดงาน ${esc(j.title||s.label||'')}"><td class="c-no">#${esc(j.jobNo||'—')}</td>
-     <td class="c-site"><b>${esc(j.title||s.label||'')}${mineJob(j,u)?' <i class="mdot" title="งานของคุณ"></i>':''}</b>${s.area?`<small>${esc(s.area)}</small>`:''}</td>
-     <td>${j.salesTeam?`<span class="team">${esc(j.salesTeam)}</span>`:''}</td><td>${esc(who.split(' ')[0])}</td><td class="m">${d?esc(fdJ(d)):'—'}</td><td class="m">${k?esc(k)+' kW':'—'}</td>
-     <td><em class="pill ${pc(j,stt)}">${esc(stt.t.replace(' · ดูแลหลังการขาย','').replace(/^ขั้น \d · /,''))}</em></td></tr>`};
+/* จอคอม: "งานทั้งหมด" = หน้ารายการงานของ Management ทั้ง logic (ผู้ใช้ 7 ธ.ค.)
+ * เดือนตามวันสำรวจ (‹ เดือน › · กลับเดือนนี้) · ทั้งหมด/รอฉัน · ค้นหา = ทุกเดือน · กรองหัวคอลัมน์ ทีมขาย/คนสำรวจ/สถานะ · กดป้ายสถานะ = กรองสถานะนั้น · แบ่งหน้า 10/20/50
+ * คัดจาก mg.js jobsList/viewJobs/monthNav/ตัวกรองแบบ Excel */
+const MPH=[{k:'pre',name:'สำรวจ ออกแบบ',st:[1,2,3]},{k:'offer',name:'เสนอลูกค้า',st:[4]},{k:'ins',name:'ติดตั้ง',st:[5,6]},{k:'post',name:'หลังติดตั้ง',st:[7,8]}];
+const mSv=j=>[j.surveyDate,j.queueDate].find(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x))||'';
+const mSt=j=>xCan(j)?'cancelled':j.status;
+const mTok=j=>{const st=mSt(j);return st==='active'?((MPH.find(p=>p.st.includes(j.stage))||{}).k||'pre'):st};
+const mHas=v=>Array.isArray(v)?v.length>0:!!v,mIn=(v,x)=>!mHas(v)||(Array.isArray(v)?v.includes(x):v===x);
+const mPill=j=>{const t=mTok(j);return t==='cancelled'?'<em class="pill m">ยกเลิก</em>':t==='lost'?'<em class="pill m">ยังไม่ตกลง</em>':t==='done'?'<em class="pill g">ปิดงานแล้ว</em>':`<em class="pill ${{pre:'g',offer:'g',ins:'o',post:'v'}[t]||'m'}">${esc((STAGES[j.stage]||{}).name||'')}</em>`};
+function mList(skip){
+  const f=S.mf,q=S.q.trim().toLowerCase(),bm=new Date();bm.setDate(1);bm.setMonth(bm.getMonth()+(f.jmo||0));
+  const curK=`${bm.getFullYear()}-${pad(bm.getMonth()+1)}`,allMonths=!!q||!!f.mine,all=S.api.listAllJobs();
+  let L=allMonths?all:all.filter(j=>mSv(j).startsWith(curK));
+  if(f.mine)L=L.filter(j=>waitingMe(j));
+  if(skip!=='phase'&&mHas(f.phase))L=L.filter(j=>mIn(f.phase,mTok(j)));
+  if(skip!=='team'&&mHas(f.team))L=L.filter(j=>mIn(f.team,j.salesTeam||''));
+  if(skip!=='eng'&&mHas(f.eng))L=L.filter(j=>mIn(f.eng,j.surveyor||''));
+  if(q)L=L.filter(j=>[j.title,j.jobNo,sOf(j).area,sOf(j).address,cOf(j).name,cOf(j).phone,j.surveyor,j.supervisor,j.salesTeam,...snOf(j)].join(' ').toLowerCase().includes(q));
+  L.sort((a,b)=>mSv(b).localeCompare(mSv(a))||String(b.jobNo||'').localeCompare(String(a.jobNo||'')));
+  return {all,L,curK,allMonths};
+}
+function mineTable(){
+  const f=S.mf=S.mf||{jmo:0,mine:0,phase:'',team:'',eng:'',pg:0,per:20};
+  if(f.lq!==S.q){f.lq=S.q;f.pg=0}
+  const {all,L,curK,allMonths}=mList(),per=f.per||20,pages=Math.max(1,Math.ceil(L.length/per));if(f.pg>=pages)f.pg=pages-1;if(f.pg<0)f.pg=0;
+  const p0=f.pg*per,shown=L.slice(p0,p0+per),noDate=all.filter(j=>!mSv(j)).length,nMine=all.filter(j=>waitingMe(j)).length;
+  const nF=['phase','team','eng'].filter(k=>mHas(f[k])).length;
+  const [y,m]=curK.split('-').map(Number),dd=d=>d?`${+d.slice(8,10)} ${TM[+d.slice(5,7)-1]} ${String(+d.slice(0,4)+543).slice(2)}`:'';
+  const thf=(k,l)=>`<button type="button" class="thf ${mHas(f[k])?'on':''}" data-mthf="${k}" aria-haspopup="true" aria-label="กรอง${l}${mHas(f[k])?' (กรองอยู่)':''}">${l}${ic(mHas(f[k])?'filter':'down')}</button>`;
+  const T=(v,c)=>v?`<td class="${c||''}" title="${esc(v)}">${esc(v)}</td>`:`<td class="${c||''}"><span class="nil">—</span></td>`;
+  const row=j=>{const s=sOf(j),c=cOf(j),nm=j.title||c.name||s.label||'ไม่มีชื่อไซต์',k=(j.equipment&&j.equipment.kw)||j.proposedKw;
+    return `<tr data-go="#job-${esc(j.id)}" tabindex="0" aria-label="เปิดงาน ${esc(nm)}">${T(j.jobNo?'#'+j.jobNo:'','c-no')}<td class="c-site"><b title="${esc(nm)}">${esc(nm)}</b></td>
+     <td>${j.salesTeam?`<span class="team">${esc(j.salesTeam)}</span>`:'<span class="nil">—</span>'}</td>${T(j.surveyor,'')}${T(dd(mSv(j)),'m')}${T(k?k+' kW':'','m')}
+     <td><button type="button" class="pillf" data-mpillf="${esc(mTok(j))}" title="กดเพื่อดูเฉพาะสถานะนี้">${mPill(j)}</button></td></tr>`};
+  let pop='';if(S.mpop){const yy=S.mpop.y,cnt={};all.forEach(j=>{const d=mSv(j);if(d.startsWith(yy+'-'))cnt[+d.slice(5,7)-1]=(cnt[+d.slice(5,7)-1]||0)+1});const now=new Date();
+    pop=`<div class="dmpop" role="dialog" aria-label="เลือกเดือน"><div class="dmph"><button data-mpy="-1" aria-label="ปีก่อนหน้า">${ic('back')}</button><b>${yy+543}</b><button data-mpy="1" aria-label="ปีถัดไป">${ic('go')}</button></div>
+     <div class="dmpg">${TM.map((t,i)=>{const o=(yy-now.getFullYear())*12+(i-now.getMonth());return `<button class="${o===(f.jmo||0)?'sel':''} ${o===0?'cur':''}" data-mpick="${o}">${t}<small>${cnt[i]?cnt[i]+' งาน':'&nbsp;'}</small></button>`}).join('')}</div>
+     <div class="dmpf"><button data-mpick="0">เดือนนี้</button></div></div>`}
+  const nav=allMonths?'':`${f.jmo?`<button class="ob dmrst" data-mmn="0">กลับเดือนนี้</button>`:''}<div class="dmnav"><button data-mmn="-1" aria-label="เดือนก่อนหน้า">${ic('back')}</button><button class="dmlbl" data-mpop aria-haspopup="dialog" aria-expanded="${!!pop}">${TMF[m-1]} ${y+543}${ic('down')}</button><button data-mmn="1" aria-label="เดือนถัดไป">${ic('go')}</button>${pop}</div>`;
+  const pgs=Array.from({length:pages},(_,i)=>i).filter(i=>pages<=7||i===0||i===pages-1||Math.abs(i-f.pg)<=1);
   return `<main class="wrap">
-   <div class="dhead"><div class="dht"><h1>งานทั้งหมด</h1><p>งานของ ${esc(u.name||'คุณ')} ${nMine} งาน · ทั้งหมด ${list.length} งาน</p></div></div>
-   <section class="dtq"><div class="dtqb"><label class="dsrch">${ic('search')}<input id="q" type="search" placeholder="ชื่อไซต์, เลขงาน, ที่อยู่, เบอร์, S/N…" value="${esc(S.q)}" aria-label="ค้นหางาน"></label>
-    <button class="ob ${f!=='all'?'on':''}" data-fopen aria-haspopup="dialog">${ic('filter')}<span>สถานะ: ${esc(cur[1])}</span></button>${f!=='all'?`<button class="lk" data-allst="all">ล้างตัวกรอง</button>`:''}<span class="dtqn">${list.length} งาน</span></div>
-    <div class="djtw"><table class="djt"><thead><tr><th class="c-no">เลขงาน</th><th>ไซต์</th><th class="c-tm">ทีมขาย</th><th class="c-who">ผู้รับผิดชอบ</th><th class="c-dt">วันที่</th><th class="c-kw">ขนาด</th><th class="c-st">สถานะ</th></tr></thead>
-    <tbody>${show.map(row).join('')||`<tr><td colspan="7" class="dempty">${q?'ไม่พบงานที่ค้นหา':'ไม่มีงานในหมวดนี้ ลองเปลี่ยนตัวกรองสถานะ'}</td></tr>`}</tbody></table></div>
-    ${list.length>lim?`<div class="dmore"><button class="ob" data-allmore>แสดงเพิ่ม (เหลืออีก ${list.length-lim} งาน)</button></div>`:''}</section>
+   <div class="dhead"><div class="dht"><h1>งานทั้งหมด</h1><p>${allMonths?(f.mine?'งานที่รอคุณทำ ทุกเดือน':'ผลค้นหาจากทุกเดือน'):'ไซต์ที่สำรวจในเดือนนี้'}</p></div><div class="dact">${nav}</div></div>
+   <section class="dtq"><div class="dtqb"><div class="djtab dseg" role="group" aria-label="แสดงงาน"><button class="${f.mine?'':'on'}" aria-pressed="${!f.mine}" data-mmine="0">ทั้งหมด</button><button class="${f.mine?'on':''}" aria-pressed="${!!f.mine}" data-mmine="1">รอฉัน${nMine?` <span class="dsn">${nMine}</span>`:''}</button></div>
+    <label class="dsrch">${ic('search')}<input id="q" type="search" placeholder="ชื่อไซต์, สถานที่, เลขที่ใบงาน, S/N…" value="${esc(S.q)}" aria-label="ค้นหางาน" autocomplete="off"></label>
+    ${nF||S.q?`<button class="ob dclr" data-mclr>ล้างตัวกรอง</button>`:''}<span class="dtqn">${L.length} งาน</span></div>
+    <div class="djtw"><table class="djt"><thead><tr><th class="c-no">เลขงาน</th><th>ไซต์</th><th class="c-tm">${thf('team','ทีมขาย')}</th><th class="c-who">${thf('eng','คนสำรวจ')}</th><th class="c-dt">วันสำรวจ</th><th class="c-kw">ขนาด</th><th class="c-st">${thf('phase','สถานะ')}</th></tr></thead>
+    <tbody>${shown.map(row).join('')||`<tr><td colspan="7" class="dempty"><span class="dei">${ic('search')}</span><b>ไม่มีงานที่ตรงกับตัวกรอง</b><small>กดหัวคอลัมน์เพื่อเปลี่ยนตัวกรอง หรือกด "ล้างตัวกรอง"</small></td></tr>`}</tbody></table></div>
+    ${L.length>10?`<div class="dpgf"><label>แถวต่อหน้า <select id="mper" aria-label="แถวต่อหน้า">${[10,20,50].map(n=>`<option ${per===n?'selected':''}>${n}</option>`).join('')}</select></label><span class="dpgc">${p0+1}–${p0+shown.length} จาก ${L.length}</span><span class="dpgn"><button class="ib" data-mpg="-1" ${f.pg===0?'disabled':''} aria-label="หน้าก่อน">${ic('back')}</button>${pgs.map((i,k,a)=>`${k&&i-a[k-1]>1?'<em>…</em>':''}<button class="dpgb ${i===f.pg?'on':''}" data-mpgto="${i}" ${i===f.pg?'aria-current="page"':''}>${i+1}</button>`).join('')}<button class="ib" data-mpg="1" ${f.pg>=pages-1?'disabled':''} aria-label="หน้าถัดไป">${ic('go')}</button></span></div>`:''}</section>
+   ${noDate&&!allMonths?`<p class="dfoot">มี ${noDate} งานที่ยังไม่มีวันสำรวจ จึงไม่อยู่ในเดือนไหน ค้นหาด้วยชื่อหรือเลขงานได้</p>`:''}
   </main>`;
 }
+/* ตัวกรองแบบ Excel ที่หัวคอลัมน์ (เหมือน Management) + ปุ่มเดือน/หน้า/รอฉัน */
+(function(){const NAME={team:'ทีมขาย',eng:'คนสำรวจ',phase:'สถานะ'};
+  const opts=k=>{const base=mList(k).L,c={};
+    if(k==='phase'){base.forEach(j=>{const t=mTok(j);c[t]=(c[t]||0)+1});return [...MPH.map(p=>[p.k,p.name,p.st.map(n=>STAGES[n].name).filter(x=>x!==p.name).join(' · ')]),['done','ปิดงานแล้ว'],['lost','ยังไม่ตกลง'],['cancelled','งานที่ยกเลิก']].map(([v,l,h])=>[v,l,c[v]||0,h])}
+    const key=k==='team'?'salesTeam':'surveyor';base.forEach(j=>{const v=j[key]||'';c[v]=(c[v]||0)+1});
+    return Object.keys(c).sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b,'th',{numeric:true})).map(v=>[v,v||'(ว่าง)',c[v]])};
+  const cur=k=>{const v=S.mf[k];return mHas(v)?(Array.isArray(v)?v:[v]):null};
+  const sec=k=>{const O=opts(k),sel=cur(k),on=v=>!sel||sel.includes(v);
+    return `<fieldset class="thp-s" data-k="${k}"><legend>${NAME[k]}</legend>${O.length>8?`<label class="dsrch thp-q">${ic('search')}<input type="search" placeholder="ค้นใน${NAME[k]}" aria-label="ค้นใน${NAME[k]}"></label>`:''}
+     <label class="thp-r thp-all"><input type="checkbox" data-all ${O.every(o=>on(o[0]))?'checked':''}><span>เลือกทั้งหมด</span></label>
+     <div class="thp-l">${O.map(([v,l,n,h])=>`<label class="thp-r" data-t="${esc(String(l+' '+(h||'')).toLowerCase())}"><input type="checkbox" value="${esc(v)}" ${on(v)?'checked':''}><span>${esc(l)}${h?`<em>${esc(h)}</em>`:''}</span><small>${n}</small></label>`).join('')}</div></fieldset>`};
+  let pop=null,anchor=null;const close=()=>{if(pop){pop.remove();pop=null}if(anchor){anchor.setAttribute('aria-expanded','false');anchor=null}};
+  const place=()=>{const r=anchor.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-6-h);pop.style.top=top+'px';pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px'};
+  const sync=fs=>{const all=fs.querySelector('[data-all]'),bx=[...fs.querySelectorAll('.thp-l input')],n=bx.filter(b=>b.checked).length;all.checked=n===bx.length;all.indeterminate=n>0&&n<bx.length};
+  function open(btn){close();const k=btn.dataset.mthf;anchor=btn;btn.setAttribute('aria-expanded','true');pop=document.createElement('div');pop.className='thpop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','กรอง'+NAME[k]);
+    pop.innerHTML=`<div class="thp-b">${sec(k)}</div><div class="thp-f"><button type="button" class="ob" data-thclr>ล้าง</button><span style="flex:1"></span><button type="button" class="ob" data-thx>ยกเลิก</button><button type="button" class="pb" data-thok>ตกลง</button></div>`;
+    document.body.appendChild(pop);pop.querySelectorAll('.thp-s').forEach(sync);place();(pop.querySelector('.thp-q input')||pop.querySelector('input'))?.focus()}
+  function apply(){pop.querySelectorAll('.thp-s').forEach(fs=>{const k=fs.dataset.k,bx=[...fs.querySelectorAll('.thp-l input')],on=bx.filter(b=>b.checked).map(b=>b.value);S.mf[k]=on.length===bx.length?'':on});
+    S.mf.pg=0;const k=anchor.dataset.mthf;close();render();document.querySelector(`[data-mthf="${k}"]`)?.focus()}
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-mthf]');if(b){e.preventDefault();e.stopPropagation();if(anchor===b)close();else open(b);return}
+    if(pop){if(!e.target.closest('.thpop')){close()}else{if(e.target.closest('[data-thx]')){const a=anchor;close();a?.focus()}else if(e.target.closest('[data-thok]'))apply();else if(e.target.closest('[data-thclr]'))pop.querySelectorAll('.thp-s input[type=checkbox]').forEach(c=>{c.checked=true;c.indeterminate=false});return}}
+    const t=e.target.closest('[data-mmn],[data-mpop],[data-mpy],[data-mpick],[data-mmine],[data-mclr],[data-mpg],[data-mpgto],[data-mpillf]');
+    if(!t){if(S.mpop&&!e.target.closest('.dmpop')){S.mpop=null;render()}return}
+    e.preventDefault();e.stopPropagation();const f=S.mf,d=t.dataset;
+    if('mmn' in d){f.jmo=d.mmn==='0'?0:(f.jmo||0)+(+d.mmn);f.pg=0;S.mpop=null}
+    else if('mpop' in d){S.mpop=S.mpop?null:{y:new Date(new Date().getFullYear(),new Date().getMonth()+(f.jmo||0),1).getFullYear()}}
+    else if('mpy' in d){S.mpop.y+=+d.mpy}
+    else if('mpick' in d){f.jmo=+d.mpick;f.pg=0;S.mpop=null}
+    else if('mmine' in d){f.mine=d.mmine==='1'?1:0;f.pg=0}
+    else if('mclr' in d){f.phase=f.team=f.eng='';S.q='';f.pg=0}
+    else if('mpg' in d){f.pg+=+d.mpg}else if('mpgto' in d){f.pg=+d.mpgto}
+    else if('mpillf' in d){f.phase=[d.mpillf];f.pg=0}
+    render()},true);
+  document.addEventListener('change',e=>{if(e.target.id==='mper'&&S.mf){S.mf.per=+e.target.value;S.mf.pg=0;render();return}
+    if(!pop||!e.target.closest('.thpop'))return;const fs=e.target.closest('.thp-s');if(!fs)return;if(e.target.matches('[data-all]'))fs.querySelectorAll('.thp-l input').forEach(c=>{if(!c.closest('.thp-r').hidden)c.checked=e.target.checked});sync(fs)});
+  document.addEventListener('input',e=>{if(!pop||!e.target.closest('.thp-q'))return;const q=e.target.value.trim().toLowerCase();e.target.closest('.thp-s').querySelectorAll('.thp-l .thp-r').forEach(r=>r.hidden=!!q&&!r.dataset.t.includes(q))});
+  document.addEventListener('keydown',e=>{if(pop){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const a=anchor;close();a?.focus()}else if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();apply()}}else if(e.key==='Escape'&&S.mpop){S.mpop=null;render()}},true);
+  addEventListener('hashchange',()=>{close();S.mpop=null});
+})();
 function viewMine(){
   const u=me(),q=S.q.trim().toLowerCase(),f=S.allSt||'all',lim=S.allLim||40;
   let L=S.api.listAllJobs();
@@ -1514,7 +1708,7 @@ function viewMine(){
   const mcount=k=>list.filter(j=>jobDateOf(j).slice(0,7)===k).length;
   const mlabel=k=>{if(!k)return 'ไม่ระบุวัน';const [y,m]=k.split('-').map(Number);return `${TMF[m-1]} ${y+543}`};
   const nMine=list.filter(j=>mineJob(j,u)).length;
-  if(DESK())return mineTable({u,q,f,cnt,list,show,lim,nMine});
+  if(DESK())return mineTable();
   return `<div class="glow"></div><main class="wrap" style="padding-top:16px">
    <div class="shd" style="margin-bottom:12px"><div class="pagehead" style="margin:0"><h1>งาน</h1></div>${modeChip()}</div>
    <label class="search">${ic('search')}<input id="q" type="search" placeholder="ค้นหา: ชื่อ เลขงาน ที่อยู่ เบอร์ S/N" value="${esc(S.q)}" aria-label="ค้นหางาน"></label>
@@ -1697,11 +1891,11 @@ function deskNav(nk){
   const u=me(),rt=route(),nNew=S.api.listMyJobs(u.id).filter(unread).length,nN=notiNew(),nx=nextJob(),tool=rt.startsWith('tool-');
   const B=(h,k,t,icon,bd='')=>{const on=nk===k&&!tool&&rt!=='noti';return `<button data-go="${h}" class="dni ${on?'on':''}" ${on?'aria-current="page"':''} aria-label="${t}" title="${t}">${ic(icon)}<span>${t}</span>${bd}</button>`};
   const jid=/^(job|rpt|ic|ns)-/.test(rt)?rt.slice(rt.indexOf('-')+1):'',jj=jid&&C().jobs[jid];
-  const crumb=jj?`<nav class="dcrumb" aria-label="ตำแหน่ง"><button data-go="#mine">งานทั้งหมด</button>${ic('go')}<b>${esc(jj.jobNo?'#'+jj.jobNo:(jj.title||'งาน'))}</b></nav>`:'';
+  const crumb=''&&jj?`<nav class="dcrumb" aria-label="ตำแหน่ง"><button data-go="#mine">งานทั้งหมด</button>${ic('go')}<b>${esc(jj.jobNo?'#'+jj.jobNo:(jj.title||'งาน'))}</b></nav>`:'';
   const nxl=nx?(nx.stage===ST.SURVEY?svCta(nx):'เปิดงานถัดไป'):'';
   return `<nav class="dnav" aria-label="เมนูหลัก"><div class="dbrand"><img src="logo.webp" alt="CLEANLINE" width="140" height="19"><span>Man</span><em class="dbm" aria-hidden="true">CL</em></div>
    ${nx?`<button class="dnew" data-go="${destOf(nx)}" title="${esc(nx.title||'')}" aria-label="${esc(nxl)}">${ic(nx.stage===ST.SURVEY?'play':'go')}<span>${nxl}</span></button>`:''}
-   ${B('#today','today','หน้าหลัก','home')}${B('#mine','mine','งานทั้งหมด','list',nNew?`<span class="bd">${nNew}</span>`:'')}${B('#service','service','บริการ','tool')}${B('#me','me','ฉัน','me')}
+   ${B('#today','today','หน้าหลัก','home')}${(()=>{const n=S.api.listAllJobs().filter(j=>waitingMe(j)).length;return B('#mine','mine','งานทั้งหมด','list',n?`<span class="bd" title="รอฉัน ${n} งาน">${n}</span>`:'')})()}${B('#service','service','บริการ','tool')}${B('#me','me','ฉัน','me')}
    <div class="dsh">เครื่องมือ</div>${TOOLS.map(([k,i,t])=>`<button data-go="#tool-${k}" class="dni ${rt==='tool-'+k?'on':''}" aria-label="${t}" title="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>
    <header class="dtop">${crumb}<button class="dq" data-qa="#find">${ic('search')}<span>ค้นหา ชื่อ เลขงาน ที่อยู่ เบอร์ S/N</span></button><span class="dsp"></span>
     <button class="dib" data-go="#noti" aria-label="การแจ้งเตือน${nN?' ใหม่ '+nN+' เรื่อง':''}">${ic('bell')}${nN?`<span class="bd">${nN}</span>`:''}</button><button class="dav" data-go="#me" aria-label="โปรไฟล์ของฉัน">${meAv(u,'')}</button></header>`;
@@ -3473,7 +3667,31 @@ function calcApply(jid){
   if(!d.request.avgBill)d.request.avgBill=String(bill);if(!d.site.phase)d.site.phase=I.ph;
   d.pi=k;(S.nsPage=S.nsPage||{})[jid]=3;nsSave(jid,3);toast(k?`ใส่เป็นแบบที่ ${k+1} (${I.sys} ต่างจากที่ลูกค้าสนใจ)`:'ใส่ในแบบที่ 1 แล้ว');go('#ns-'+jid);
 }
+/* จอคอม: แคตตาล็อกแบบการ์ดของ Management (ค้นหา · ประเภทสินค้า · ประเภทระบบ · การ์ดตัวเลขใหญ่ · กดดูสเปก/Datasheet) คัดจาก mg.js viewEquip */
+function specDesk(){
+  const P=S.api.listProducts(),cat=TV('cat','INVERTER'),q=String(TV('sq','')).trim().toLowerCase(),ty=cat==='INVERTER'?TV('sty',''):'';
+  const CT=[['INVERTER','อินเวอร์เตอร์','bolt'],['BATTERY','แบตเตอรี่','bolt'],['SOLAR PANEL','แผงโซลาร์','sun']];
+  const L=P.filter(p=>p.category===cat&&(!ty||p.type===ty)&&(!q||[p.model,p.brand,p.type].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(a.model).localeCompare(String(b.model),'en',{numeric:true}));
+  const big=p=>cat==='INVERTER'?[p.kw,'kW']:cat==='BATTERY'?[p.kwh,'kWh']:[p.watt,'W'];
+  const spec=p=>cat==='INVERTER'?[p.brand,p.kw&&p.kw+' kW',p.phase&&p.phase+' เฟส']:cat==='BATTERY'?[p.brand,p.kwh&&p.kwh+' kWh']:[p.brand,p.watt&&p.watt+' W'];
+  const card=p=>{const b=big(p),ds=safeUrl(p.datasheet||'');return `<button type="button" class="pdc" data-spv="${esc(p.id)}" aria-label="ดูสเปก ${esc(p.model)}"><div class="pdv"><span class="pdvi">${ic((CT.find(x=>x[0]===cat)||[])[2]||'bolt')}</span>${b[0]?`<span class="pdvn"><b>${esc(b[0])}</b>${b[1]}</span>`:''}</div>${p.type?`<span class="pdt">${esc(p.type)}</span>`:''}
+    <span class="pdb"><b>${esc(p.model)}</b><span>${spec(p).filter(Boolean).map(esc).join(' · ')||'ยังไม่มีสเปก'}</span></span>
+    <span class="pdf"><span class="pdd ${ds?'on':''}">${ic('doc')}${ds?'Datasheet':'ยังไม่มี Datasheet'}</span><span class="pdgo">ดูรายละเอียด ${ic('go')}</span></span></button>`};
+  const seg=(k,opts,cur)=>`<div class="djtab" role="group">${opts.map(([v,t])=>`<button class="${v===cur?'on':''}" aria-pressed="${v===cur}" data-tv="${k}" data-v="${esc(v)}">${t}</button>`).join('')}</div>`;
+  return `<section class="dtq"><div class="dtqb"><label class="dsrch">${ic('search')}<input id="spq" type="search" placeholder="รุ่น หรือยี่ห้อ" value="${esc(TV('sq',''))}" aria-label="ค้นหารุ่นสินค้า" autocomplete="off"></label>
+    ${seg('cat',CT.map(([k,t])=>[k,`${t} <span class="dsc">${P.filter(p=>p.category===k).length}</span>`]),cat)}${cat==='INVERTER'?seg('sty',[['','ทุกระบบ'],['Hybrid','Hybrid'],['On Grid','On Grid']],ty):''}<span class="dtqn">${L.length} รุ่น</span></div>
+   ${L.length?`<div class="pdg">${L.map(card).join('')}</div>`:`<p class="dempty" style="text-align:center"><b>ไม่พบรุ่นที่ค้นหา</b><small>ข้อมูลจากแคตตาล็อกส่วนกลาง แก้ได้ที่ Console</small></p>`}</section>`;
+}
+function specSheet(id){const p=S.api.listProducts().find(x=>x.id===id);if(!p)return;S.dlOp=document.activeElement;document.getElementById('dayl')?.remove();const ds=safeUrl(p.datasheet||''),mn=safeUrl(p.manual||'');
+  const kv=p.category==='INVERTER'?[['ยี่ห้อ',p.brand],['ประเภท',p.type],['กำลัง',p.kw&&p.kw+' kW'],['ระบบไฟ',p.phase&&p.phase+' เฟส'],['มิเตอร์',p.meters],['CT',p.cts]]:p.category==='BATTERY'?[['ยี่ห้อ',p.brand],['ความจุ',p.kwh&&p.kwh+' kWh'],['ใช้ได้จริง',p.kwh&&'~'+fmt(p.kwh*0.9,1)+' kWh']]:[['ยี่ห้อ',p.brand],['กำลังต่อแผง',p.watt&&p.watt+' W'],['8 แผง',p.watt&&fmt(p.watt*8/1000,2)+' kWp']];
+  document.body.insertAdjacentHTML('beforeend',`<div id="dayl" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="dlb"><div class="grab"></div><small class="pdsk">${esc(p.category==='INVERTER'?'อินเวอร์เตอร์':p.category==='BATTERY'?'แบตเตอรี่':'แผงโซลาร์')}</small><h3 id="spT" style="margin:2px 0 12px">${esc(p.model)}</h3>
+   <dl class="pds">${kv.filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+   <div class="apbt">${ds?`<a class="btn pri" href="${esc(ds)}" target="_blank" rel="noopener">${ic('doc')}เปิด Datasheet</a>`:''}${mn?`<a class="btn" href="${esc(mn)}" target="_blank" rel="noopener">${ic('doc')}คู่มือ</a>`:''}</div>
+   <button class="btn" style="width:100%;margin-top:8px" data-dlx>ปิด</button></div></div>`);const f=document.querySelector('#dayl .dlb');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-spv]');if(!t)return;e.preventDefault();specSheet(t.dataset.spv)});
+document.addEventListener('input',e=>{if(e.target.id!=='spq')return;S.t.sq=e.target.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{render();const i=document.getElementById('spq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},150)});
 function toolSpec(){
+  if(DESK())return specDesk();
   const P=S.api.listProducts(),cat=TV('cat','INVERTER'),q=String(TV('sq','')).toLowerCase();
   const CT=[['INVERTER','อินเวอร์เตอร์'],['BATTERY','แบตเตอรี่'],['SOLAR PANEL','แผงโซลาร์']];
   const L=P.filter(p=>p.category===cat&&(!q||[p.model,p.brand,p.type].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.phase||0)-(b.phase||0)||(a.kw||a.kwh||0)-(b.kw||b.kwh||0));
@@ -3492,7 +3710,7 @@ function render(){
   let html,nk=r;
   if(r.startsWith('job-')){html=viewJob(r.slice(4));nk='mine'}
   else if(r==='noti'){html=viewNoti();nk='today'}
-  else if(r.startsWith('ns-')){html=viewNs(r.slice(3));nk='today'}
+  else if(r.startsWith('ns-')){html=viewNs(r.slice(3));nk=DESK()?'mine':'today'}
   else if(r.startsWith('ic-')){html=viewIc(r.slice(3));nk='mine'}
   else if(r.startsWith('rpt-')){html=viewReport(r.slice(4));nk='mine'}
   else if(r.startsWith('tool-')){html=viewTool(r.slice(5));nk='today'}
