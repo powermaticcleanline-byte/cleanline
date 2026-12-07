@@ -1873,7 +1873,7 @@ function nfWhen(noHead){const f=S.nf||{};const t=today();const sel=f.date?dayInf
     <div class="slots">${SLOTS.map(s=>{const gone=slotGone(f.date,s);const tk=!gone&&sel.taken.includes(s);return `<button type="button" class="slot ${f.time===s&&!gone?'on':''}" ${tk||gone?'disabled':`data-nt="${s}"`}>${s}${tk?'<small>จองแล้ว</small>':gone?'<small>เลยเวลาแล้ว</small>':''}</button>`}).join('')}</div>`
     :'<span class="sub">เลือกวันที่ว่างในปฏิทินก่อน แล้วเลือกเวลา</span>'}</div>
   ${nfCanAssign()&&f.date&&f.time?`<label class="fld neng" for="n-eng">คนสำรวจ<select id="n-eng"><option value="">ให้หัวหน้าจัดงานเลือกทีหลัง</option>${SV_TEAMS.map(t=>{const b=teamBlock(t,f.date,null,f.time,null);return `<option value="${esc(t)}" ${f.eng===t&&!b?'selected':''} ${b?'disabled':''}>${esc(t)}${b?' · '+esc(b):''}</option>`}).join('')}</select><span class="sub">เลือกเลยแล้วระบบส่งใบงานให้ทันที ไม่ต้องรอขั้นจัดคน</span></label>
-   <div class="fld neng nhelp"><span>คนไปด้วย <span class="opt">ไม่บังคับ · เช่น ทีม EV</span></span>${cvPick(f.help||[],f.date,f.time,cvHm(cvH(f.time)+1.5),'','data-nhp',f.eng)}</div>`:''}
+   <div class="fld neng nhelp"><span>คนไปด้วย <span class="opt">ไม่บังคับ · เช่น ทีม EV</span></span>${cvPick(f.help||[],f.date,f.time,cvHm(cvH(f.time)+1.5),f.gl&&f.gl.gid?'g:'+f.gl.gid:'','data-nhp',f.eng)}</div>`:''}
 `}
 function nfSub(){const f=S.nf||{};const ok=nfReady();
   return `  <div class="nsub">
@@ -2225,7 +2225,7 @@ function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;const fl=cvFlOk()&&(
   const on=cvCfg().on;
   if(e.k==='h')h+=`<div class="cvbox g">วันหยุดจากปฏิทิน Google${cvCap(e.d)&&!closedDays()[e.d]&&cvCanTy()?' · ถ้าไม่รับคิวสำรวจวันนี้ กด “ปิดรับคิว” ในหน้าวัน':''}</div>`;
   else if(e.k==='g'&&e.lj){const j=e.j;h+=`<div class="cvbox ok">ลิงก์กับงาน <b>${esc(j.title||cOf(j).name||'')}</b> · ${esc((STAGES[j.stage]||{}).name||'')}${j.jobNo?' · '+esc(j.jobNo):''}</div><div class="cvmf">${cvCanAp()?`<button class="btn sm" data-cvunl="${esc(e.lk)}">ยกเลิกลิงก์</button>`:''}${cvCanAdv(e,j)?`<button class="btn sm" data-cvadv="${esc(e.id)}">เลื่อนขั้นงาน</button>`:''}<button class="btn sm pri" data-osel="${esc(j.id)}" data-cvgo>เปิดหน้างาน</button></div>`}
-  else if(e.k==='g')h+=`<div class="cvbox g">มีคนพิมพ์ลง Google เอง ระบบแสดงให้ดูอย่างเดียว · จะแก้ต้องแก้ใน Google</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvconv="${esc(e.id)}">ทำเป็นคิวอื่น</button><button class="btn sm pri" data-cvlink="${esc(e.id)}">ลิงก์กับงานในระบบ</button></div>`:''}`;
+  else if(e.k==='g')h+=`<div class="cvbox g">มีคนพิมพ์ลง Google เอง ระบบแสดงให้ดูอย่างเดียว · จะแก้ต้องแก้ใน Google</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvconv="${esc(e.id)}">ทำเป็นคิวอื่น</button><button class="btn sm pri" data-cvlink="${esc(e.id)}">ลิงก์กับงานในระบบ</button></div>`:''}${cvCanBk()&&!cvSvcKw(e.n)&&!cvGIns(e)?`<div class="cvmf"><button class="btn sm" data-cvg2job="${esc(e.id)}">สร้างงานสำรวจจากนัดนี้</button></div>`:''}`;
   else if(e.src==='job')h+=`<div class="cvbox ${on?'ok':'g'}">${on?'อยู่ใน Google ของทีมด้วย · ':''}เปลี่ยนวันได้ที่หน้างาน</div><div class="cvmf"><button class="btn sm pri" data-osel="${esc(e.j.id)}" data-cvgo>เปิดหน้างาน</button></div>`;
   else{const sj=e.a.siteId&&mainJob(e.a.siteId);if(sj)h+=`<div class="cvbox ok">ไซต์ลูกค้า <b>${esc(sj.title||cOf(sj).name||'')}</b>${cmOpen(e.a.siteId).length?` · <span class="cvunkx">แจ้งซ่อมค้าง ${cmOpen(e.a.siteId).length}</span>`:''}</div><div class="cvmf"><button class="btn sm" data-osel="${esc(sj.id)}" data-cvgo>เปิดหน้างาน</button></div>`;
   h+=`<div class="cvbox ${on&&e.a.gs!==false?'ok':'g'}">${on&&e.a.gs!==false?'อยู่ใน Google ของทีมด้วย · ':''}${cvCanAp()?'ลากไปวางวันอื่นได้':''}</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvdel="${esc(e.a.id)}">ยกเลิกคิว</button><button class="btn sm pri" data-cvedit="${esc(e.a.id)}">แก้ไข</button></div>`:''}`}
@@ -3026,6 +3026,7 @@ async function createJob0(mode){
     if(eng){try{const no=await claimJobNo(jid);const who=Object.entries(S.members||{}).find(([,m])=>m.name===eng);const jj=W3.find(x=>x[0]==='jobs/'+jid)[1];
       await pushHist({id:jid,...jj},ev('handoff',`ส่งใบงาน ${no} · สำรวจ ${fd(f.date)} ${f.time} · ${eng}${(f.help||[]).length?' + '+f.help.join(', '):''}`,{from:ST.ACCEPT,to:ST.SURVEY}),{jobNo:no,surveyor:eng,surveyTeam:eng,surveyorId:who?who[0]:'',surveyDate:f.date,stage:ST.SURVEY,stageSince:Date.now(),...((f.help||[]).length?{surveyHelpers:f.help.join(', ').slice(0,200)}:{})});sent=`ส่งใบงาน ${no} ให้${eng}แล้ว`}catch(x){sent='ยังไม่ได้ส่งใบงาน · เปิดงานแล้วส่งต่อได้'}}
     if(!eng&&(f.help||[]).length&&nfCanAssign()){try{await w('jobs/'+jid,{surveyHelpers:f.help.join(', ').slice(0,200),updatedAt:Date.now()})}catch(x){}} /* คนไปด้วยตอนจองคิว (ผู้ใช้ 27 พ.ย.) */
+    if(f.gl&&f.gl.gid){try{await w('appts/gl'+cvHash(f.gl.gid),{link:true,gid:f.gl.gid,jobId:jid,gn:String(f.gl.gn||'').slice(0,200),gd:f.gl.gd,gend:f.gl.gend||f.gl.gd,createdAt:Date.now(),createdBy:S.me.id||null},'set');cvMark('jobs/'+jid);sent=(sent?sent+' · ':'')+'ลิงก์กับนัด Google แล้ว'}catch(x){}}
     S.nfDone={jid,name,date:f.date,time:f.time,sent};S.nf={team:f.team,person:f.person,mo:f.mo};if(S.cvBk){CV.newId='job:'+jid+':s';S.f.qsel=f.date;S.f.cvm=f.date.slice(0,8)+'01'}toast('จองคิว '+name+' แล้ว'+(sent?' · '+sent:''));render();scrollTo(0,0);
   }catch(e){}
 }
@@ -3339,3 +3340,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-svbk]');if
   const go=()=>{cvStart(d,'10:00',null,{ty});if(CV.qc){cvSitePick(CV.qc,sid);cvQcPop(null)}};
   if(location.hash!=='#queue'){location.hash='queue';setTimeout(go,350)}else go()},true);
 document.addEventListener('input',e=>{if(e.target.id!=='cvqsite'||!CV.qc)return;CV.qc.sq=e.target.value;const L=document.getElementById('cvsitel');if(L)L.innerHTML=cvSiteList(CV.qc)});
+
+/* สร้างงานสำรวจจากนัด Google ที่พิมพ์เอง (ผู้ใช้ 7 ธ.ค.) · ดึงชื่อ เบอร์ ลิงก์แผนที่ วันเวลา คนสำรวจ ไปใส่ฟอร์มจองคิว · จองเสร็จลิงก์นัดกับงานให้เอง */
+function cvG2Job(e){const g=e.g||{},txt=[e.n||'',g.desc||''].join('\n');
+  const ph=(txt.match(/0\d{1,2}[-\s]?\d{3}[-\s]?\d{3,4}/)||[''])[0].replace(/\D/g,'');
+  const nm=(String(g.desc||'').match(/คุณ\s*([฀-๿A-Za-z]+)(?:\s+([฀-๿A-Za-z]{2,}))?/)||String(e.n||'').match(/คุณ\s*([฀-๿A-Za-z]+)/)||[]);
+  const mp=(txt.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps)[^\s]*/i)||[''])[0];
+  const who=cvGWho(e).hard.filter(x=>SV_TEAMS.includes(x));const last=nm[2]&&!/^\d/.test(nm[2])&&!/บ้าน|เบอร์|โทร/.test(nm[2])?nm[2]:'';
+  const f=S.nf={...(S.nf&&S.nf.team?{team:S.nf.team,person:S.nf.person}:{}),first:nm[1]||'',last,phone:ph,map:mp,note:('จากนัด Google: '+(e.n||'')+(g.desc?'\n'+g.desc:'')).slice(0,1000),
+    eng:who[0]||'',help:who.slice(1),gl:{gid:g.id,gn:e.n||'',gd:e.d,gend:cvEnd(e)}};
+  const tm=e.tm&&SLOTS.includes(e.tm)?e.tm:'';cvClose();cvFlClose&&cvFlClose();if(cvPnMin&&cvPnMin())cvPnSet(false);
+  cvBkOpen(cvBkOk(e.d)?e.d:'',tm);if(!cvBkOk(e.d))toast(fd(e.d)+': '+cvBkWhy(e.d)+' · เลือกวันใหม่');else if(!S.nf.time)toast('เลือกเวลาให้ตรงกับนัด');
+  void f}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cvg2job]');if(!t)return;e.stopPropagation();e.preventDefault();const ev=cvFind(t.dataset.cvg2job);if(ev)cvG2Job(ev)},true);
