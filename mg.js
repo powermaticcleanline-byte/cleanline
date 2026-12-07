@@ -2667,7 +2667,8 @@ function insFormCard(j,btns){const f=j.installForm,e=j.equipment||{},ps=(f&&f.pa
     ${btns?`<div class="btns">${btns}</div>`:''}
   </section>`}
 /* ===== รอบ 4b: มอบงานติดตั้ง ===== */
-function insPeople(){return Object.entries(S.members||{}).filter(([,m])=>m&&m.status!=='suspended'&&(m.role==='eng'||m.role==='lead')).map(([id,m])=>({id,name:nm(id)||m.name||''})).filter(x=>x.name).sort((a,b)=>a.name.localeCompare(b.name,'th'))}
+/* 7 ธ.ค. ผู้ใช้: คนที่ปิด “แสดงในคิว” ใน Console ไม่ขึ้นให้เลือกเป็นผู้คุมงานด้วย */
+function insPeople(){return Object.entries(S.members||{}).filter(([,m])=>m&&m.status!=='suspended'&&(m.role==='eng'||m.role==='lead')&&cvPpVis(m.name||nm(id),m.role)).map(([id,m])=>({id,name:nm(id)||m.name||''})).filter(x=>x.name).sort((a,b)=>a.name.localeCompare(b.name,'th'))}
 function insBusy(p,j){const D=insDays(j);if(!D.length)return '';
   const sup=Object.values(S.jobs).find(x=>x.id!==j.id&&x.status==='active'&&(x.stage===ST.INSTALL||x.stage===ST.COMM)&&(x.supervisorId?x.supervisorId===p.id:x.supervisor===p.name)&&insDays(x).some(k=>D.includes(k)));
   if(sup)return 'คุมงาน '+(sup.title||'');
