@@ -1630,6 +1630,7 @@ function viewJob(id){
     const due=pmDue(j),dl=due?dLeft(due):null;
     right=`<section class="act"><div><h2>ตรวจเช็กประจำปี</h2><span class="sub">${due?'ครบกำหนด '+fd(due)+(dl<0?' · เลยมา '+(-dl)+' วัน':' · อีก '+dl+' วัน'):'ยังไม่มีวันติดตั้ง จึงคำนวณวันครบกำหนดไม่ได้'}</span></div>
       <span class="sub">นับ 1 ปีจาก${j.lastPm?'วันตรวจเช็กครั้งล่าสุด '+fd(j.lastPm):'วันติดตั้ง '+fd(j.installDate)} ระบบจะเตือนล่วงหน้า 30 วัน</span>
+      ${(()=>{const nx=j.siteId&&cvSvcNext(j.siteId);return nx?`<div class="cvbox ok">นัดแล้ว <b>${esc(fd(nx.d))}${nx.tm?' '+esc(nx.tm):''}</b> · ${esc(nx.title||'')}</div>`:''})()}
       ${due?`<div class="btns"><button class="btn dk" data-act="pmdone">บันทึกว่าตรวจเช็กแล้ววันนี้</button></div>`:''}</section>`;
     if(myRole()==='admin')right+=`<section class="act"><div><h2>ติดตั้งเพิ่ม</h2><span class="sub">ไซต์เดิม เริ่มที่จองคิวสำรวจ</span></div><div class="btns"><button class="btn" data-act="addon">ขอติดตั้งเพิ่ม</button></div></section>`;
   }
