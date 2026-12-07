@@ -1084,6 +1084,29 @@ html.desk #dayl .grab,html.desk .stsheet .grab{display:none}
 html.desk .abar{left:var(--side);right:0;padding:16px 32px 24px;background:linear-gradient(rgba(230,232,236,0),#e3e6ea 45%)}
 html.desk .abar .in{justify-content:flex-end;max-width:none}
 html.desk .abar .btn,html.desk .abar .in .btn+.btn{flex:0 0 auto;min-width:220px;min-height:48px}
+/* ตารางงานทั้งหมด = .tq/.jt2 ของ Management */
+html.desk .dtq{background:var(--gcard);border-radius:38px;box-shadow:var(--gsh)}
+html.desk .dtqb{display:flex;align-items:center;gap:12px;padding:16px 20px}
+html.desk .dsrch{display:flex;align-items:center;gap:8px;width:340px;height:40px;padding:0 12px;border-radius:999px;background:#f9fafb;border:1px solid #80858f;box-shadow:inset 0 2px 4px rgba(0,0,0,.05);color:#62607a}
+html.desk .dsrch svg{width:18px;height:18px;flex:none}html.desk .dsrch input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:15px;color:#1b1d22}
+html.desk .dsrch:focus-within{border-color:#3d7c0e;box-shadow:0 0 0 3px #e3f0d4}
+html.desk .dtqb .ob.on{box-shadow:inset 0 0 0 2px #111214}
+html.desk .dtqn{margin-left:auto;font-size:14px;color:#525c6e}
+html.desk .djtw{margin:0 16px 16px;border-radius:28px;overflow:hidden;background:#f9fafb;box-shadow:inset 0 1px 0 #fff,0 16px 30px -22px rgba(30,40,60,.4)}
+html.desk .djt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
+html.desk .djt th{height:52px;padding:0 16px;background:#f9fafb;text-align:left;font-size:14px;font-weight:500;color:#6a6e78;border-bottom:1px solid #f1eff5}
+html.desk .djt th.c-no{width:124px}html.desk .djt th.c-tm{width:120px}html.desk .djt th.c-who{width:130px}html.desk .djt th.c-dt{width:120px}html.desk .djt th.c-kw{width:90px}html.desk .djt th.c-st{width:210px}
+html.desk .djt td{height:56px;padding:0 16px;background:#fff;border-bottom:1px solid #f1eff5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1b1d22}
+html.desk .djt td.c-no,html.desk .djt td.m{color:#6d6c81}
+html.desk .djt td.c-site b{display:block;font-weight:600;color:#292b3a;overflow:hidden;text-overflow:ellipsis}
+html.desk .djt td.c-site small{display:block;font-size:13px;color:#6d6c81;line-height:1.3}
+html.desk .djt tbody tr{cursor:pointer}html.desk .djt tbody tr:hover td{background:#fafcf6}
+html.desk .djt tbody tr:focus-visible{outline:2px solid #3d7c0e;outline-offset:-2px}
+html.desk .djt tbody tr:last-child td{border-bottom:0}
+html.desk .djt .team{display:inline-block;font-size:14px;font-weight:600;padding:1px 8px;border-radius:5px;background:#f5f4fa;color:#454355}
+html.desk .djt .pill{height:26px}
+html.desk .djt .dempty{text-align:center;color:#6d6c81;height:96px}
+html.desk .dmore{display:flex;justify-content:center;padding:0 16px 20px}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
@@ -1351,6 +1374,25 @@ function openStSheet(){
   m.querySelector('[data-ov]').onclick=e=>{if(e.target.dataset.ov!==undefined)done()};
   const on=m.querySelector('.fso.on');if(on)on.focus();
 }
+/* จอคอม: ตารางแบบ "รายการงาน" ของ Management (ผู้ใช้เลือก 7 ธ.ค.) · ค่าขนาด/สีคัดจาก mg.css .tq .tqb .jtw .jt2 */
+function mineTable({u,q,f,cnt,list,show,lim,nMine}){
+  const cur=ALL_ST.find(x=>x[0]===f)||ALL_ST[0];
+  const kwOf=j=>{const pv=hasSurvey(j)?propsView(j)[0]:null;return (pv&&pv.kw)||j.proposedKw||''};
+  const pc=(j,stt)=>j.status==='cancelled'||j.status==='lost'?'m':stt.c==='f-grn'?'g':stt.c==='f-red'?'r':stt.c==='f-org'?'o':stt.c==='f-vio'?'v':'m';
+  const row=j=>{const s=sOf(j),stt=statusOf(j),d=jobDateOf(j),k=kwOf(j),who=j.stage>=ST.INSREQ?(j.supervisor||j.installTeam||''):(j.surveyor||'');
+    return `<tr data-go="#job-${esc(j.id)}" tabindex="0" aria-label="เปิดงาน ${esc(j.title||s.label||'')}"><td class="c-no">#${esc(j.jobNo||'—')}</td>
+     <td class="c-site"><b>${esc(j.title||s.label||'')}${mineJob(j,u)?' <i class="mdot" title="งานของคุณ"></i>':''}</b>${s.area?`<small>${esc(s.area)}</small>`:''}</td>
+     <td>${j.salesTeam?`<span class="team">${esc(j.salesTeam)}</span>`:''}</td><td>${esc(who.split(' ')[0])}</td><td class="m">${d?esc(fdJ(d)):'—'}</td><td class="m">${k?esc(k)+' kW':'—'}</td>
+     <td><em class="pill ${pc(j,stt)}">${esc(stt.t.replace(' · ดูแลหลังการขาย','').replace(/^ขั้น \d · /,''))}</em></td></tr>`};
+  return `<main class="wrap">
+   <div class="dhead"><div class="dht"><h1>งานทั้งหมด</h1><p>งานของ ${esc(u.name||'คุณ')} ${nMine} งาน · ทั้งหมด ${list.length} งาน</p></div></div>
+   <section class="dtq"><div class="dtqb"><label class="dsrch">${ic('search')}<input id="q" type="search" placeholder="ชื่อไซต์, เลขงาน, ที่อยู่, เบอร์, S/N…" value="${esc(S.q)}" aria-label="ค้นหางาน"></label>
+    <button class="ob ${f!=='all'?'on':''}" data-fopen aria-haspopup="dialog">${ic('filter')}<span>สถานะ: ${esc(cur[1])}</span></button>${f!=='all'?`<button class="lk" data-allst="all">ล้างตัวกรอง</button>`:''}<span class="dtqn">${list.length} งาน</span></div>
+    <div class="djtw"><table class="djt"><thead><tr><th class="c-no">เลขงาน</th><th>ไซต์</th><th class="c-tm">ทีมขาย</th><th class="c-who">ผู้รับผิดชอบ</th><th class="c-dt">วันที่</th><th class="c-kw">ขนาด</th><th class="c-st">สถานะ</th></tr></thead>
+    <tbody>${show.map(row).join('')||`<tr><td colspan="7" class="dempty">${q?'ไม่พบงานที่ค้นหา':'ไม่มีงานในหมวดนี้ ลองเปลี่ยนตัวกรองสถานะ'}</td></tr>`}</tbody></table></div>
+    ${list.length>lim?`<div class="dmore"><button class="ob" data-allmore>แสดงเพิ่ม (เหลืออีก ${list.length-lim} งาน)</button></div>`:''}</section>
+  </main>`;
+}
 function viewMine(){
   const u=me(),q=S.q.trim().toLowerCase(),f=S.allSt||'all',lim=S.allLim||40;
   let L=S.api.listAllJobs();
@@ -1362,6 +1404,7 @@ function viewMine(){
   const mcount=k=>list.filter(j=>jobDateOf(j).slice(0,7)===k).length;
   const mlabel=k=>{if(!k)return 'ไม่ระบุวัน';const [y,m]=k.split('-').map(Number);return `${TMF[m-1]} ${y+543}`};
   const nMine=list.filter(j=>mineJob(j,u)).length;
+  if(DESK())return mineTable({u,q,f,cnt,list,show,lim,nMine});
   return `<div class="glow"></div><main class="wrap" style="padding-top:16px">
    <div class="shd" style="margin-bottom:12px"><div class="pagehead" style="margin:0"><h1>งาน</h1></div>${modeChip()}</div>
    <label class="search">${ic('search')}<input id="q" type="search" placeholder="ค้นหา: ชื่อ เลขงาน ที่อยู่ เบอร์ S/N" value="${esc(S.q)}" aria-label="ค้นหางาน"></label>
