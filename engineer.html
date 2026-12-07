@@ -1107,6 +1107,54 @@ html.desk .djt .team{display:inline-block;font-size:14px;font-weight:600;padding
 html.desk .djt .pill{height:26px}
 html.desk .djt .dempty{text-align:center;color:#6d6c81;height:96px}
 html.desk .dmore{display:flex;justify-content:center;padding:0 16px 20px}
+/* หน้างาน: หัว + แถบขั้นงานแบบ Management */
+html.desk .djh{position:relative;padding-left:42px;align-items:flex-start}
+html.desk .djbk{position:absolute;left:0;top:2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#1b1d22}
+html.desk .djbk:hover{background:rgba(0,0,0,.05)}html.desk .djbk svg{width:20px;height:20px}
+html.desk .djno{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:15px;font-weight:600;color:#525c6e}
+html.desk .djno .team,html.desk .dhs .team{font-size:14px;font-weight:600;padding:1px 8px;border-radius:5px;background:#f5f4fa;color:#454355}
+html.desk .djh .dact{align-self:center}
+html.desk .dms{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px 40px;padding:18px 28px}
+html.desk .dmsc{display:flex;flex-direction:column;gap:6px}html.desk .dmsc small{font-size:14px;color:#525c6e}html.desk .dmsc b{font-size:17px;font-weight:700}
+html.desk .dmsg{flex:1;min-width:280px}
+html.desk .dmsb{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}html.desk .dmsb i{height:6px;border-radius:3px;background:#e6e8ec}
+html.desk .dmsb i.ok{background:#3d7c0e}html.desk .dmsb i.now{background:#111214}
+html.desk .dms .dprog{flex-basis:100%;max-width:520px;margin:4px 0 0}
+/* หน้างาน: ข้อมูลเป็นหัวข้อเล็กบนค่า เรียง 3 คอลัมน์ แบบการ์ด "ข้อมูลงาน" ของ Management */
+html.desk .djob .dcol:first-child>.card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:4px;border-radius:38px}
+html.desk .djob .dcol:first-child>.card>*{grid-column:1/-1}
+html.desk .djob .dcol:first-child>.card>.sr{grid-column:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:8px 0;border:0}
+html.desk .djob .dcol:first-child>.card>.sr>span{font-size:14px;color:#525c6e}
+html.desk .djob .dcol:first-child>.card>.sr>b{font-size:16px;font-weight:600;color:#1b1d22;overflow-wrap:anywhere}
+html.desk .djob .dcol+.dcol>.card{border-radius:38px}
+/* หน้าหลัก: แผ่นวันนี้ = .card.hs ของ Management */
+html.desk .dhs{display:grid;grid-template-columns:180px minmax(0,1fr);margin:0 0 20px;background:var(--gcard);border-radius:38px;box-shadow:var(--gsh);overflow:hidden}
+html.desk .dhs>div{padding:24px 28px;min-width:0}
+html.desk .dhs-d{grid-row:1/3;display:flex;flex-direction:column;gap:2px;border-right:1px solid rgba(16,24,40,.08)}
+html.desk .dhs-d b{font-size:88px;line-height:.95;font-weight:800;letter-spacing:-.04em;margin:-4px 0 6px;color:#16171d}
+html.desk .dhs-d span{font-size:16px;font-weight:600;color:#4a5160}html.desk .dhs-d span+span{font-weight:500;color:#5f6672}
+html.desk .dhs h2{margin:0 0 12px;font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:8px}html.desk .dhs h2 span{font-size:14px;font-weight:500;color:#5f6672}
+html.desk .dhs-r{border-top:1px solid rgba(16,24,40,.08)}
+html.desk .dtl{position:relative;margin-top:22px}
+html.desk .dtl-ax{position:absolute;left:0;right:0;bottom:0;height:24px;border-top:1px solid rgba(16,24,40,.1);font-size:14px;color:#5f6672}
+html.desk .dtl-ax i{position:absolute;top:5px;transform:translateX(-50%);font-style:normal}html.desk .dtl-ax i:first-child{transform:none}html.desk .dtl-ax i:last-child{transform:translateX(-100%)}
+html.desk .dtl-g{position:absolute;top:0;bottom:24px;width:1px;background:rgba(16,24,40,.07)}
+html.desk .dtl-now{position:absolute;top:-6px;bottom:20px;width:2px;background:#d93036;border-radius:2px;pointer-events:none}
+html.desk .dtl-now::after{content:"ตอนนี้";position:absolute;top:-18px;left:4px;font-size:14px;font-weight:700;color:#d93036;white-space:nowrap;font-style:normal}
+html.desk .dtl-ev{position:absolute;height:48px;min-width:150px;display:flex;flex-direction:column;justify-content:center;padding:4px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.08);border-left:3px solid #2f6b0a;font:inherit;font-size:14px;line-height:1.35;text-align:left;color:#16171d;text-decoration:none;overflow:hidden;cursor:pointer}
+html.desk .dtl-ev:hover{box-shadow:0 0 0 1px rgba(16,24,40,.16),0 6px 16px -10px rgba(16,24,40,.4)}
+html.desk .dtl-ev b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.desk .dtl-ev span{color:#5f6672;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.desk .dtl-ev.i{border-left-color:#111214;background:#f7f7f8}html.desk .dtl-ev.a{border-left-color:#0891b2}
+html.desk .dhs-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px}
+html.desk .dqc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.06);font:inherit;color:#16171d;text-align:left;cursor:pointer}
+html.desk .dqc:hover{box-shadow:0 0 0 1px rgba(16,24,40,.14),0 6px 16px -10px rgba(16,24,40,.4)}
+html.desk .dqc b{font-size:36px;line-height:1;font-weight:800}html.desk .dqc b.z{color:#a2a7b0}html.desk .dqc span{font-size:14px;font-weight:600}
+/* ปฏิทิน: หัวแบบ Management (วันนี้ · ‹ › · เดือนตัวใหญ่) + วันที่ตัวใหญ่ในแผงขวา */
+html.desk .dcalh .dtoday{min-height:36px;padding:0 16px}
+html.desk .dcalh .cnav>div{order:1;margin:0 0 0 8px}
+html.desk .dcal>.ls>.lsh{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff}
+html.desk .dcbig{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.03em;color:#16171d}
+html.desk .dcdl{display:flex;flex-direction:column;flex:1}html.desk .dcdl b{font-size:16px;color:#1b1d22}html.desk .dcdl small{font-size:14px;color:#525c6e;font-weight:500}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
@@ -1533,9 +1581,13 @@ function viewJob(id){
     const live=j.status==='active'&&!xCan(j)||j.status==='done';
     const stp=live?`<ol class="dstp" aria-label="ขั้นงาน">${STAGES.slice(1).map((x,i)=>{const n=i+1,k=j.status==='done'||n<j.stage?'ok':n===j.stage?'now':'';return `<li class="${k}"${k==='now'?' aria-current="step"':''}><i></i><span>${esc(x.name)}</span></li>`}).join('')}</ol>`:'';
     return `<main class="wrap djob">
-    <div class="dhead"><div class="dht"><h1>${esc(j.title||s.label||'งาน')}</h1><p>${esc([c.name,s.area,'#'+(j.jobNo||'—')].filter(Boolean).join(' · '))}</p></div>
+    <div class="dhead djh"><button class="djbk" data-back aria-label="กลับไปรายการงาน">${ic('back')}</button><div class="dht"><div class="djno"><span>#${esc(j.jobNo||'—')}</span>${j.salesTeam?`<span class="team">${esc(j.salesTeam)}</span>`:''}</div><h1>${esc(j.title||s.label||'งาน')}</h1><p>${esc([c.name,s.area,(j.proposedKw?j.proposedKw+' kW':''),(s.phase?s.phase.replace(/\D/g,'')+'P เฟส':'')].filter(Boolean).join(' · '))}</p></div>
      <div class="dact">${qa.map(([i,t,a,on])=>`<button class="ob" ${a} ${on?'':'disabled'}>${ic(i)}<span>${t}</span></button>`).join('')}${cta&&canBack(j)&&!osv?`<button class="ob" data-bfjob="${esc(j.id)}">${ic('doc')}<span>กรอกย้อนหลัง</span></button>`:''}${cta}</div></div>
-    <section class="dstrip">${stp}<div class="dnow"><span class="pill ${stt.c==='f-red'?'r':stt.c==='f-grn'?'g':''}">${esc(now)}</span>${next?`<span>ถัดไป: <b>${esc(next)}</b></span>`:''}</div>${prog?`<div class="dprog">${prog}</div>`:''}</section>
+    <section class="dstrip dms"><div class="dmsc"><small>ขั้นปัจจุบัน</small><span class="pill ${stt.c==='f-red'?'r':stt.c==='f-grn'?'g':'g'}">${esc(now)}</span></div>
+     <div class="dmsc"><small>ผู้รับผิดชอบ</small><b>${esc(assignee(j)||'—')}</b></div>
+     <div class="dmsc"><small>อยู่ขั้นนี้มา</small><b>${j.stageSince?Math.max(0,Math.floor((Date.now()-j.stageSince)/864e5))+' วัน':'—'}</b></div>
+     <div class="dmsc dmsg"><small>${next?'ถัดไป: '+esc(next):'ขั้นงาน '+j.stage+' จาก 8'}</small>${live?`<div class="dmsb" role="img" aria-label="ขั้น ${j.stage} จาก 8">${STAGES.slice(1).map((x,i)=>`<i class="${j.status==='done'||i+1<j.stage?'ok':i+1===j.stage?'now':''}" title="${esc(x.name)}"></i>`).join('')}</div>`:''}</div>
+     ${prog?`<div class="dprog">${prog}</div>`:''}</section>
     <div class="dcols"><div class="dcol">
     ${osv?`<div class="take"><b>${esc(j.surveyor)} สำรวจ (นอกระบบ)</b><p>${esc(j.surveyor)} ไม่ได้ใช้แอป · คนในทีมกรอกผลสำรวจแทนได้ ชื่อผู้สำรวจยังเป็น ${esc(j.surveyor)} และระบบบันทึกว่าใครกรอก</p><button class="btn blu" style="width:100%" data-bfjob="${esc(j.id)}">${ic('doc')}กรอกผลสำรวจแทน</button></div>`:canTake(j)?`<div class="take"><b>งานนี้ของ ${esc(assignee(j)||'ยังไม่ระบุ')}</b><p>ถ้าเจ้าของงานติดธุระ กดรับงานต่อแล้วทำแทนได้ทันที ระบบบันทึกในประวัติงาน</p><button class="btn blu" style="width:100%" data-take="${esc(j.id)}">${ic('swap')}รับงานต่อ</button></div>`:''}
     ${openReqs(j.id).map(m=>`<button class="alert alb" data-msgjump>${ic('bolt')}<span><b>${esc((C().members[m.by]||{}).name?C().members[m.by].name+' ':'')}ขอข้อมูลเพิ่ม</b>${esc(m.text)}</span>${ic('go')}</button>`).join('')}
@@ -2424,6 +2476,20 @@ function viewToday(){
    </main>`;
 }
 /* จอคอม: หน้าหลักแบบเว็บแอป · งานวันนี้เรียงตามเวลา + ตารางงาน · ขวา = ต้องทำ */
+/* จอคอม: แผ่น "วันนี้" แบบหน้าภาพรวม Management (วันที่ใหญ่ซ้าย · ไทม์ไลน์ 08–18 · ตัวนับ) */
+function hmToday(u,T,D,L){
+  const d=new Date(T+'T00:00:00'),now=new Date(),H0=8,H1=18,pos=h=>Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100));
+  const hm=t=>{const m=String(t||'').match(/(\d{1,2})[:.](\d{2})/);return m?+m[1]+(+m[2])/60:null};
+  const ev=[...D.map(x=>({h:hm(x.tm),t:(x.tm?x.tm+' ':'')+(x.j.title||sOf(x.j).label||''),sub:x.k,go:destOf(x.j),k:kindOf(x.j).c==='ins'?'i':'s'})),
+    ...apOn(T,u).map(a=>({h:hm(a.tm),t:(a.tm?a.tm+' ':'')+(a.title||apTy(a)),sub:apTy(a),ap:a.id,k:'a'}))];
+  const rows=[];const place=e=>{const l=e.h==null?0:pos(e.h),w=e.h==null?100:25;let r=0;while((rows[r]||[]).some(([a,b])=>l<b&&a<l+w))r++;(rows[r]=rows[r]||[]).push([l,l+w]);return {l,w,r}};
+  const html=ev.sort((a,b)=>(a.h==null?-1:a.h)-(b.h==null?-1:b.h)).map(e=>{const p=place(e);return `<${e.ap?'button':'a'} class="dtl-ev ${e.k}" ${e.ap?`data-ap="${esc(e.ap)}"`:`href="${esc(e.go)}"`} style="left:${e.h==null?0:`min(${p.l}%,calc(100% - 150px))`};width:${p.w}%;top:${p.r*62}px"><b>${esc(e.h==null?'ทั้งวัน · '+e.t:e.t)}</b><span>${esc(e.sub)}</span></${e.ap?'button':'a'}>`}).join('');
+  const nh=now.getHours()+now.getMinutes()/60,tl=ev.length?`<div class="dtl" style="height:${Math.max(1,rows.length)*62+34}px">${[0,2,4,6,8,10].map(k=>`<i class="dtl-g" style="left:${k*10}%"></i>`).join('')}<div class="dtl-ax">${[8,10,12,14,16,18].map(h=>`<i style="left:${pos(h)}%">${pad(h)}:00</i>`).join('')}</div>${nh>=H0&&nh<=H1?`<i class="dtl-now" style="left:${pos(nh)}%"></i>`:''}${html}</div>`:'<p class="dmut">วันนี้ไม่มีนัด</p>';
+  const Q=(k,t)=>`<button class="dqc" data-tab="${k}"><b class="${L[k].length?'':'z'}">${L[k].length}</b><span>${t}</span></button>`;
+  return `<section class="dhs" aria-label="วันนี้"><div class="dhs-d"><b>${d.getDate()}</b><span>วัน${TD[d.getDay()]}</span><span>${TMF[d.getMonth()]} ${d.getFullYear()+543}</span></div>
+   <div class="dhs-a"><h2>นัดวันนี้ <span>${ev.length} นัด</span></h2>${tl}</div>
+   <div class="dhs-r"><h2>งานของฉัน</h2><div class="dhs-q">${Q('today','วันนี้')}${Q('tomorrow','พรุ่งนี้')}${Q('all','ค้างทั้งหมด')}</div></div></section>`;
+}
 function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
   const pc=c=>({'f-red':'r','f-grn':'g','f-vio':'v','f-org':'o','f-mut':'m'}[c]||'');
   const whenOf=j=>{const d=j.stage===ST.SURVEY?(j.surveyDate||j.queueDate):(j.installDate||'');const tm=timeOf(j);return d?(d===T?'วันนี้':d===TM1?'พรุ่งนี้':fd(d))+(tm&&j.stage===ST.SURVEY?' '+tm:''):(tm||'—')};
@@ -2439,6 +2505,7 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
   return `<main class="wrap dhm">
    <div class="dhead"><div class="dht"><h1>${hr<11?'อรุณสวัสดิ์':hr<16?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น'} ${esc(u.name||'')}</h1><p>${esc(fdLong(T))} · ${D.length?`วันนี้มี ${D.length} งาน เสร็จแล้ว ${dn}`:'วันนี้ไม่มีงานนัด'}</p></div>
     <div class="dact"><button class="ob" data-dayline>${ic('pin')}<span>เส้นทางวันนี้</span></button></div></div>
+   ${hmToday(u,T,D,L)}
    ${myWeekBoard()}
    <div class="dcols"><div class="dcol">
     <section class="dsec"><h2>${D.length?'งานวันนี้':'งานถัดไป'}</h2>${day.length?`<ol class="dday">${day.map(card).join('')}</ol>`:'<p class="dmut">ไม่มีงานนัดที่รออยู่ · งานใหม่จะขึ้นที่นี่ทันที</p>'}</section>
@@ -2873,11 +2940,11 @@ function toolCal(){
     cells+=`<button class="cd ${inM?'':'co'} ${k===T?'ct':''} ${k===sel?'con':''} ${d.getDay()===0?'cs':''}" data-tv="cd" data-v="${k}"><b>${d.getDate()}</b><span class="cdots">${dots.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length>1?`<small>${L.length}</small>`:''}${dk?calChips(L):''}</button>`}
   const SL=by[sel]||[],sd=new Date(sel+'T00:00:00');
   const row=x=>{if(x.a){const a=x.a;return `<button class="ca a" data-ap="${esc(a.id)}"><span class="cat">${esc(a.tm||'ทั้งวัน')}</span><span class="cab"><b>${esc(a.title||'')}</b><small>${esc(apTy(a))}${a.place?' · '+esc(a.place):''}${(a.who||[]).length?' · '+esc(a.who.join(', ')):''}</small></span>${ic('go','jrc')}</button>`}const j=x.j,s=sOf(j);return `<button class="ca ${x.k}" data-go="${destOf(j)}"><span class="cat">${x.k==='i'?(x.of>1?`วันที่ ${x.day}/${x.of}`:'ทั้งวัน'):esc(x.tm||'—')}</span><span class="cab"><b>${esc(j.title||s.label||'')}</b><small>${x.k==='i'?'ติดตั้ง':x.k==='p'?'สำรวจ · รอตอบรับคิว':'สำรวจ'}${s.area?' · '+esc(s.area):''} · ${esc(assignee(j)||'ยังไม่มีผู้รับผิดชอบ')}</small></span>${ic('go','jrc')}</button>`};
-  return `${dk?'<div class="dcalh">':''}${scopeBar()}<div class="cnav"><button class="ib" data-tv="cm" data-v="${+TV('cm',0)-1}" aria-label="เดือนก่อน">${ic('back')}</button><div><b>${TMF[m]} ${y+543}</b><small>สำรวจ ${cnt('s')} · ติดตั้ง ${cnt('i')}</small></div><button class="ib" data-tv="cm" data-v="${+TV('cm',0)+1}" aria-label="เดือนถัดไป">${ic('go')}</button></div>
-   <div class="cbar">${tchips('ck',[['all','ทั้งหมด'],['s','สำรวจ'],['i','ติดตั้ง']],TV('ck','all'))}${+TV('cm',0)||sel!==T?`<button class="lk" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}</div>${dk?'</div>':''}
+  return `${dk?`<div class="dcalh"><button class="ob dtoday" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}${scopeBar()}<div class="cnav"><button class="ib" data-tv="cm" data-v="${+TV('cm',0)-1}" aria-label="เดือนก่อน">${ic('back')}</button><div><b>${TMF[m]} ${y+543}</b><small>สำรวจ ${cnt('s')} · ติดตั้ง ${cnt('i')}</small></div><button class="ib" data-tv="cm" data-v="${+TV('cm',0)+1}" aria-label="เดือนถัดไป">${ic('go')}</button></div>
+   <div class="cbar">${tchips('ck',[['all','ทั้งหมด'],['s','สำรวจ'],['i','ติดตั้ง']],TV('ck','all'))}${dk?'':+TV('cm',0)||sel!==T?`<button class="lk" data-tv="cm" data-v="0" data-today>วันนี้</button>`:''}</div>${dk?'</div>':''}
    <section class="cgridw" data-swipe><div class="cgr">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells}</div>
     <div class="clg"><span><i class="s"></i>สำรวจ</span><span><i class="p"></i>รอตอบรับคิว</span><span><i class="i"></i>ติดตั้ง</span><span><i class="a"></i>นัดอื่น</span></div></section>
-   <section class="ls"><div class="lsh"><b>${sel===T?'วันนี้ · ':''}${TD[sd.getDay()]} ${sd.getDate()} ${TMF[sd.getMonth()]}</b><span class="cnt">${SL.length} นัด</span></div>${SL.map(row).join('')||'<div class="lse">ไม่มีนัด</div>'}</section>`;
+   <section class="ls"><div class="lsh">${dk?`<span class="dcbig">${sd.getDate()}</span><span class="dcdl"><b>${sel===T?'วันนี้ · ':''}วัน${TD[sd.getDay()]}</b><small>${TMF[sd.getMonth()]} ${sd.getFullYear()+543}</small></span>`:`<b>${sel===T?'วันนี้ · ':''}${TD[sd.getDay()]} ${sd.getDate()} ${TMF[sd.getMonth()]}</b>`}<span class="cnt">${SL.length} นัด</span></div>${SL.map(row).join('')||'<div class="lse">ไม่มีนัด</div>'}</section>`;
 }
 function toolRoute(){
   const T=today(),dk=TV('rd','0')==='1'?isoAdd(T,1):T,u=me();
