@@ -1180,6 +1180,34 @@ html.desk .mlg{display:grid;gap:6px;margin-top:18px;font-size:14px;color:#4b5060
 html.desk .mlg .i{background:#15803d}html.desk .mlg .s{background:#7c3aed;border-radius:50%}html.desk .mlg .p{box-shadow:inset 0 0 0 2px #d97706;border-radius:50%}html.desk .mlg .a{background:#0891b2;border-radius:50%}
 html.desk .dcal .clg{display:none}
 @media (max-width:1279px){html.desk .wrap.dcal{grid-template-columns:200px minmax(0,1fr)}html.desk .dcal>.ls{grid-column:1/-1}}
+/* แถบเขียวหัวหน้าแบบมือถือ (.jb เช่น ผลจำลองระบบ) → หัวหน้าบนพื้นแบบ Management */
+html.desk .jb,html.desk .jb.sb{background:none;color:#16171a;border-radius:0;padding:20px 32px 0;overflow:visible}
+html.desk .jb::after{display:none}
+html.desk .jb .hbin{max-width:none;margin:0;padding:0 0 0 42px}
+html.desk .jb .jbt{position:absolute;left:0;top:0;margin:0}html.desk .jb .jbn{display:none}
+html.desk .jb .jbk{width:36px;height:36px;background:none;color:#1b1d22}html.desk .jb .jbk:hover{background:rgba(0,0,0,.05)}
+html.desk .jb h1{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.25;color:#16171a}
+html.desk .jb p{font-size:14px;color:#525c6e;opacity:1;margin-top:8px}
+html.desk .jm,html.desk .hm,html.desk .jb+.wrap,html.desk .jb~main{margin-top:0}
+/* หน้าหลัก: ตารางงานแบบตาราง Management · ต้องทำรวมหัวข้อเดียว ไม่ซ้ำ 14 แถว */
+html.desk .dtbl{font-size:15px;table-layout:fixed}
+html.desk .dtbl th{height:48px;padding:0 16px;background:#f9fafb;font-size:14px;color:#6a6e78;border-bottom:1px solid #f1eff5}
+html.desk .dtbl td{height:52px;padding:0 16px;border-bottom:1px solid #f1eff5;overflow:hidden;text-overflow:ellipsis}
+html.desk .dtbl td.nm{width:auto;font-weight:600;color:#292b3a}
+html.desk .dtbl th:nth-child(2){width:120px}html.desk .dtbl th:nth-child(3){width:110px}html.desk .dtbl th:nth-child(4){width:170px}html.desk .dtbl th:nth-child(5){width:130px}html.desk .dtbl th:nth-child(6){width:110px}
+html.desk .dtbl td.mu{color:#6d6c81}
+html.desk .dtbl tbody tr:last-child td{border-bottom:0}
+html.desk .dtdh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}html.desk .dtdh b{font-size:16px;font-weight:600;flex:1}html.desk .dtdh em{font-style:normal;font-size:14px;color:#525c6e}
+html.desk .dic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff1e6;color:#c2570c}html.desk .dic svg{width:18px;height:18px}
+html.desk .dtdl{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--wline);overflow:hidden}
+html.desk .dtdr{display:flex;align-items:baseline;gap:8px;width:100%;padding:11px 14px;border-bottom:1px solid #f1eff5;text-align:left;font:inherit}
+html.desk .dtdr:last-child{border-bottom:0}html.desk .dtdr:hover{background:#fafcf6}
+html.desk .dtdr span{flex:1;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.desk .dtdr small{font-size:13px;color:#6d6c81;flex:none}
+html.desk .dtdm{margin-top:10px}
+/* ผลจำลอง/คำนวณ: กราฟไม่ขยายจนตัวหนังสือใหญ่เกิน · ปุ่มจำลองเป็นปุ่มหลักสีดำ */
+html.desk .wrap.sv svg[viewBox^="0 0 340"]{display:block;max-width:600px;margin:0 auto}
+html.desk .simgo{width:auto;display:inline-flex;background:#111214;border-radius:999px;padding:10px 22px 10px 12px;box-shadow:0 6px 14px -8px rgba(24,32,18,.45)}
+html.desk .simgo:hover{background:#2a2c33}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
@@ -2557,10 +2585,10 @@ function hmDesk({u,T,TM1,all,L,tab,list,nx,D,dn,hr}){
     <section class="dsec"><h2>${D.length?'งานวันนี้':'งานถัดไป'}</h2>${day.length?`<ol class="dday">${day.map(card).join('')}</ol>`:'<p class="dmut">ไม่มีงานนัดที่รออยู่ · งานใหม่จะขึ้นที่นี่ทันที</p>'}</section>
     ${pendBanner()}
     <section class="dsec"><div class="dtabs"><div class="dtabg" role="tablist" aria-label="รายการงาน">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div><span class="dsp"></span><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
-     ${list.length?`<table class="dtbl"><thead><tr><th>งาน</th><th>เลขงาน</th><th>พื้นที่</th><th>สถานะ</th><th>วันนัด</th>${all?'<th>ผู้รับผิดชอบ</th>':''}</tr></thead><tbody>${list.map(j=>{const s=sOf(j),st=statusOf(j);return `<tr data-go="${destOf(j)}" tabindex="0"><td class="nm">${esc(j.title||s.label||'')}${unread(j)?' <i class="nd2"></i>':''}</td><td class="mu">${esc(j.jobNo?'#'+j.jobNo:'—')}</td><td class="mu">${esc(s.area||'')}</td><td><span class="pill ${pc(st.c)}">${esc(st.t.replace(/^ขั้น \d+ · /,''))}</span></td><td class="mu">${esc(whenOf(j))}</td>${all?`<td class="mu">${esc(assignee(j)||'—')}</td>`:''}</tr>`}).join('')}</tbody></table>`
+     ${list.length?`<table class="dtbl"><thead><tr><th>งาน</th><th>เลขงาน</th><th>พื้นที่</th><th>สถานะ</th><th>วันนัด</th>${all?'<th>ผู้รับผิดชอบ</th>':''}</tr></thead><tbody>${list.slice(0,8).map(j=>{const s=sOf(j),st=statusOf(j);return `<tr data-go="${destOf(j)}" tabindex="0"><td class="nm">${esc(j.title||s.label||'')}${unread(j)?' <i class="nd2"></i>':''}</td><td class="mu">${esc(j.jobNo?'#'+j.jobNo:'—')}</td><td class="mu">${esc(s.area||'')}</td><td><span class="pill ${pc(st.c)}">${esc(st.t.replace(/^ขั้น \d+ · /,''))}</span></td><td class="mu">${esc(whenOf(j))}</td>${all?`<td class="mu">${esc(assignee(j)||'—')}</td>`:''}</tr>`}).join('')}</tbody></table>${list.length>8?`<div class="dmore"><button class="ob" data-go="#mine">ดูทั้งหมด ${list.length} งาน</button></div>`:''}`
       :`<p class="dmut">${tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง'}${!all?' · <button class="lk" data-scope="all">ดูงานของทุกคน</button>':''}</p>`}</section>
    </div><div class="dcol">
-    <section class="dbox"><h2>ต้องทำ <small>${SL.length}</small></h2>${SL.length?SL.map(j=>`<button class="dtodo" data-go="#job-${esc(j.id)}"><span class="dic">${ic('doc')}</span><span><b>อัปโหลด Single Line</b><small>${esc([j.title||sOf(j).label,j.jobNo?'#'+j.jobNo:''].filter(Boolean).join(' · '))}</small></span>${ic('go')}</button>`).join(''):'<p class="dmut">ไม่มีงานค้าง</p>'}</section>
+    <section class="dbox"><h2>ต้องทำ <small>${SL.length}</small></h2>${SL.length?`<div class="dtdh"><span class="dic">${ic('doc')}</span><b>อัปโหลด Single Line</b><em>${SL.length} งาน</em></div><div class="dtdl">${SL.slice(0,6).map(j=>`<button class="dtdr" data-go="#job-${esc(j.id)}"><span>${esc(j.title||sOf(j).label||'')}</span><small>${j.jobNo?'#'+esc(j.jobNo):''}</small></button>`).join('')}</div>${SL.length>6?`<button class="lk dtdm" data-go="#mine">ดูอีก ${SL.length-6} งาน</button>`:''}`:'<p class="dmut">ไม่มีงานค้าง</p>'}</section>
    </div></div></main>`;
 }
 // ใบสำรวจ: ข้อมูลหน้างานแยกเป็นแถว (เดิมต่อกันบรรทัดเดียว)
