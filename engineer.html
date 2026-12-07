@@ -1164,8 +1164,6 @@ html.desk .dje{padding:28px;text-align:left}html.desk .dje b{font-size:18px}html
 html.desk .djrpt>.slip,html.desk .djrpt>.card{border-radius:32px;margin-bottom:16px}
 html.desk .djrpt .slacts{display:flex;gap:8px;margin:0 0 16px}html.desk .djrpt .slacts .btn{width:auto}
 /* ฟอร์มสำรวจ ใบงานติดตั้ง ใบสำรวจ: กว้างพออ่าน ไม่ยืดเต็มจอ */
-html.desk:is([data-rt="ns"],[data-rt="ic"],[data-rt="rpt"]) .wrap{max-width:960px}
-html.desk:is([data-rt="ns"],[data-rt="ic"],[data-rt="rpt"]) .top .in{max-width:960px}
 html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in{max-width:960px;margin:0}
 html.desk .wrap.dcal{grid-template-columns:210px minmax(0,1fr) 320px}
 html.desk .dcmini{grid-row:2;align-self:start}
@@ -1265,8 +1263,6 @@ html.desk .wrap .sr>span{max-width:none}html.desk .wrap .sr>b{text-align:left}
 html.desk .wrap .slph,html.desk .wrap .ifth{justify-content:flex-start;gap:24px}
 html.desk .wrap :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){max-width:560px}
 html.desk .wrap label.search input,html.desk .wrap .dsrch input{max-width:none}
-html.desk:is([data-rt="noti"],[data-rt="tool-route"],[data-rt="tool-drone"],[data-rt="service"]) .wrap{max-width:960px}
-html.desk:is([data-rt="noti"],[data-rt="tool-route"],[data-rt="tool-drone"],[data-rt="service"]) .top .in{max-width:960px}
 /* จำลองระบบ: ช่องกรอกซ้าย ผลคำนวณขวา (ไม่ใช่คอลัมน์ยาวเต็มจอ) */
 html.desk[data-rt="tool-calc"] main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
 html.desk[data-rt="tool-calc"] main.wrap>*{grid-column:1}
@@ -1292,7 +1288,7 @@ html.desk .wrap .slacts{justify-content:flex-start}
 html.desk .dtbl th:nth-child(3),html.desk .dtbl td:nth-child(3){display:none}
 html.desk .wkb-e span{-webkit-line-clamp:1}
 /* ใบสำรวจ (หน้าเต็ม): กระดาษกว้างพอดีซ้าย รายละเอียดขวา */
-html.desk[data-rt="rpt"] main.wrap{max-width:1180px;display:grid;grid-template-columns:560px minmax(0,1fr);column-gap:20px;align-items:start}
+html.desk[data-rt="rpt"] main.wrap{display:grid;grid-template-columns:560px minmax(0,1fr);column-gap:20px;align-items:start}
 html.desk[data-rt="rpt"] main.wrap>*{grid-column:2}
 html.desk[data-rt="rpt"] main.wrap>.slip{grid-column:1;grid-row:1/span 20}
 html.desk[data-rt="rpt"] main.wrap>.rsec{margin-top:0}
@@ -1302,9 +1298,8 @@ html.desk .djrpt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:
 html.desk .djrpt>*{grid-column:1/-1}html.desk .djrpt>.slip{max-width:560px}
 html.desk .djrpt>.rcard{grid-column:auto;margin:0}
 /* ฟอร์มสำรวจ/ใบงานติดตั้ง: ปุ่มไปหน้าถัดไป/ปิดงาน เป็นแผงขวาติดจอ ไม่ลอยทับช่องกรอก */
-html.desk:is([data-rt="ns"],[data-rt="ic"]) main.wrap{max-width:1180px;padding-right:320px;padding-bottom:40px!important}
-html.desk:is([data-rt="ns"],[data-rt="ic"]) .top .in{max-width:1180px}
-html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar{left:auto;right:max(32px,calc(100vw - var(--side) - 1180px + 32px));bottom:auto;top:calc(var(--topb) + 110px);width:280px;padding:20px;border-radius:28px;background:var(--gcard);box-shadow:var(--gsh)}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) main.wrap{padding-right:320px;padding-bottom:40px!important}
+html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar{left:auto;right:32px;bottom:auto;top:calc(var(--topb) + 110px);width:280px;padding:20px;border-radius:28px;background:var(--gcard);box-shadow:var(--gsh)}
 html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in{flex-direction:column;align-items:stretch;gap:10px;max-width:none}
 html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn,html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in .btn+.btn{min-width:0;width:100%!important;flex:0 0 auto}
 html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn[disabled]:empty,html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .btn[disabled]:not(:has(*)):not(:has(+*)){display:none}
@@ -1319,7 +1314,7 @@ html.desk .wrap.sv>.btn{justify-self:start;width:auto}
 html.desk[data-rt="service"] .wrap .card .btn{width:auto;flex:0 0 auto}
 html.desk .wrap.sv svg[viewBox^="0 0 340"]{max-width:none}
 /* เข็มทิศโดรน: สองโหมดเป็นการ์ดคู่ */
-html.desk[data-rt="tool-drone"] main.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1100px}
+html.desk[data-rt="tool-drone"] main.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
 html.desk[data-rt="tool-drone"] main.wrap>*{grid-column:1/-1}html.desk[data-rt="tool-drone"] main.wrap>.dpick{grid-column:auto;margin:0}
 html.desk .dpick .btn,html.desk .dpick label.btn{width:auto!important;align-self:center;padding:0 24px}
 /* หน้าฉัน: สองคอลัมน์แบบหน้าตั้งค่า (โปรไฟล์+สถิติซ้าย บัญชี+แจ้งเตือนขวา) */
@@ -1329,8 +1324,22 @@ html.desk .wrap.mev>.meft{grid-column:1/-1}
 /* บริการ: ตัวเลขเป็นการ์ดเล็ก ไม่ยืดครึ่งจอ */
 html.desk .wrap>.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,260px))}
 /* เส้นทาง/แจ้งเตือน: รายการกว้างพออ่าน */
-html.desk:is([data-rt="noti"],[data-rt="tool-route"]) .wrap{max-width:800px}
-html.desk[data-rt="tool-load"] .wrap>.card{max-width:960px}
+/* งานบริการ = หน้างานบริการ Management · แจ้งเตือน/เส้นทางใช้เต็มความกว้าง */
+html.desk .dsvh{display:flex;align-items:center;gap:16px;padding:18px 20px 14px}html.desk .dsvh>div:first-child{flex:1}
+html.desk .dsvh h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:700}html.desk .dsvh h2 svg{width:18px;height:18px;color:#3d7c0e}
+html.desk .dsvh p{margin:4px 0 0;font-size:14px;color:#525c6e}
+html.desk .dsvn{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#111214;color:#fff;font-size:13px}
+html.desk .dsvk{display:flex;gap:10px}html.desk .dsvk .dqc{min-width:150px;cursor:default}html.desk .dsvk .dqc b{font-size:28px}
+html.desk .djt th.c-ty{width:120px}html.desk .djt th.c-due{width:170px}html.desk .dsvt th.c-act{width:250px}
+html.desk .djt td.dsvx{white-space:normal;color:#4b5060}html.desk .djt td small{display:block;font-size:13px;color:#6d6c81}
+html.desk .djt td.dlate{color:#b91c1c;font-weight:600}
+html.desk .dsva{display:flex;align-items:center;gap:6px}html.desk .dsva .ib{width:36px;height:36px;border-radius:50%;background:#f3f4f6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}html.desk .dsva .ib svg{width:16px;height:16px}
+html.desk .dsva .pb,html.desk .dsva .ob{min-height:36px;height:36px;padding:0 14px}
+html.desk[data-rt="noti"] main.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;align-items:start}
+html.desk[data-rt="noti"] main.wrap>:not(.nitem){grid-column:1/-1}html.desk[data-rt="noti"] .nitem{margin:0}
+html.desk[data-rt="tool-route"] main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:20px;align-items:start}
+html.desk[data-rt="tool-route"] main.wrap>*{grid-column:1}html.desk[data-rt="tool-route"] main.wrap>.btn{grid-column:2;grid-row:2}
+html.desk[data-rt="tool-route"] main.wrap>.hint{grid-column:2;grid-row:3;text-align:left!important}
 /* จอคอมแคบ (1024–1100): เมนูซ้ายย่อเหลือไอคอน แบบ Management */
 @media (max-width:1100px){
  html.desk{--side:104px}
@@ -1733,6 +1742,18 @@ function viewService(){
      <div class="svs">${ic('bolt')}<span>${esc(x.symptom||'')}</span></div>${x.action?`<p class="svn">บันทึกไว้: ${esc(x.action)}</p>`:''}
      <div class="sva">${j?`<button class="rb" data-map="${esc(j.id)}" aria-label="นำทาง" ${mapUrl(j)?'':'disabled'}>${ic('nav')}</button><button class="rb" data-tel="${esc(j.id)}" aria-label="โทรลูกค้า" ${telOf(j)?'':'disabled'}>${ic('phone')}</button>`:''}<button class="btn pri" data-svc="CM:${esc(x.id)}">${ic('tool')}บันทึกงานซ่อม</button></div></article>`};
   const pmRow=({j,due})=>{const n=dleft(due),s=sOf(j);return `<div class="pmr"><button class="pmm" data-go="#job-${esc(j.id)}"><span class="pmd ${n<0?'late':''}"><b>${n<0?-n:n}</b><small>${n<0?'วันที่เลย':'วัน'}</small></span><span class="jrm"><b>${esc(j.title)}</b><small>${esc([s.area,j.equipment?.model].filter(Boolean).join(' · '))} · ครบ ${fd(due)}</small></span></button><button class="btn sm" data-svc="PM:${esc(j.id)}">ตรวจเช็ก</button></div>`};
+  if(DESK()){   // จอคอม: แบบหน้างานบริการของ Management (การ์ดงานที่กำลังจะมาถึง + ตัวเลขมุมขวา + ตาราง) เต็มความกว้าง
+    const acts=(j,b)=>`<span class="dsva">${j?`<button class="ib" data-map="${esc(j.id)}" aria-label="นำทาง" title="นำทาง" ${mapUrl(j)?'':'disabled'}>${ic('nav')}</button><button class="ib" data-tel="${esc(j.id)}" aria-label="โทรลูกค้า" title="โทรลูกค้า" ${telOf(j)?'':'disabled'}>${ic('phone')}</button>`:''}${b}</span>`;
+    const rows=[...cm.map(x=>{const s=c.sites[x.siteId]||{},j=c.jobs[x.jobId]||jobOfSite(x.siteId),age=dleft(x.date);
+      return `<tr><td><em class="pill r">แจ้งซ่อม</em></td><td class="c-site"><b>${esc(s.label||j?.title||'')}</b><small>${esc([s.area,j?.equipment?.model].filter(Boolean).join(' · '))}</small></td><td class="dsvx">${esc(x.symptom||'')}</td><td class="m">${age<0?`แจ้งมา ${-age} วัน`:'แจ้งวันนี้'}</td><td>${acts(j,`<button class="pb" data-svc="CM:${esc(x.id)}">บันทึกงานซ่อม</button>`)}</td></tr>`}),
+     ...pm.map(({j,due})=>{const n=dleft(due),s=sOf(j);return `<tr><td><em class="pill g">ตรวจเช็ก</em></td><td class="c-site"><b>${esc(j.title||'')}</b><small>${esc([s.area,j.equipment?.model].filter(Boolean).join(' · '))}</small></td><td class="dsvx">ตรวจเช็กประจำปี</td><td class="${n<0?'dlate':'m'}">${n<0?`เลยกำหนด ${-n} วัน`:`ครบใน ${n} วัน`}<small>${fd(due)}</small></td><td>${acts(j,`<button class="ob" data-svc="PM:${esc(j.id)}">ตรวจเช็ก</button>`)}</td></tr>`})].join('');
+    return `<main class="wrap"><div class="dhead"><div class="dht"><h1>งานบริการ</h1><p>แจ้งซ่อม (CM) และตรวจเช็กประจำปี (PM)</p></div></div>
+     <section class="dtq"><div class="dsvh"><div><h2>${ic('bell')}งานบริการที่กำลังจะมาถึง <span class="dsvn">${cm.length+pm.length}</span></h2><p>แจ้งซ่อมที่ยังไม่ปิด และไซต์ที่ครบตรวจเช็กภายใน 30 วัน</p></div>
+      <div class="dsvk"><div class="dqc"><b class="${cm.length?'':'z'}">${cm.length}</b><span>แจ้งซ่อมยังไม่ปิด</span></div><div class="dqc"><b class="${pm.length?'':'z'}">${pm.length}</b><span>ครบตรวจเช็กใน 30 วัน</span></div></div></div>
+      <div class="djtw">${rows?`<table class="djt dsvt"><thead><tr><th class="c-ty">ประเภท</th><th>ไซต์</th><th>รายละเอียด</th><th class="c-due">กำหนด</th><th class="c-act">จัดการ</th></tr></thead><tbody>${rows}</tbody></table>`
+       :`<div class="dempty" style="text-align:center"><span class="dei">${ic('check')}</span><b>ไม่มีงานบริการที่ต้องทำเร็ว ๆ นี้</b><small>แจ้งซ่อมใหม่และไซต์ที่ครบตรวจเช็กจะขึ้นที่นี่</small></div>`}</div></section>
+     ${recent.length?`<section class="dtq" style="margin-top:20px"><div class="dsvh"><div><h2>บันทึกล่าสุด</h2></div></div><div class="djtw"><table class="djt"><thead><tr><th class="c-ty">ประเภท</th><th>ไซต์</th><th>สิ่งที่ทำ</th><th class="c-due">เมื่อ</th><th class="c-act">โดย</th></tr></thead><tbody>${recent.map(x=>{const s=c.sites[x.siteId]||{};return `<tr><td><em class="pill ${x.type==='CM'?'r':'g'}">${x.type==='CM'?'ซ่อม':'PM'}</em></td><td class="c-site"><b>${esc(s.label||'')}</b></td><td class="dsvx">${esc(x.action||(x.checklist?`${x.checklist.length}/${PM_CHK.length} รายการ`:''))}</td><td class="m">${fdt(x.closedAt||x.createdAt)}</td><td class="m">${esc(x.by||'')}</td></tr>`}).join('')}</tbody></table></div></section>`:''}</main>`;
+  }
   return `<div class="glow warm"></div><main class="wrap" style="padding-top:16px">
    <div class="shd" style="margin-bottom:16px"><div class="pagehead" style="margin:0"><h1>งานบริการ</h1><p>แจ้งซ่อม (CM) และตรวจเช็กประจำปี (PM)</p></div>${modeChip()}</div>
    <div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile t-red"><span class="tic">${ic('tool')}</span><b>${cm.length}</b><span>แจ้งซ่อมที่ยังไม่ปิด</span></div>
