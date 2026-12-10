@@ -565,7 +565,7 @@ function render(){
   if(r.startsWith('job-')&&S.dirty.size){S.held=true;const b=$('#heldNote');if(b)b.hidden=false;return}
   const act=document.activeElement,aid=act?.id,sel=act?.selectionStart;
   const cvd=r==='queue'?cvDockEl():null,cvst=cvd?cvd.scrollTop:null;if(cvd&&CV.qc)cvReadQc(); /* 4.45 แผงขวา: เก็บค่าที่พิมพ์ค้าง + ตำแหน่งเลื่อน ก่อนวาดใหม่ */
-  renderSide(r);try{const mb=document.querySelector('#mnav [data-mh="jobs"]'),n=document.querySelector('#nav1 a[href="#jobs"] i')?.textContent||'';if(mb){let e=mb.querySelector('.mmb');if(n){if(!e){e=document.createElement('i');e.className='mmb';mb.appendChild(e)}e.textContent=n;mb.setAttribute('aria-label','งาน · รอคุณ '+n)}else if(e){e.remove();mb.removeAttribute('aria-label')}}}catch(x){}
+  renderSide(r);try{const mb=document.querySelector('#mnav [data-mh="jobs"]'),n=document.querySelector('#nav1 a[href="#jobs"] i')?.textContent||'';if(mb){let e=mb.querySelector('.mmb');if(n){if(!e){e=document.createElement('i');e.className='mmb';mb.appendChild(e)}e.innerHTML=esc(n)+'<span class="vh"> งานรอคุณ</span>'}else if(e){e.remove();mb.removeAttribute('aria-label')}}}catch(x){}
   /* 27 พ.ย.: หน้าปฏิทินพับเมนูซ้ายเป็นค่าเริ่มต้น (ออกจากหน้าแล้วคืนแบบเดิม · ถ้ากดขยายเองในหน้านี้ ใช้ตามที่กด) */
   if(r!=='queue'&&document.getElementById('cvpop')?.classList.contains('show'))cvClose();
   if(r==='queue'){if(!S.cvMinR){S.cvMinR=1;if(!document.body.classList.contains('sbmin')){document.body.classList.add('sbmin');S.cvAutoMin=1}}}
@@ -607,9 +607,9 @@ function render(){
 function salMore(l){l.classList.toggle('more',l.scrollTop+l.clientHeight<l.scrollHeight-4)}
 document.addEventListener('scroll',e=>{const l=e.target;if(l&&l.matches&&l.matches('.sal>.sall'))salMore(l)},true);
 const APPS=[
- {name:'CADabra',desc:'วาดผังแผงและแบบ SLD',href:()=>CADABRA,icon:'cad',bg:'#16171a',fg:'#dcfce7',draw:true},
- {name:'Console',desc:'ตั้งค่าระบบ',href:()=>'console.html',icon:'gear',bg:'#16171a',fg:'#fff',page:'console',same:true},
- {name:'Man',desc:'งานหน้างาน',href:()=>'engineer.html',icon:'pin',bg:'#16171a',fg:'#dcfce7',page:'engineer',same:true},
+ {name:'CADabra',desc:'วาดผังแผงและแบบ SLD',href:()=>CADABRA,icon:'cad',bg:'#16171d',fg:'#dcfce7',draw:true},
+ {name:'Console',desc:'ตั้งค่าระบบ',href:()=>'console.html',icon:'gear',bg:'#16171d',fg:'#fff',page:'console',same:true},
+ {name:'Man',desc:'งานหน้างาน',href:()=>'engineer.html',icon:'pin',bg:'#16171d',fg:'#dcfce7',page:'engineer',same:true},
  {name:'EV Charger',desc:'กำลังพัฒนา',icon:'bolt',bg:'#eef0f3',fg:'#9a9ca3',soon:true}];
 const appOk=a=>(!a.draw||canDraw())&&(!a.page||(S.me.pages||[]).includes(a.page));
 let stickObs=null;
@@ -674,14 +674,14 @@ function monthNav(key,leftAligned){
     const y=S.mp.y;const cnt={};ds.forEach(d=>{if(d.startsWith(y+'-'))cnt[+d.slice(5,7)-1]=(cnt[+d.slice(5,7)-1]||0)+1});
     const yMin=now.getFullYear()+Math.floor((now.getMonth()+minOff)/12),yMax=now.getFullYear()+Math.floor((now.getMonth()+maxOff)/12);
     pop=`<div class="mpop" role="dialog" aria-label="เลือกเดือน">
-      <div class="mph"><button data-mpy="-1" aria-label="ปีก่อนหน้า" ${y<=yMin?'disabled':''}>${svg('chev','#16171a',2.2)}</button><b>${y+543}</b><button data-mpy="1" aria-label="ปีถัดไป" ${y>=yMax?'disabled':''}>${svg('chev','#16171a',2.2)}</button></div>
+      <div class="mph"><button data-mpy="-1" aria-label="ปีก่อนหน้า" ${y<=yMin?'disabled':''}>${svg('chev','#16171d',2.2)}</button><b>${y+543}</b><button data-mpy="1" aria-label="ปีถัดไป" ${y>=yMax?'disabled':''}>${svg('chev','#16171d',2.2)}</button></div>
       <div class="mpg">${TM.map((t,m)=>{const o=offOf(y,m);const dis=o<minOff||o>maxOff;const isCur=o===0,isSel=o===off;
         return `<button class="${isSel?'sel':''} ${isCur?'cur':''}" ${dis?'disabled':`data-mpick="${o}"`}>${t}${cnt[m]?`<small>${cnt[m]} งาน</small>`:'<small>&nbsp;</small>'}</button>`}).join('')}</div>
       <div class="mpf"><button data-mpick="0">เดือนนี้</button></div></div>`;
   }
-  return `${leftAligned?'':rst}<div class="mnav" aria-label="เลือกเดือน"><button data-mn="${key}" data-d="-1" aria-label="เดือนก่อนหน้า" ${off<=minOff?'disabled':''}>${svg('chev','#16171a',2.2)}</button>
-    <button class="mlbl" data-mpop="${key}" aria-haspopup="dialog" aria-expanded="${!!pop}">${TMF[cur.getMonth()]} ${cur.getFullYear()+543}${svg('chev','#6b6e76',2.2)}</button>
-    <button data-mn="${key}" data-d="1" aria-label="เดือนถัดไป" ${off>=maxOff?'disabled':''}>${svg('chev','#16171a',2.2)}</button>${pop}</div>${leftAligned?rst:''}`;
+  return `${leftAligned?'':rst}<div class="mnav" aria-label="เลือกเดือน"><button data-mn="${key}" data-d="-1" aria-label="เดือนก่อนหน้า" ${off<=minOff?'disabled':''}>${svg('chev','#16171d',2.2)}</button>
+    <button class="mlbl" data-mpop="${key}" aria-haspopup="dialog" aria-expanded="${!!pop}">${TMF[cur.getMonth()]} ${cur.getFullYear()+543}${svg('chev','#6a6e78',2.2)}</button>
+    <button data-mn="${key}" data-d="1" aria-label="เดือนถัดไป" ${off>=maxOff?'disabled':''}>${svg('chev','#16171d',2.2)}</button>${pop}</div>${leftAligned?rst:''}`;
 }
 /* แจ้งเตือน: สิ่งที่แอดมินต้องลงมือ แยกตามเรื่อง */
 function bellItems(){
@@ -747,7 +747,7 @@ function renderSide(r){
   const lg=document.querySelector('.side .logo img');
   const SN=(k,h,ic,t,x='',n='')=>`<a href="${h}" class="snv ${navIs(r,k)?'on':''}" title="${t}" ${navIs(r,k)?'aria-current="page"':''} ${x}>${svg(ic,'currentColor',2)}<span>${t}</span>${n?`<i>${n}</i>`:''}</a>`;
   const SG=(t,items)=>`<div class="sgp"><div class="sgt">${t}</div>${items}</div>`;
-  $('#nav1').innerHTML=`<a class="sbr" href="#today" aria-label="CLEANLINE Management · หน้าภาพรวม">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><em class="sbm" aria-hidden="true">CL</em></a>
+  $('#nav1').innerHTML=`<a class="sbr" href="#today">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><span class="vh"> หน้าภาพรวม</span><em class="sbm" aria-hidden="true">CL</em></a>
     ${SN('today','#today','home','ภาพรวม')}
     ${SG('งาน',SN('queue','#queue','cal','ปฏิทินงาน')+SN('jobs','#jobs','list','รายการงาน','data-mine="0"',mine)+SN('service','#service','wrench','งานบริการ'))}
     ${SG('อุปกรณ์',SN('meter','#meter','bolt','สมาร์ทมิเตอร์'))}
@@ -763,7 +763,7 @@ function topbar(){return ''}
  * ดาวน์โหลด PDF = หน้าพิมพ์ A4 (เบราว์เซอร์ให้เลือก "บันทึกเป็น PDF") · Excel = CSV ภาษาไทยไม่เพี้ยน */
 const canEquip=()=>['sysadmin','dispatch'].includes(S.me&&S.me.role);
 const EQR_P=[['3','3 เดือน'],['6','6 เดือน'],['12','12 เดือน'],['y','ปีนี้'],['all','ทั้งหมด']];
-const EQR_C=['#2f6d0f','#7ec242','#2f6fb5','#d99a1e','#8a5cc2'];
+const EQR_C=['#2f6b0a','#8dc63f','#2f6fb5','#d99a1e','#8a5cc2'];
 const eqrMAdd=(k,n)=>{const d=new Date(k.slice(0,7)+'-01T00:00:00');d.setMonth(d.getMonth()+n);return isoOf(d)};
 const eqrDone=j=>{const e=j.equipment||{};return e.commissionDate||(+j.stage>=7?(j.installEnd||j.installDate||''):'')};
 const eqrNum=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)&&n>0?n:0};
@@ -832,9 +832,9 @@ function eqrPrint(){const p=S.eqrp||'12',D=eqrData(p),pl=(EQR_P.find(x=>x[0]===p
    .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.k div{border:1px solid #d9dde3;border-radius:10px;padding:8px 10px}.k span{display:block;font-size:9.5pt;color:#525c6e}.k b{font-size:18pt}.k small{font-size:9.5pt;color:#525c6e;margin-left:4px}
    section{border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}h2{font-size:12.5pt;margin:0}.sub{margin:2px 0 8px;font-size:9.5pt;color:#525c6e}
    table{width:100%;border-collapse:collapse}th{font-size:9.5pt;font-weight:600;color:#525c6e;text-align:left;padding:5px 6px;border-bottom:1px solid #d9dde3}td{padding:5px 6px;border-bottom:1px solid #eef0f3}tr:last-child td{border-bottom:0}.r{text-align:right;font-variant-numeric:tabular-nums}
-   .bar{height:7px;border-radius:9px;background:#eef0f3;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:#7ec242;border-radius:9px}tr.t1 .bar i{background:#2f6d0f}.up{color:#2f6d0f;font-weight:600}.dn{color:#b42318;font-weight:600}.hot{color:#a15c00;font-weight:700}
+   .bar{height:7px;border-radius:9px;background:#eef0f3;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:#8dc63f;border-radius:9px}tr.t1 .bar i{background:#2f6b0a}.up{color:#2f6b0a;font-weight:600}.dn{color:#b42318;font-weight:600}.hot{color:#a15c00;font-weight:700}
    svg{width:100%;height:auto;display:block}.eqg{stroke:#e6e8ec}.eqax{fill:#525c6e;font-size:13px}.eqv{fill:#16171d;font-size:13px;font-weight:700}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:9.5pt;margin-top:6px}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-   .w{font-size:9.5pt;color:#7a4a00;background:#fff7e6;border-radius:8px;padding:6px 8px;margin-top:8px}footer{font-size:9pt;color:#6b727e;margin-top:6px}
+   .w{font-size:9.5pt;color:#7a4a00;background:#fff7e6;border-radius:8px;padding:6px 8px;margin-top:8px}footer{font-size:9pt;color:#6a6e78;margin-top:6px}
    .tool{position:fixed;top:12px;right:12px;display:flex;gap:8px}.tool button{font:inherit;font-size:11pt;padding:8px 16px;border-radius:99px;border:1px solid #d9dde3;background:#fff;cursor:pointer}.tool button.p{background:#16171d;color:#fff;border-color:#16171d}@media print{.tool{display:none}}@media screen{body{background:#eef0f3}.pg{background:#fff;padding:14mm 13mm;margin:20px auto;box-shadow:0 2px 12px rgba(0,0,0,.08)}}`;
   const chart=eqrMonChart(D,720,200).replace(/class="eqlg"/,'class="lg"').replace(/<span><i style="background:([^"]+)"><\/i>/g,'<span><i style="background:$1"></i>');
   const html=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานสรุปอุปกรณ์ ${esc(today())}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap"><style>${css}</style></head><body>
@@ -939,7 +939,7 @@ function dashPro(all){
     ['สำรวจเดือนนี้',sv[11],diff(sv[11],sv[10]),'#jobs','data-mine="0"'],
     ['ติดตั้งเสร็จเดือนนี้',ins[11],diff(ins[11],ins[10]),'#service','data-sst="installed"'],
     ['ตรวจเช็ก / แจ้งซ่อม',pm+cm,`แจ้งซ่อมค้าง ${cm} · ครบตรวจ ${pm}`,'#service','data-sst="'+(cm?'cm':'pm')+'"']];
-  const PC=['#458c10','#94c83d','#16a34a','#86efac'];
+  const PC=['#458c10','#8dc63f','#16a34a','#86efac'];
   const ph=PHASES.map((p,i)=>({...p,c:PC[i],n:act.filter(j=>p.st.includes(j.stage)).length}));const tot=Math.max(1,act.length);
   let acc=0;const cg=ph.map(p=>{const a=acc;acc+=p.n/tot*100;return `${p.c} ${a}% ${acc}%`}).join(',');
   const stats=`<div class="dsg" aria-label="ตัวเลขสรุป">${stat.map(([l,v,n,h,x])=>`<a class="dst" href="${h}" ${x}><span class="dsl">${l}</span><b>${v}</b><span class="dsn">${n}</span></a>`).join('')}</div>`;
@@ -1032,7 +1032,7 @@ function viewJobs(mode){
   const two=(a,b)=>a||b?`<b class="${a?'':'nil'}">${a||'—'}</b><span title="${esc(b||'')}">${b?esc(b):'—'}</span>`:'<span class="nil">—</span>';
   const BOARD=false;
   const nF=(SV?['svst','inv','team','eng']:['phase','team','eng']).filter(k=>fhas(f[k])).length;const filtered=SV?(nF||f.q):(nF||f.q);
-  const thf=(k,l)=>`<button type="button" class="thf ${fhas(f[k])?'on':''}" data-thf="${k}" aria-haspopup="true" aria-label="กรอง${l}${fhas(f[k])?' (กรองอยู่)':''}">${l}${svg(fhas(f[k])?'funnel':'chev','currentColor',2.2)}</button>`;
+  const thf=(k,l)=>`<button type="button" class="thf ${fhas(f[k])?'on':''}" data-thf="${k}" aria-haspopup="true">${l}<span class="vh"> · ตัวกรอง${fhas(f[k])?' (กรองอยู่)':''}</span>${svg(fhas(f[k])?'funnel':'chev','currentColor',2.2)}</button>`;
   return pageHead(SV?'งานบริการ':'รายการงาน',BOARD?'งานที่กำลังดำเนินการ แยกตามขั้นตอน':sub,SV?'':`${allMonths||BOARD?'':monthNav('jmo')}${newBtn()}`)+``+`
   ${true?'':`<div class="scards s5 c3" role="tablist" aria-label="สถานะ">${cards.map(([k,t,ic,c,note])=>`<button role="tab" aria-selected="${status===k}" class="scd ${status===k?'on':''}" ${SV?'data-sst':'data-status'}="${k}"><span class="sci ${c}">${svg(ic,'currentColor',2)}</span><span><small>${t}</small><b>${cnt[k]||0}</b>${note?`<em>${note}</em>`:''}</span></button>`).join('')}</div>`}
   ${SV?svcAlert():''}
@@ -1467,7 +1467,7 @@ function viewMeter(){
   const ws=new Date(t+'T00:00:00');ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const D=42;const k0=isoAdd(t,-((new Date(t+'T00:00:00').getDay()+6)%7));const k1=isoAdd(k0,D-1);
   const pos=k=>Math.max(0,Math.min(D,dLeft(k)-dLeft(k0)));
   const days=[...Array(D)].map((_,i)=>isoAdd(k0,i));
-  const tl=`<div class="mtl"><div class="mtlh"><span></span><div class="mtlg">${days.map(k=>{const d=new Date(k+'T00:00:00');return `<span class="${k===t?'t':''} ${d.getDay()===0?'sun':''} ${d.getDate()===1||k===k0?'m':''}">${d.getDate()===1||k===k0?`<small>${TM[d.getMonth()]}</small>`:''}${d.getDate()}</span>`}).join('')}</div></div>
+  const tl=`<div class="mtl" tabindex="0" role="region" aria-label="ไทม์ไลน์การจองสมาร์ทมิเตอร์"><div class="mtlh"><span></span><div class="mtlg">${days.map(k=>{const d=new Date(k+'T00:00:00');return `<span class="${k===t?'t':''} ${d.getDay()===0?'sun':''} ${d.getDate()===1||k===k0?'m':''}">${d.getDate()===1||k===k0?`<small>${TM[d.getMonth()]}</small>`:''}${d.getDate()}</span>`}).join('')}</div></div>
     ${METERS.map(d=>`<div class="mtlr"><b>เครื่อง ${d}</b><div class="mtlg bar">${days.map(k=>`<i class="${k===t?'t':''}"></i>`).join('')}
       ${all.filter(b=>b.device===d&&b.from<=k1&&mtEnd(b)>=k0).map(b=>{const a=pos(b.from),e=pos(mtEnd(b))+1;return `<button class="mtb ${b.status}" style="left:calc(${a}/${D}*100%);width:calc(${e-a}/${D}*100% - 4px)" data-mtedit="${esc(b.id)}" title="${esc(nm(b))} · ${fd(b.from)} – ${fd(b.to)}">${esc(nm(b))}</button>`}).join('')}</div></div>`).join('')}</div>`;
   const wait=all.filter(b=>!b.device);
@@ -1648,7 +1648,7 @@ function viewJob(id){
       <div class="jmeta"><span class="jno">#${esc(j.jobNo||'ยังไม่มีเลข')}</span>${j.salesTeam?teamTag(j.salesTeam):''}${j.request?.systemType?`<span class="pill gy">${esc(j.request.systemType)}</span>`:''}</div>
       <h1>${esc(j.title||c.name||'งานใหม่')}</h1>${badTitle(j.title)&&autoTitle(c)&&!isSales()?`<button type="button" class="lnk" data-act="fixtitle" style="display:block;margin:2px 0 6px">ใช้ชื่อลูกค้าเป็นชื่องาน · ${esc(autoTitle(c))}</button>`:''}
       <p>${esc([realName(c),s.area,j.proposedKw?j.proposedKw+' kW':'',s.phase?s.phase+' เฟส':'',s.utility].filter(Boolean).join(' · ')||'ยังไม่มีข้อมูลไซต์')}</p>${j.equipment&&j.equipment.plantName||invOn(j)?`<p class="jplant">${j.equipment&&j.equipment.plantName?`Plant <b>${esc(j.equipment.plantName)}</b>`:'<span class="jpno">ยังไม่ได้ใส่ชื่อ Plant</span>'}${invOn(j)?`<span class="jinv">${invLinks(j,'jinvl')}</span>`:''}</p>`:''}</div></div>
-    <div class="pha">${navCtl(j.id)}${pinBtn(j)}${j.folderUrl&&safeUrl(j.folderUrl)?`<button class="btn pfold" data-files="${esc(j.id)}">${svg('file','#16171a')}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button class="btn pfold" data-mkfolder="${esc(j.id)}">${svg('file','#16171a')}สร้างโฟลเดอร์งาน</button>`:'')}${j.installForm&&j.installForm.pdf&&safeUrl(j.installForm.pdf.url)?`<a class="btn" href="${esc(safeUrl(j.installForm.pdf.url))}" target="_blank" rel="noopener">${svg('file','#16171a')}ใบงานติดตั้ง (PDF)</a>`:''}${isImp(j)&&!isSales()?`<button class="btn" data-impedit="${esc(j.id)}">${svg('pen','currentColor',2)}แก้ไขข้อมูลงานนำเข้า</button>`:''}${canDraw()?`<a class="btn" href="${CADABRA}" target="_blank" rel="noopener">${svg('cad','#16171a')}เปิดแบบใน CADabra</a>`:''}${(()=>{const fx=j.folderUrl&&safeUrl(j.folderUrl)&&myRole()==='admin'&&j.folderId,cx=j.status==='active'&&j.stage<=ST.SURVEY&&canCancel(),dx=myRole()==='admin'&&S.db;
+    <div class="pha">${navCtl(j.id)}${pinBtn(j)}${j.folderUrl&&safeUrl(j.folderUrl)?`<button class="btn pfold" data-files="${esc(j.id)}">${svg('file','#16171d')}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button class="btn pfold" data-mkfolder="${esc(j.id)}">${svg('file','#16171d')}สร้างโฟลเดอร์งาน</button>`:'')}${j.installForm&&j.installForm.pdf&&safeUrl(j.installForm.pdf.url)?`<a class="btn" href="${esc(safeUrl(j.installForm.pdf.url))}" target="_blank" rel="noopener">${svg('file','#16171d')}ใบงานติดตั้ง (PDF)</a>`:''}${isImp(j)&&!isSales()?`<button class="btn" data-impedit="${esc(j.id)}">${svg('pen','currentColor',2)}แก้ไขข้อมูลงานนำเข้า</button>`:''}${canDraw()?`<a class="btn" href="${CADABRA}" target="_blank" rel="noopener">${svg('cad','#16171d')}เปิดแบบใน CADabra</a>`:''}${(()=>{const fx=j.folderUrl&&safeUrl(j.folderUrl)&&myRole()==='admin'&&j.folderId,cx=j.status==='active'&&j.stage<=ST.SURVEY&&canCancel(),dx=myRole()==='admin'&&S.db;
       const pn=pins().includes(j.id),mb=`<button type="button" class="mi mob" role="menuitem" data-pin="${esc(j.id)}" aria-pressed="${pn}">${svg('star','currentColor',2)}${pn?'เอาหมุดออก':'ปักหมุด'}</button>`+(j.folderUrl&&safeUrl(j.folderUrl)?`<button type="button" class="mi mob" role="menuitem" data-files="${esc(j.id)}">${svg('file','currentColor',2)}เปิดไฟล์งาน</button>`:(S.db&&S.db.folder?`<button type="button" class="mi mob" role="menuitem" data-mkfolder="${esc(j.id)}">${svg('file','currentColor',2)}สร้างโฟลเดอร์งาน</button>`:''));
       const real=[fx?mi(`data-fname="${esc(j.id)}"`,'pen','เปลี่ยนชื่อโฟลเดอร์'):'',fx&&(cx||dx)?'<hr>':'',cx?mi('data-act="cancel"','xc','ยกเลิกคิว',1):'',dx?mi(`data-jdel="${esc(j.id)}"`,'trash','ย้ายไปถังขยะ',1):''].filter(x=>x&&(x!=='<hr>'||fx&&(cx||dx)));
       const m=mnu([mb,real.length?'<hr class="mob">':'',...real],'อื่นๆ');return real.length?m:m.replace('<details class="mnu"','<details class="mnu mobonly"')})()}</div></div>
@@ -1684,7 +1684,7 @@ function insCard(j,act,offer){
     <div class="btns"><button class="btn dk" data-act="bookins" ${act?'':'disabled'}>จองคิวติดตั้ง</button>${offer?`<button class="btn" data-act="lost" ${act?'':'disabled'}>ลูกค้ายังไม่ตกลง</button>${act?'<button class="btn sm" data-act="back" style="align-self:flex-start;box-shadow:none;color:var(--mut)">ย้อนกลับขั้นก่อนหน้า</button>':''}`:''}</div>
     ${act?'':`<span class="sub">รอ${esc(ownerOf(j))}จองคิว</span>`}</section>`;
 }
-function dateCtl(id,val,min,label){return `<label class="dctl" for="${id}"><span>${val?fd(val):'เลือกวัน'}</span>${svg('cal','#6b6e76',2)}<input type="date" id="${id}" value="${esc(val||'')}" ${min?`min="${min}"`:''} aria-label="${esc(label||'วันที่')}"></label>`}
+function dateCtl(id,val,min,label){return `<label class="dctl" for="${id}"><span>${val?fd(val):'เลือกวัน'}</span>${svg('cal','#6a6e78',2)}<input type="date" id="${id}" value="${esc(val||'')}" ${min?`min="${min}"`:''} aria-label="${esc(label||'วันที่')}"></label>`}
 /* งานค้างจากเดือนก่อน: สำรวจก่อนเดือนนี้ ยังไม่ปิดงาน (หน้ารายการงานกรองตามเดือนสำรวจ จึงมองไม่เห็นงานพวกนี้) */
 function blPanel(all){
   const d=new Date();const cur=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -1781,7 +1781,7 @@ function signPad(c){return new Promise(res=>{
     <canvas id="sigc" width="1000" height="360" style="width:100%;height:200px;border-radius:12px;background:#f6f7f8;box-shadow:inset 0 0 0 1px #dfe1e5;touch-action:none;cursor:crosshair" aria-label="ช่องเซ็นชื่อ"></canvas>
     <label class="fld" for="sign">ชื่อผู้เซ็น<input id="sign" value="${esc(realName(c)||'')}" required></label>
     <div style="display:flex;gap:8px"><button class="btn dk" type="submit">ยืนยันลายเซ็น</button><button class="btn" type="button" id="sigclr">ล้าง</button><button class="btn" type="button" id="sigx" style="margin-left:auto">ยกเลิก</button></div></form></div>`;
-  const cv=$('#sigc'),x=cv.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#16171a';let dn=false,any=false;
+  const cv=$('#sigc'),x=cv.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#16171d';let dn=false,any=false;
   const P=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   cv.onpointerdown=e=>{dn=true;any=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...P(e))};
   cv.onpointermove=e=>{if(!dn)return;x.lineTo(...P(e));x.stroke()};
@@ -1862,7 +1862,7 @@ function nfFields(f,team){return `      <h2 class="nst2"><i class="nstep">2</i>�
         <label class="fld full" for="n-addr">ที่อยู่ลูกค้า (ไม่บังคับ)<textarea id="n-addr" ${f.parent&&f._ro&&f._ro.addr?'readonly':''} rows="2">${esc(f.addr||'')}</textarea></label></div></div>
       <div class="ngrp"><h2>ตำแหน่ง</h2>
         <label class="fld" for="n-map">ลิงก์ Google Maps ตำแหน่งลูกค้า<input id="n-map" ${f.parent&&f._ro&&f._ro.map?'readonly':''} type="url" value="${esc(f.map||'')}" placeholder="https://maps.app.goo.gl/..."></label>
-        <div class="maphelp"><a class="btn sm" href="${mapsDir(f.addr||'')}" target="_blank" rel="noopener" id="n-mapbtn">${svg('pin','#16171a').replace('<svg','<svg width="14" height="14"')}เปิด Google Maps เส้นทางจากเพาเวอร์เมติค</a>
+        <div class="maphelp"><a class="btn sm" href="${mapsDir(f.addr||'')}" target="_blank" rel="noopener" id="n-mapbtn">${svg('pin','#16171d').replace('<svg','<svg width="14" height="14"')}เปิด Google Maps เส้นทางจากเพาเวอร์เมติค</a>
         <span class="sub">ปักหมุดบ้านลูกค้า กดแชร์ แล้ววางลิงก์ในช่องด้านบน</span>${f.map&&!/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/.test(f.map)?'<span class="tag warn">ลิงก์นี้ไม่ใช่ Google Maps</span>':''}</div></div>
       <div class="ngrp"><h2>สมาร์ทมิเตอร์ <span class="opt">เครื่องวัดพฤติกรรมไฟ · ไม่บังคับ</span></h2>
         <label class="mchk"><input type="checkbox" id="n-meter" ${f.meter?'checked':''}><span>ขอติดตั้งสมาร์ทมิเตอร์ในวันสำรวจ</span></label>
@@ -1917,7 +1917,7 @@ window.addEventListener('resize',()=>{if(route()==='queue')fitCal()});
 /* ---------- ปฏิทินงานใหม่ (27 พ.ย.) · แบบ Google Calendar + คิวอื่น + ซิงก์ปฏิทิน Google ของทีม ----------
    งานโซลาร์ (สำรวจ/ติดตั้ง) มาจากงานในระบบ · คิวอื่น = กล่อง appts · ประเภท/หมวด = config/apptTypes (แอดมิน)
    นัดที่คนพิมพ์เองใน Google = ดูอย่างเดียว (สีเทา) · ส่งขึ้น Google ตาม config/gcal {on, from} */
-const CV_GC=[['1','ลาเวนเดอร์','#7986cb'],['2','เซจ','#33b679'],['3','องุ่น','#8e24aa'],['4','ฟลามิงโก','#e67c73'],['5','กล้วย','#f6bf26'],['6','ส้ม','#f4511e'],['7','นกยูง','#039be5'],['8','กราไฟต์','#616161'],['9','บลูเบอร์รี่','#3f51b5'],['10','ใบโหระพา','#0b8043'],['11','มะเขือเทศ','#d50000']];
+const CV_GC=[['1','ลาเวนเดอร์','#7986cb'],['2','เซจ','#33b679'],['3','องุ่น','#8e24aa'],['4','ฟลามิงโก','#e67c73'],['5','กล้วย','#f6bf26'],['6','ส้ม','#f4511e'],['7','นกยูง','#039be5'],['8','กราไฟต์','#616161'],['9','บลูเบอร์รี่','#3f51b5'],['10','ใบโหระพา','#166534'],['11','มะเขือเทศ','#d50000']];
 const CV_GCC=Object.fromEntries(CV_GC.map(g=>[g[0],g[2]]));
 const CV_DEF={groups:[{id:'ev',n:'EV'},{id:'svc',n:'บริการ'},{id:'off',n:'ออฟฟิศ / อื่น ๆ'}],
   types:[{id:'evi',n:'ติดตั้ง/สำรวจ EV',c:'7',g:'ev'},{id:'evs',n:'เซอร์วิส EV',c:'9',g:'ev'},{id:'air',n:'ล้างแอร์/แผง',c:'6',g:'svc'},{id:'svc',n:'งานเซอร์วิส',c:'5',g:'svc'},{id:'fix',n:'ซ่อม',c:'4',g:'svc'},
@@ -1982,7 +1982,7 @@ const cvSoft=(e,n)=>e.k==='g'&&cvGWho(e).soft.includes(n);
 /* ใครแก้คนไปด้วยได้: ตามสิทธิ์เดิมของตัวกลาง (แอดมินได้ก่อนส่งใบงาน · หลังจากนั้นหัวหน้าจัดงาน) */
 const cvCanHelp=j=>S.me.role==='dispatch'||(cvCanAp()&&S.me.role!=='dispatch'&&(+j.stage||1)<=2);
 /* หน้าตาคน (Frontend design 27 พ.ย. 20:26): วงกลมอักษรแรก สีตามทีม · แถบเวลา 7:00–20:00 ของวันนั้น เห็นช่องว่าง/ชนกันทันที */
-const cvTeamC=t=>{const k=['7','2','5','9','1','6','11','4'];let h=0;for(const ch of String(t||''))h=(h*31+ch.charCodeAt(0))>>>0;return CV_GCC[k[h%k.length]]||'#667085'};
+const cvTeamC=t=>{const k=['7','2','5','9','1','6','11','4'];let h=0;for(const ch of String(t||''))h=(h*31+ch.charCodeAt(0))>>>0;return CV_GCC[k[h%k.length]]||'#606f85'};
 const cvIni=n=>{const s=String(n||'').replace(/^(พี่|น้อง|คุณ|ทีม)\s*/,'').trim(),a=[...s];return a.length?('เแโใไ'.includes(a[0])?a.slice(0,2).join(''):a[0]).toUpperCase():'?'};
 const cvAv=(n,team)=>`<span class="cvav" style="--t:${cvTeamC(team)}" aria-hidden="true">${esc(cvIni(n))}</span>`;
 function cvByWho(){const m=new Map(),put=(n,e)=>{if(!m.has(n))m.set(n,[]);m.get(n).push(e)};cvAll().forEach(e=>{if(e.k==='h')return;cvWho(e).forEach(n=>put(n,e))});cvLeaves().forEach(e=>put(e.who,e));return m}
@@ -2165,13 +2165,13 @@ const cvDrag=e=>e.src==='ap'&&cvCanAp();
 /* ช่องวันในมุมมองเดือนแคบ: ตัด "บ้านคุณ" "บ้าน" "งาน" ข้างหน้าชื่อนัด (ชี้เมาส์ยังเห็นชื่อเต็ม · UX review 4 ธ.ค. ข้อ 12) */
 const cvShort=n=>{const t=String(n||'').replace(/^(บ้านคุณ|บ้าน|งาน)\s*/,'');return t||String(n||'')};
 function cvRow(e,sh){const c=cvCol(e);return `<button class="cvev ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${e.k==='p'?'pe':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+(e.tm||'')+' '+e.n)}"><i class="${cvGray(e)?'g':''}" style="background:${c}"></i>${e.tm?`<b>${esc(e.tm)}</b>`:''}<span>${esc(sh?cvShort(e.n):e.n)}</span></button>`}
-function cvBar(e,w0,w6,col,row,span){const c=cvCol(e),n=cvDiff(e.d,cvEnd(e))+1;return `<button class="cvbar ${e.d<w0?'cl':''} ${cvEnd(e)>w6?'cr':''} ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${cvAg(e)}" style="grid-column:${col}/span ${span};grid-row:${row};background:${cvGray(e)?'#fff':c};color:${cvGray(e)?'#475467':cvInk(c)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+e.n)}">${esc(row==='auto'?e.n:cvShort(e.n))}${n>1&&e.k==='i'?` <em>(${n} วัน)</em>`:''}</button>`}
+function cvBar(e,w0,w6,col,row,span){const c=cvCol(e),n=cvDiff(e.d,cvEnd(e))+1;return `<button class="cvbar ${e.d<w0?'cl':''} ${cvEnd(e)>w6?'cr':''} ${cvGray(e)?'gx':''} ${e.lj?'lk':''} ${cvAg(e)}" style="grid-column:${col}/span ${span};grid-row:${row};background:${cvGray(e)?'#fff':c};color:${cvGray(e)?'#525c6e':cvInk(c)}" data-cvev="${esc(e.id)}" ${cvDrag(e)?'draggable="true"':''} title="${esc(cvLab(e)+' · '+e.n)}">${esc(row==='auto'?e.n:cvShort(e.n))}${n>1&&e.k==='i'?` <em>(${n} วัน)</em>`:''}</button>`}
 function cvMonth(){
   const cur=cvD(S.f.cvm),y=cur.getFullYear(),m=cur.getMonth(),first=isoOf(new Date(y,m,1)),st=cvMon(first),nW=Math.ceil((cvDiff(st,first)+new Date(y,m+1,0).getDate())/7);
   const ev=cvAll().filter(cvShown),t=today(),MAXL=CV.maxl||4;let html='';
   for(let w=0;w<nW;w++){const w0=isoAdd(st,w*7),w6=isoAdd(w0,6),days=[...Array(7)].map((_,i)=>isoAdd(w0,i));const lanes=cvLanes(w0,w6,ev),nl=Math.min(lanes.length,Math.max(0,MAXL-1));
     const bg=days.map(k=>{const c=cvCap(k);return `<div data-cvcell="${k}" class="${cvD(k).getMonth()!==m?'o':''} ${cvD(k).getDay()===0?'sun':''} ${k<t?'past':''} ${c&&c.c==='full'?'full':''} ${k===S.f.qsel?'sel':''}"></div>`}).join('');
-    let fg=days.map((k,i)=>{const c=cvCap(k);return `<div class="cvdh ${cvD(k).getMonth()!==m?'o':''} ${k===t?'t':''}" style="grid-column:${i+1};grid-row:1"><button class="cvdn" data-cvday="${k}" aria-label="ดูทั้งวัน ${fd(k)}">${cvD(k).getDate()===1?TM[cvD(k).getMonth()]+' ':''}${cvD(k).getDate()}</button>${cvCapShow(c)?`<span class="cvcap ${c.c}" title="คิวสำรวจ${c.why?' · '+esc(c.why):''}">${c.t}</span>`:''}</div>`}).join('');
+    let fg=days.map((k,i)=>{const c=cvCap(k);return `<div class="cvdh ${cvD(k).getMonth()!==m?'o':''} ${k===t?'t':''}" style="grid-column:${i+1};grid-row:1"><button class="cvdn" data-cvday="${k}">${cvD(k).getDate()===1?TM[cvD(k).getMonth()]+' ':''}${cvD(k).getDate()}<span class="vh"> · ดูทั้งวัน ${fd(k)}</span></button>${cvCapShow(c)?`<span class="cvcap ${c.c}" title="คิวสำรวจ${c.why?' · '+esc(c.why):''}">${c.t}</span>`:''}</div>`}).join('');
     lanes.slice(0,nl).forEach((L,li)=>L.forEach(({e,s,en})=>{fg+=cvBar(e,w0,w6,cvDiff(w0,s)+1,li+2,cvDiff(s,en)+1)}));
     fg+=days.map((k,i)=>{const L=cvSortT(ev.filter(e=>e.tm&&e.d===k));const hb=lanes.slice(nl).flat().filter(o=>o.s<=k&&o.en>=k).length;const room=Math.max(1,MAXL-nl);const sh=L.length+hb>room?L.slice(0,room-1):L;const more=L.length-sh.length+hb;
       return `<div class="cvdl" style="grid-column:${i+1};grid-row:${nl+2}">${sh.map(e=>cvRow(e,1)).join('')}${more?`<button class="cvmore" data-cvday="${k}">${sh.length||nl?'อีก ':''}${more} รายการ</button>`:''}</div>`}).join('');
@@ -2182,7 +2182,7 @@ function cvWeek(){const w0=cvMon(S.f.qsel),w6=isoAdd(w0,6),days=[...Array(7)].ma
   let all='<div class="cvalb">ทั้งวัน</div>';lanes.forEach((L,li)=>L.forEach(({e,s,en})=>{all+=cvBar(e,w0,w6,cvDiff(w0,s)+2,li+1,cvDiff(s,en)+1)}));if(!lanes.length)all+='<div style="grid-column:2/-1;height:22px"></div>';
   const nowH=new Date().getHours()+new Date().getMinutes()/60;
   const cols=days.map(k=>{const L=cvSortT(ev.filter(e=>e.tm&&e.d===k&&cvH(e.tm)!=null));const ends=[];const pos=L.map(e=>{const s=Math.max(H0,cvH(e.tm)),en=Math.min(H1,s+(e.dur||1));let c=ends.findIndex(x=>x<=s);if(c<0){ends.push(en);c=ends.length-1}else ends[c]=en;return {e,s,en,c}});const nc=Math.max(1,ends.length);
-    return `<div class="cvcol ${cvD(k).getDay()===0?'sun':''} ${k<t?'past':''}" data-cvwcol="${k}" style="height:${(H1-H0)*PX}px">${pos.map(({e,s,en,c})=>{const cc=cvCol(e);return `<button class="cvtev ${cvGray(e)?'gx':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" style="top:${(s-H0)*PX+1}px;height:${Math.max(18,(en-s)*PX-3)}px;left:calc(${c/nc*100}% + 2px);width:calc(${100/nc}% - 5px);background:${cvGray(e)?'#fff':cc};color:${cvGray(e)?'#475467':cvInk(cc)}"><b>${esc(e.n)}</b><span>${cvHm(s)}–${cvHm(en)}${e.who?' · '+esc(e.who):''}</span></button>`}).join('')}${k===t&&nowH>=H0&&nowH<H1?`<i class="cvnow" style="top:${(nowH-H0)*PX}px"></i>`:''}</div>`}).join('');
+    return `<div class="cvcol ${cvD(k).getDay()===0?'sun':''} ${k<t?'past':''}" data-cvwcol="${k}" style="height:${(H1-H0)*PX}px">${pos.map(({e,s,en,c})=>{const cc=cvCol(e);return `<button class="cvtev ${cvGray(e)?'gx':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" style="top:${(s-H0)*PX+1}px;height:${Math.max(18,(en-s)*PX-3)}px;left:calc(${c/nc*100}% + 2px);width:calc(${100/nc}% - 5px);background:${cvGray(e)?'#fff':cc};color:${cvGray(e)?'#525c6e':cvInk(cc)}"><b>${esc(e.n)}</b><span>${cvHm(s)}–${cvHm(en)}${e.who?' · '+esc(e.who):''}</span></button>`}).join('')}${k===t&&nowH>=H0&&nowH<H1?`<i class="cvnow" style="top:${(nowH-H0)*PX}px"></i>`:''}</div>`}).join('');
   return `<div class="cvwv" style="--px:${PX}px"><div class="cvwh" style="grid-template-columns:${gc}"><div></div>${days.map(k=>{const c=cvCap(k);return `<button class="${k===t?'t':''}" data-cvday="${k}"><small>${TDS[cvD(k).getDay()]}</small><b>${cvD(k).getDate()}</b><em class="${c?c.c:''}">${c?c.t:'&nbsp;'}</em></button>`}).join('')}</div>
    <div class="cvwa" style="grid-template-columns:${gc}">${all}</div>
    <div class="cvwb" style="grid-template-columns:${gc}"><div class="cvhrs" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${String(H0+i).padStart(2,'0')}:00</span>`:'').join('')}</div>${cols}</div></div>`}
@@ -2193,7 +2193,7 @@ function cvMobile(){const sel=S.f.qsel,t=today(),mv=S.f.cvmv||'list',ev=cvAll().
   const n=mv==='list'?14:1;let ag='';
   for(let i=0;i<n;i++){const k=isoAdd(sel,i);const L=cvSortT(ev.filter(e=>cvOn(e,k)));if(!L.length&&k!==t&&k!==sel)continue;const c=cvCap(k);
     ag+=`<div class="cvag ${k===t?'t':''}"><div class="cvagd"><small>${TDS[cvD(k).getDay()]}</small><b>${cvD(k).getDate()}</b></div><div class="cvagl">${c?`<span class="cvcap ${c.c}">คิวสำรวจ ${c.t}</span>`:''}
-      ${L.length?L.map(e=>{const c2=cvCol(e);return `<button class="cvagi ${cvGray(e)?'gx':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" style="background:${cvGray(e)?'#fff':c2};color:${cvGray(e)?'#475467':cvInk(c2)}"><b>${esc(e.n)}</b>${e.tm?esc(e.tm)+'–'+cvHm(Math.min(23.9,cvH(e.tm)+(e.dur||1))):e.end?'ทั้งวัน · วันที่ '+(cvDiff(e.d,k)+1)+'/'+(cvDiff(e.d,e.end)+1):'ทั้งวัน'}${e.who?' · '+esc(e.who):''} · ${esc(cvLab(e))}</button>`}).join(''):`<span class="cvnote">ไม่มีนัด${cvCanAp()&&k>=t?' · แตะ “+ สร้าง” เพื่อเพิ่ม':''}</span>`}</div></div>`}
+      ${L.length?L.map(e=>{const c2=cvCol(e);return `<button class="cvagi ${cvGray(e)?'gx':''} ${cvAg(e)}" data-cvev="${esc(e.id)}" style="background:${cvGray(e)?'#fff':c2};color:${cvGray(e)?'#525c6e':cvInk(c2)}"><b>${esc(e.n)}</b>${e.tm?esc(e.tm)+'–'+cvHm(Math.min(23.9,cvH(e.tm)+(e.dur||1))):e.end?'ทั้งวัน · วันที่ '+(cvDiff(e.d,k)+1)+'/'+(cvDiff(e.d,e.end)+1):'ทั้งวัน'}${e.who?' · '+esc(e.who):''} · ${esc(cvLab(e))}</button>`}).join(''):`<span class="cvnote">ไม่มีนัด${cvCanAp()&&k>=t?' · แตะ “+ สร้าง” เพื่อเพิ่ม':''}</span>`}</div></div>`}
   return `<div class="cvmob">${top}<div class="cvags">${ag}</div></div>`}
 /* ---- กล่องลอย (popover) ---- */
 function cvPopEl(){let p=document.getElementById('cvpop');if(!p){p=document.createElement('div');p.id='cvpop';p.className='cvpop';p.setAttribute('role','dialog');document.body.appendChild(p)}return p}
@@ -2221,7 +2221,7 @@ function cvClamp(p){if(cvMob())return;const ph=p.offsetHeight,top=parseFloat(p.s
 function cvClose(){const fl=document.getElementById('cvfl'),wasFl=!!(fl&&fl.classList.contains('show'));cvFlClose();if(wasFl&&CV.qc&&!CV.qc.dock){CV.qc=null;CV.tpo=null;return}if(wasFl&&!CV.qc&&CV.flEv){CV.flEv=0;return}const had=!!CV.qc;CV.qc=null;CV.tpo=null;CV.pr=null;if(cvDockEl()){had?render():cvPnFill();return}const p=document.getElementById('cvpop');if(p)p.className='cvpop'}
 function cvFind(id){return cvAll().find(e=>e.id===id)}
 function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;const fl=cvFlOk()&&(anchor||document.getElementById('cvfl')?.classList.contains('show'));if(!fl){CV.pr=()=>cvEvPop(id,null);CV.pr.k='ev'}else CV.flEv=1;const c=cvCol(e);
-  let h=`<div class="cvph"><span class="cvpill" style="--c:${cvGray(e)?'#475467':c}">● ${esc(cvLab(e))}</span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div><h3>${esc(e.n)}</h3>
+  let h=`<div class="cvph"><span class="cvpill" style="--c:${cvGray(e)?'#525c6e':c}">● ${esc(cvLab(e))}</span><button class="cvx" data-cvclose aria-label="ปิด">✕</button></div><h3>${esc(e.n)}</h3>
   <dl class="cvkv"><dt>วันเวลา</dt><dd>${e.end?fd(e.d)+' – '+fd(e.end)+' · ทั้งวัน':fd(e.d)+' · '+(e.tm?esc(e.tm)+(e.dur?'–'+cvHm(Math.min(23.9,cvH(e.tm)+e.dur)):''):'ทั้งวัน')}</dd>${e.src==='job'&&e.k!=='i'?`<dt>คนสำรวจ</dt><dd>${esc(e.j.surveyor||'—')}</dd><dt>คนไปด้วย</dt><dd>${esc(cvSplit(e.j.surveyHelpers).join(', ')||'—')}${cvCanHelp(e.j)?` <button class="cvlk2" data-cvhelp="${esc(e.j.id)}">แก้</button>`:''}</dd>`:e.k==='g'&&(cvGWho(e).hard.length||cvGWho(e).unk.length)?`<dt>คนไป</dt><dd>${esc(cvGWho(e).hard.join(', '))}${cvGWho(e).unk.length?`${cvGWho(e).hard.length?' · ':''}<span class="cvunkx">ยังไม่รู้จัก: ${esc(cvGWho(e).unk.join(', '))}</span>`:''}</dd>`:e.who?`<dt>${e.k==='i'?'ทีมติดตั้ง':'คนไป'}</dt><dd>${esc(e.who)}</dd>`:''}${e.place?`<dt>สถานที่</dt><dd>${esc(e.place)}</dd>`:''}${e.a&&e.a.tel?`<dt>โทร</dt><dd>${esc(e.a.tel)}</dd>`:''}${e.a&&safeUrl(e.a.map)?`<dt>แผนที่</dt><dd><a href="${esc(safeUrl(e.a.map))}" target="_blank" rel="noopener">เปิด Google Maps</a></dd>`:''}${e.a&&e.a.note?`<dt>หมายเหตุ</dt><dd>${esc(e.a.note)}</dd>`:''}${e.by?`<dt>คนพิมพ์</dt><dd>${esc(e.by)}</dd>`:''}${e.g&&e.g.desc?`<dt>รายละเอียด</dt><dd class="cvdesc">${esc(e.g.desc)}</dd>`:''}</dl>`;
   const on=cvCfg().on;
   if(e.k==='h')h+=`<div class="cvbox g">วันหยุดจากปฏิทิน Google${cvCap(e.d)&&!closedDays()[e.d]&&cvCanTy()?' · ถ้าไม่รับคิวสำรวจวันนี้ กด “ปิดรับคิว” ในหน้าวัน':''}</div>`;
@@ -2230,7 +2230,7 @@ function cvEvPop(id,anchor){const e=cvFind(id);if(!e)return;const fl=cvFlOk()&&(
   else if(e.src==='job')h+=`<div class="cvbox ${on?'ok':'g'}">${on?'อยู่ใน Google ของทีมด้วย · ':''}เปลี่ยนวันได้ที่หน้างาน</div><div class="cvmf"><button class="btn sm pri" data-osel="${esc(e.j.id)}" data-cvgo>เปิดหน้างาน</button></div>`;
   else{const sj=e.a.siteId&&mainJob(e.a.siteId);if(sj)h+=`<div class="cvbox ok">ไซต์ลูกค้า <b>${esc(sj.title||cOf(sj).name||'')}</b>${cmOpen(e.a.siteId).length?` · <span class="cvunkx">แจ้งซ่อมค้าง ${cmOpen(e.a.siteId).length}</span>`:''}</div><div class="cvmf"><button class="btn sm" data-osel="${esc(sj.id)}" data-cvgo>เปิดหน้างาน</button></div>`;
   h+=`<div class="cvbox ${on&&e.a.gs!==false?'ok':'g'}">${on&&e.a.gs!==false?'อยู่ใน Google ของทีมด้วย · ':''}${cvCanAp()?'ลากไปวางวันอื่นได้':''}</div>${cvCanAp()?`<div class="cvmf"><button class="btn sm" data-cvdel="${esc(e.a.id)}">ยกเลิกคิว</button><button class="btn sm pri" data-cvedit="${esc(e.a.id)}">แก้ไข</button></div>`:''}`}
-  cvOpen(fl?`<div class="cvevw fl" style="--c:${cvGray(e)?'#475467':c}">${h}</div>`:cvDockEl()?`<div class="cvevw" style="--c:${cvGray(e)?'#475467':c}">${h}</div>`:h,anchor,fl?'float gev':'')}
+  cvOpen(fl?`<div class="cvevw fl" style="--c:${cvGray(e)?'#525c6e':c}">${h}</div>`:cvDockEl()?`<div class="cvevw" style="--c:${cvGray(e)?'#525c6e':c}">${h}</div>`:h,anchor,fl?'float gev':'')}
 function cvDayPop(k,anchor){const L=cvSortT(cvAll().filter(e=>cvShown(e)&&cvOn(e,k)));const c=cvCap(k),cl=closedDays()[k],adm=cvCanTy();const t=today();
   const di=k>=t&&cvD(k).getDay()!==0&&!cl?dayInfo(k):null;
   const dk=!!cvDockEl(),dd=cvD(k);
@@ -2493,7 +2493,7 @@ function viewSettings(){
   
   ${(S.me.role?isSys():adm)?`<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px">นำเข้าตารางงาน</h2>
     <p class="sub" style="margin:0">ไฟล์ตารางงาน (.xlsx) · นำเข้าซ้ำได้ ข้อมูลเดิมจะอัปเดตตามไฟล์</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="filein" for="xfile">${svg('file','#16171a',2)}<span id="xfname">เลือกไฟล์ .xlsx</span><input type="file" id="xfile" accept=".xlsx"></label><button class="btn pri" id="ximport">นำเข้า</button></div><div id="xprog">${S.xprog||''}</div></section>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="filein" for="xfile">${svg('file','#16171d',2)}<span id="xfname">เลือกไฟล์ .xlsx</span><input type="file" id="xfile" accept=".xlsx"></label><button class="btn pri" id="ximport">นำเข้า</button></div><div id="xprog">${S.xprog||''}</div></section>`:''}
 `;
 }
 
@@ -2527,7 +2527,7 @@ function slNew(id){const s=slSeen()[id]||0;return slMsgs(id).filter(m=>m.by!==S.
 function sideSales(r){
   const lg=document.querySelector('.side .logo img');const on=k=>k==='today'?(r==='today'||r.startsWith('job-')):r===k;
   const A=(k,h,ic,t)=>`<a href="${h}" class="snv ${on(k)?'on':''}" title="${t}" ${on(k)?'aria-current="page"':''}>${svg(ic,'currentColor',2)}<span>${t}</span></a>`;
-  $('#nav1').innerHTML=`<a class="sbr" href="#today" aria-label="CLEANLINE งานของฉัน">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><em class="sbm" aria-hidden="true">CL</em></a>
+  $('#nav1').innerHTML=`<a class="sbr" href="#today">${lg?`<img src="${lg.src}" alt="CLEANLINE">`:'<b>CLEANLINE</b>'}<small>Management</small><span class="vh"> งานของฉัน</span><em class="sbm" aria-hidden="true">CL</em></a>
     ${A('today','#today','list','งานของฉัน')}${A('new','#new','plus','แจ้งขอคิวสำรวจ')}
     <div class="sgp"><div class="sgt">บัญชี</div>${A('settings','#settings','gear','ตั้งค่า')}</div>`;
   $('#nav2').innerHTML='';
@@ -3191,11 +3191,11 @@ function build(){
  const sl=typeof isSales==='function'&&isSales(),_n=document.getElementById('mnav');
  if(_n&&_n.classList.contains('sl')!==sl)_n.remove();   // สร้างก่อนรู้บทบาท (ก่อนเข้าสู่ระบบเสร็จ) → สร้างใหม่ให้ตรงบทบาท
  if(!document.getElementById('mnav')){
-  document.body.insertAdjacentHTML('beforeend',sl?`<nav id="mnav" class="sl" aria-label="เมนูหลัก"><button type="button" data-mh="today">${IC.list}งานของฉัน</button><button type="button" class="fab" data-mh="new" aria-label="แจ้งขอคิวสำรวจ"><i>${IC.plus}</i>ขอคิว</button><button type="button" data-mh="settings">${IC.gear}ตั้งค่า</button></nav>`
-   :`<nav id="mnav" aria-label="เมนูหลัก"><button type="button" data-mh="today">${IC.home}ภาพรวม</button><button type="button" data-mh="queue">${IC.cal}ปฏิทิน</button><button type="button" class="fab" data-mh="new" aria-label="จองคิวสำรวจ"><i>${IC.plus}</i>จองคิว</button><button type="button" data-mh="jobs">${IC.list}งาน</button><button type="button" data-mmore aria-haspopup="dialog">${IC.more}อื่นๆ</button></nav>`);
+  document.body.insertAdjacentHTML('beforeend',sl?`<nav id="mnav" class="sl" aria-label="เมนูหลัก"><button type="button" data-mh="today">${IC.list}งานของฉัน</button><button type="button" class="fab" data-mh="new"><i>${IC.plus}</i>ขอคิว<span class="vh">สำรวจ</span></button><button type="button" data-mh="settings">${IC.gear}ตั้งค่า</button></nav>`
+   :`<nav id="mnav" aria-label="เมนูหลัก"><button type="button" data-mh="today">${IC.home}ภาพรวม</button><button type="button" data-mh="queue">${IC.cal}ปฏิทิน</button><button type="button" class="fab" data-mh="new"><i>${IC.plus}</i>จองคิว<span class="vh">สำรวจ</span></button><button type="button" data-mh="jobs">${IC.list}งาน</button><button type="button" data-mmore aria-haspopup="dialog">${IC.more}อื่นๆ</button></nav>`);
   document.getElementById('mnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mh){location.hash=b.dataset.mh;return}if('mmore' in b.dataset)openMore()});
  }
- const tb=document.querySelector('.tb.pmbar');if(tb&&!tb.querySelector('.mbr'))tb.insertAdjacentHTML('afterbegin','<a class="mbr" href="#today" aria-label="CLEANLINE Management · หน้าภาพรวม"><em>CL</em>Management</a>');
+ const tb=document.querySelector('.tb.pmbar');if(tb&&!tb.querySelector('.mbr'))tb.insertAdjacentHTML('afterbegin','<a class="mbr" href="#today"><em aria-hidden="true">CL</em>Management<span class="vh"> หน้าภาพรวม</span></a>');
  sync();
 }
 function sync(){const h=hashOf(),n=document.getElementById('mnav');if(!n)return;const sl=n.classList.contains('sl');const main=h==='job'?(sl?'today':'jobs'):h;
