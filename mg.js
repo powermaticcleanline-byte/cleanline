@@ -1434,17 +1434,34 @@ function viewForms(){
 function openForm(id){const x=id?S.forms[id]:null;formModal('fmF',x?'แก้ไขแบบฟอร์ม':'เพิ่มแบบฟอร์ม',FMF,x?{...x}:{cat:S.f.fmc||''},'บันทึก',x?`<button type="button" class="btn sm ghost kbdel svdel" data-fmdel="${esc(id)}">${svg('trash','currentColor',2)}ลบแบบฟอร์มนี้</button>`:'');$('#fmF').dataset.id=id||''}
 async function saveForm(){const f=$('#fmF');const v=readF('fmF');if(!v.name){$('#fmFE').textContent='ใส่ชื่อเอกสารก่อน';$('#fmF-name').focus();return}
   const id=f.dataset.id||('fm'+Date.now().toString(36));try{await w('forms/'+id,{...v,updatedAt:Date.now()},f.dataset.id?'update':'set');closeModal();toast('บันทึกแล้ว')}catch(e){}}
-/* ===== สมาร์ทมิเตอร์ (เครื่องวัดพฤติกรรมไฟ) : มี 3 เครื่อง ===== */
-const METERS=['A','B','C'];
+/* ===== สมาร์ทมิเตอร์ (เครื่องวัดพฤติกรรมไฟ) =====
+ * 11 ธ.ค. 69: รายชื่อเครื่องมาจาก Console › สมาร์ทมิเตอร์ (config/meters.devices) · ยังไม่ตั้ง = A B C เหมือนเดิม
+ * สถานะเครื่องจาก Momo (op momoStatus · ตัวกลางแคช 15 นาที) · ข้อมูลที่เก็บแล้วอยู่ใน meters/<id>.momo (ตัวกลางเก็บทุกคืน 01:00) */
+const METERS_DEF=['A','B','C'];
+function mtList(){const c=S.config&&S.config.meters;const L=Array.isArray(c&&c.devices)?c.devices.map(d=>String(d&&d.id||'')).filter(Boolean):[];return L.length?L:METERS_DEF}
+function mtHasMac(d){const c=S.config&&S.config.meters;return !!(c&&Array.isArray(c.devices)&&c.devices.some(x=>x&&String(x.id)===d&&x.mac))}
+const MO={st:null,at:0,busy:0};
+function moStLoad(force){if(MO.busy||(!force&&MO.at&&Date.now()-MO.at<5*6e4))return;if(!mtList().some(mtHasMac))return;MO.busy=1;
+  S.db.call('momoStatus',{}).then(r=>{MO.st=r;MO.at=Date.now()},()=>{MO.at=Date.now()}).finally(()=>{MO.busy=0;if(route()==='meter')render()})}
+function moAge(at){const m=Math.max(0,Math.round((Date.now()-at)/6e4));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน'}
+function moLine(d,inUse){const r=MO.st&&!MO.st.off&&MO.st.dev?MO.st.dev[d]:null;if(!r||r.nomac)return '';
+  if(r.err)return `<p class="mtm">Momo: ${esc(r.err)}</p>`;if(r.none)return `<p class="mtm bad">Momo: ไม่พบข้อมูลของเครื่องนี้</p>`;
+  const age=Date.now()-(r.at||0),on=age<30*6e4;
+  return on?`<p class="mtm ok"><i></i>ส่งข้อมูลอยู่ · ${moAge(r.at)}ที่แล้ว${r.p!=null?' · ใช้ไฟ '+esc(r.p)+' kW':''}</p>`
+    :`<p class="mtm ${inUse?'bad':''}"><i></i>${inUse?'ไม่ส่งข้อมูลมา ':'ไม่ได้ส่งข้อมูล · ล่าสุด '}${moAge(r.at)}${inUse?' · เช็กไฟเลี้ยงและ Wi-Fi':'ที่แล้ว'}</p>`}
+function moData(b){const m=b.momo;if(!m){if(b.status==='returned'&&mtHasMac(b.device))return '<small class="mtd">รอเก็บข้อมูลคืนนี้</small>';return ''}
+  if(m.fileId)return `<small class="mtd ${m.pct<90?'bad':'ok'}">ข้อมูล ${m.pct}% ของช่วงที่ติดตั้ง</small>`;
+  if(m.empty)return '<small class="mtd bad">ไม่มีข้อมูลในช่วงนี้</small>';
+  if(m.err)return `<small class="mtd bad" title="${esc(m.err)}">เก็บข้อมูลไม่สำเร็จ</small>`;return ''}
 const mtEnd=b=>b.status==='returned'&&b.returnedAt?b.returnedAt:(b.status==='out'&&b.to<today()?today():b.to);
 function mtActive(){return Object.values(S.meters||{}).filter(b=>b.status!=='cancel')}
 function meterFree(dev,from,to,except){return !mtActive().some(b=>b.id!==except&&b.device===dev&&b.from<=to&&mtEnd(b)>=from)}
-function freeMeters(from,to,except){return from&&to?METERS.filter(d=>meterFree(d,from,to,except)):[]}
+function freeMeters(from,to,except){return from&&to?mtList().filter(d=>meterFree(d,from,to,except)):[]}
 function mtBox(f){return f.meter?`<div class="fgrid"><label class="fld" for="n-mdays">ติดตั้งไว้กี่วัน<input id="n-mdays" type="number" min="1" max="60" value="${esc(f.mdays||7)}"></label><div class="fld mpkf"><span>เครื่องที่ว่าง</span>${meterPick(f.date,f.mdays||7)}</div></div>`:''}
 function meterPick(from,days){if(!from)return '<span class="sub">เลือกวันสำรวจก่อน</span>';const to=isoAdd(from,(days||7)-1);const L=freeMeters(from,to);
-  return `<div class="mpk">${METERS.map(d=>`<span class="mpd ${L.includes(d)?'ok':'no'}">เครื่อง ${d}</span>`).join('')}</div><span class="sub">${fd(from)} – ${fd(to)} · ${L.length?'ระบบจะจองเครื่อง '+L[0]+' ให้':'ไม่มีเครื่องว่าง จะบันทึกเป็นคำขอรอจัดเครื่อง'}</span>`}
+  return `<div class="mpk">${mtList().map(d=>`<span class="mpd ${L.includes(d)?'ok':'no'}">เครื่อง ${d}</span>`).join('')}</div><span class="sub">${fd(from)} – ${fd(to)} · ${L.length?'ระบบจะจองเครื่อง '+L[0]+' ให้':'ไม่มีเครื่องว่าง จะบันทึกเป็นคำขอรอจัดเครื่อง'}</span>`}
 const MTF=()=>[['title','ลูกค้า / ไซต์','text',{req:1,full:1,ph:'เช่น บ้านคุณสมชาย บางนา'}],['phone','เบอร์ติดต่อ','tel'],['team','ทีมขาย','sel',TEAMS],
-  ['from','วันติดตั้งเครื่อง','date',{req:1}],['to','วันเก็บเครื่อง','date',{req:1}],['device','เครื่อง','sel',METERS.map(d=>'เครื่อง '+d)],['borrower','ผู้ยืม *','text',{ph:'ชื่อคนที่มารับเครื่องไป'}],['note','หมายเหตุ','area',{full:1}]];
+  ['from','วันติดตั้งเครื่อง','date',{req:1}],['to','วันเก็บเครื่อง','date',{req:1}],['device','เครื่อง','sel',mtList().map(d=>'เครื่อง '+d)],['borrower','ผู้ยืม *','text',{ph:'ชื่อคนที่มารับเครื่องไป'}],['note','หมายเหตุ','area',{full:1}]];
 function openMeter(id){const b=id?S.meters[id]:null;
   formModal('mtF',b?'แก้ไขการจองสมาร์ทมิเตอร์':'จองสมาร์ทมิเตอร์',MTF(),b?{...b,device:b.device?'เครื่อง '+b.device:''}:{from:today(),to:isoAdd(today(),6)},'บันทึก',
     `<p class="sub" style="margin:8px 0 0">ไม่เลือกเครื่อง ระบบจะเลือกเครื่องที่ว่างให้ ${b?`<button type="button" class="btn sm ghost kbdel svdel" data-mtcancel="${esc(id)}">${svg('trash','currentColor',2)}ยกเลิกการจองนี้</button>`:''}</p>`);$('#mtF').dataset.id=id||''}
@@ -1457,32 +1474,33 @@ async function saveMeter(){const f=$('#mtF');const v=readF('mtF');const id=f.dat
   try{await w('meters/'+(id||S.db.collection('meters').doc().id),{...(old||{source:'direct',status:'booked',createdAt:Date.now()}),...v,device:dev,updatedAt:Date.now()},'set');closeModal();toast(`จองเครื่อง ${dev} แล้ว`)}catch(e){}}
 function viewMeter(){
   if(!S.loaded.meters)return '<div class="card empty">กำลังโหลด…</div>';
+  moStLoad();
   const t=today();const all=mtActive();const nm=b=>b.jobId&&S.jobs[b.jobId]?(S.jobs[b.jobId].title||b.title):b.title;
   const now=d=>all.find(b=>b.device===d&&b.status!=='returned'&&b.from<=t&&b.to>=t)||all.find(b=>b.device===d&&b.status==='out');
   const next=d=>all.filter(b=>b.device===d&&b.status==='booked'&&b.from>t).sort((a,b)=>a.from.localeCompare(b.from))[0];
   const card=d=>{const c=now(d),n=next(d);const over=c&&c.to<t&&c.status!=='returned';
     return `<div class="mtc ${c?'busy':'free'}"><div class="mth"><span class="mti">${svg('bolt','currentColor',2)}</span><b>เครื่อง ${d}</b><span class="mts">${c?(over?'เลยวันเก็บ':'กำลังใช้งาน'):'ว่าง'}</span></div>
       ${c?`<p class="mtw">${esc(nm(c))}</p><p class="sub">${c.borrower?'ผู้ยืม '+esc(c.borrower)+' · ':''}${fd(c.from)} – ${fd(c.to)}${over?` · <em class="crit">เลยมา ${-dLeft(c.to)} วัน</em>`:` · เก็บอีก ${dLeft(c.to)} วัน`}</p>`:'<p class="mtw">พร้อมใช้</p><p class="sub">ไม่มีเครื่องติดตั้งอยู่</p>'}
-      <div class="mtn">${n?`ถัดไป ${fd(n.from)} · ${esc(nm(n))}`:'ยังไม่มีจองถัดไป'}</div></div>`};
+      ${moLine(d,!!c&&c.status==='out')}<div class="mtn">${n?`ถัดไป ${fd(n.from)} · ${esc(nm(n))}`:'ยังไม่มีจองถัดไป'}</div></div>`};
   const ws=new Date(t+'T00:00:00');ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const D=42;const k0=isoAdd(t,-((new Date(t+'T00:00:00').getDay()+6)%7));const k1=isoAdd(k0,D-1);
   const pos=k=>Math.max(0,Math.min(D,dLeft(k)-dLeft(k0)));
   const days=[...Array(D)].map((_,i)=>isoAdd(k0,i));
   const tl=`<div class="mtl" tabindex="0" role="region" aria-label="ไทม์ไลน์การจองสมาร์ทมิเตอร์"><div class="mtlh"><span></span><div class="mtlg">${days.map(k=>{const d=new Date(k+'T00:00:00');return `<span class="${k===t?'t':''} ${d.getDay()===0?'sun':''} ${d.getDate()===1||k===k0?'m':''}">${d.getDate()===1||k===k0?`<small>${TM[d.getMonth()]}</small>`:''}${d.getDate()}</span>`}).join('')}</div></div>
-    ${METERS.map(d=>`<div class="mtlr"><b>เครื่อง ${d}</b><div class="mtlg bar">${days.map(k=>`<i class="${k===t?'t':''}"></i>`).join('')}
+    ${mtList().map(d=>`<div class="mtlr"><b>เครื่อง ${d}</b><div class="mtlg bar">${days.map(k=>`<i class="${k===t?'t':''}"></i>`).join('')}
       ${all.filter(b=>b.device===d&&b.from<=k1&&mtEnd(b)>=k0).map(b=>{const a=pos(b.from),e=pos(mtEnd(b))+1;return `<button class="mtb ${b.status}" style="left:calc(${a}/${D}*100%);width:calc(${e-a}/${D}*100% - 4px)" data-mtedit="${esc(b.id)}" title="${esc(nm(b))} · ${fd(b.from)} – ${fd(b.to)}">${esc(nm(b))}</button>`}).join('')}</div></div>`).join('')}</div>`;
   const wait=all.filter(b=>!b.device);
   const list=all.filter(b=>b.status!=='returned'||mtEnd(b)>=isoAdd(t,-14)).sort((a,b)=>a.from.localeCompare(b.from));
   const st=b=>!b.device?['o','รอจัดเครื่อง']:b.status==='returned'?['gy','คืนแล้ว']:b.status==='out'?(b.to<t?['rd','เลยวันเก็บ']:['b','ติดตั้งอยู่']):b.from<=t?['o','ถึงวันติดตั้ง']:['ok','จองแล้ว'];
   const ib=(ic,lab,attr,off)=>`<button type="button" class="ib" ${off?'disabled':attr} aria-label="${lab}" title="${off||lab}">${svg(ic,'currentColor',2)}</button>`;
-  return pageHead('สมาร์ทมิเตอร์','เครื่องวัดพฤติกรรมไฟ 3 เครื่อง',`<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
-  <div class="mtcs">${METERS.map(card).join('')}</div>
+  return pageHead('สมาร์ทมิเตอร์',`เครื่องวัดพฤติกรรมไฟ ${mtList().length} เครื่อง`,`<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
+  <div class="mtcs">${mtList().map(card).join('')}</div>
   ${wait.length?`<section class="card sal"><div class="phd"><div class="ptl">${svg('bell','currentColor',2)}คำขอรอจัดเครื่อง<span class="tdn">${wait.length}</span></div><span class="sub">ช่วงที่ขอไม่มีเครื่องว่าง กดแก้ไขเพื่อเลื่อนวันหรือเลือกเครื่อง</span></div></section>`:''}
   <section class="card"><div class="phd"><div class="ptl">${svg('cal','currentColor',2)}ตารางการใช้เครื่อง 6 สัปดาห์</div><div class="mlg"><span><i class="booked"></i>จองแล้ว</span><span><i class="out"></i>ติดตั้งอยู่</span><span><i class="returned"></i>คืนแล้ว</span></div></div>${tl}</section>
   <section class="card tq" style="margin-top:16px"><div class="phd"><div class="ptl">${svg('list','currentColor',2)}รายการจอง</div><span class="sub">${list.length} รายการ</span></div>
     ${list.length?`<div class="jtw"><table class="jt jt2 jt2m"><thead><tr><th class="c-dv">เครื่อง</th><th class="c-site">ลูกค้า / ไซต์</th><th class="c-dt2">ช่วงวัน</th><th class="c-src">ที่มา</th><th class="c-st">สถานะ</th><th class="c-act">จัดการ</th></tr></thead><tbody>
     ${list.map(b=>{const s2=st(b);return `<tr data-mtedit="${esc(b.id)}" tabindex="0" aria-label="แก้ไขการจอง ${esc(nm(b))}"><td class="c-dv"><b class="mdv">${b.device||'—'}</b></td><td class="c-site"><b title="${esc(nm(b))}">${esc(nm(b))}</b>${b.borrower?`<small class="mtbw">ผู้ยืม ${esc(b.borrower)}</small>`:''}</td>
-      <td class="m">${fd(b.from)} – ${fd(b.to)}</td><td class="m">${b.source==='job'?'ใบแจ้งงานสำรวจ':'ขอเฉพาะเครื่อง'}${b.team?' · '+esc(b.team):''}</td><td class="c-st"><span class="pill ${s2[0]}">${s2[1]}</span></td>
-      <td class="c-act"><div class="ibs">${mnu([mi(`data-mtedit="${esc(b.id)}"`,'pen','แก้ไข'),b.status==='booked'&&b.device?mi(`data-mtout="${esc(b.id)}"`,'bolt','ติดตั้งเครื่องแล้ว'):'',b.status==='out'?mi(`data-mtret="${esc(b.id)}"`,'check','รับเครื่องคืน'):'',b.jobId?mi(`data-osel="${esc(b.jobId)}"`,'eye','ดูงาน'):''],'','ib')}</div></td></tr>`}).join('')}
+      <td class="m">${fd(b.from)} – ${fd(b.to)}</td><td class="m">${b.source==='job'?'ใบแจ้งงานสำรวจ':'ขอเฉพาะเครื่อง'}${b.team?' · '+esc(b.team):''}</td><td class="c-st"><span class="pill ${s2[0]}">${s2[1]}</span>${moData(b)}</td>
+      <td class="c-act"><div class="ibs">${mnu([mi(`data-mtedit="${esc(b.id)}"`,'pen','แก้ไข'),b.status==='booked'&&b.device?mi(`data-mtout="${esc(b.id)}"`,'bolt','ติดตั้งเครื่องแล้ว'):'',b.status==='out'?mi(`data-mtret="${esc(b.id)}"`,'check','รับเครื่องคืน'):'',b.momo&&b.momo.url?mi(`data-mtfile="${esc(b.id)}"`,'doc','เปิดไฟล์ข้อมูลมิเตอร์'):'',(b.status==='out'||b.status==='returned')&&mtHasMac(b.device)&&!(S.me&&S.me.role==='sales')?mi(`data-mtsave="${esc(b.id)}"`,'bolt',b.momo&&b.momo.fileId?'ดึงข้อมูลใหม่':'เก็บข้อมูลตอนนี้'):'',b.jobId?mi(`data-osel="${esc(b.jobId)}"`,'eye','ดูงาน'):''],'','ib')}</div></td></tr>`}).join('')}
     </tbody></table></div>`:`<div class="empty">${emp('bolt','ยังไม่มีการจอง','กด "จองเครื่อง" เพื่อเริ่ม')}</div>`}</section>`;
 }
 function viewKb(){
@@ -2709,7 +2727,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.a
   const g=document.querySelector(`[data-asggo="${CSS.escape(id)}"]`);if(g&&S.jobs[id])g.disabled=!(asgState(S.jobs[id]).sup&&t.value.trim());
   const ms=g&&g.closest('.act').querySelector('.asgmiss');if(ms&&S.jobs[id]){const q=asgState(S.jobs[id]),L=[!q.sup&&'ผู้คุมงาน',!t.value.trim()&&'ผู้รับเหมา'].filter(Boolean);ms.hidden=!L.length;ms.textContent='ยังขาด: '+L.join(', ')}}});
 /* ===== รอบ 4b: บันทึกสมาร์ทมิเตอร์ที่ติดตั้งอยู่แล้ว (เริ่มก่อนวันนี้ได้ · การจองอัตโนมัติที่ชนจะย้ายไปเครื่องอื่น) ===== */
-const MTNF=()=>[['device','เครื่องที่ติดตั้งอยู่','sel',METERS.map(d=>'เครื่อง '+d),{req:1}],['title','ลูกค้า / ไซต์','text',{req:1,ph:'เช่น บ้านคุณสมชาย บางนา'}],['borrower','ผู้ยืม','text',{ph:'คนที่เอาเครื่องไป'}],['phone','เบอร์ติดต่อ','tel'],
+const MTNF=()=>[['device','เครื่องที่ติดตั้งอยู่','sel',mtList().map(d=>'เครื่อง '+d),{req:1}],['title','ลูกค้า / ไซต์','text',{req:1,ph:'เช่น บ้านคุณสมชาย บางนา'}],['borrower','ผู้ยืม','text',{ph:'คนที่เอาเครื่องไป'}],['phone','เบอร์ติดต่อ','tel'],
   ['from','ติดตั้งไปเมื่อ','date',{req:1}],['to','จะเก็บเครื่องวันที่','date',{req:1}],['note','หมายเหตุ','area',{full:1}]];
 function openMeterNow(){formModal('mtN','บันทึกเครื่องที่ใช้อยู่ตอนนี้',MTNF(),{from:today(),to:isoAdd(today(),6)},'บันทึก',`<p class="sub" style="margin:8px 0 0">สำหรับเครื่องที่ติดตั้งไปก่อนเริ่มใช้ระบบ · ถ้าเครื่องนี้มีคิวจองอัตโนมัติชนอยู่ ระบบจะย้ายคิวนั้นไปเครื่องที่ว่าง</p>`)}
 async function saveMeterNow(){const v=readF('mtN');const E=$('#mtNE');const dev=(v.device||'').replace('เครื่อง ','');
@@ -2718,7 +2736,7 @@ async function saveMeterNow(){const v=readF('mtN');const E=$('#mtNE');const dev=
   const end=v.to<today()?today():v.to;const hit=mtActive().filter(b=>b.device===dev&&b.from<=end&&mtEnd(b)>=v.from);
   const hard=hit.filter(b=>b.status!=='booked');if(hard.length){const b=hard[0];return E.textContent=`เครื่อง ${dev} มีบันทึกว่าใช้อยู่แล้ว: ${b.title||''} (${fd(b.from)} – ${fd(b.to)}) · ถ้าเครื่องคืนแล้ว กด "รับเครื่องคืน" ก่อน`}
   const busy=d=>mtActive().some(b=>b.device===d&&!hit.includes(b)&&b.from<=end&&mtEnd(b)>=v.from);
-  const moves=hit.map(b=>{const to=METERS.find(d=>d!==dev&&!busy(d)&&!mtActive().some(x=>x.id!==b.id&&x.device===d&&x.from<=mtEnd(b)&&mtEnd(x)>=b.from));return {b,to:to||''}});
+  const moves=hit.map(b=>{const to=mtList().find(d=>d!==dev&&!busy(d)&&!mtActive().some(x=>x.id!==b.id&&x.device===d&&x.from<=mtEnd(b)&&mtEnd(x)>=b.from));return {b,to:to||''}});
   if(moves.length&&!await confirmBox('ย้ายคิวที่ชนกัน?',moves.map(m=>`${m.b.title||'คิว'} (${fd(m.b.from)}) → ${m.to?'เครื่อง '+m.to:'รอจัดเครื่อง'}`).join(' · '),'ย้ายและบันทึก','pri'))return;
   const now=Date.now();const id=S.db.collection('meters').doc().id;
   try{await wMany([...moves.map(m=>['meters/'+m.b.id,{device:m.to,updatedAt:now},'update']),['meters/'+id,{source:'direct',status:'out',outAt:v.from,createdAt:now,updatedAt:now,...v,device:dev},'set']]);
@@ -2775,6 +2793,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mtnew){openMeter();return}
   if(t.dataset.mtedit){openMeter(t.dataset.mtedit);return}
   if(t.dataset.mtout){await w('meters/'+t.dataset.mtout,{status:'out',outAt:today()}).then(()=>toast('บันทึกว่าติดตั้งเครื่องแล้ว'),()=>{});return}
+  if(t.dataset.mtfile){const b=S.meters[t.dataset.mtfile];if(b&&b.momo&&b.momo.url)window.open(b.momo.url,'_blank','noopener');return}
+  if(t.dataset.mtsave){const id=t.dataset.mtsave;toast('กำลังดึงข้อมูลจาก Momo… อาจใช้เวลาครึ่งนาที');try{const r=await S.db.call('momoSave',{id});const m=r.momo||{};toast(m.fileId?`เก็บแล้ว ${Number(m.rows||0).toLocaleString("th-TH")} แถว · ${m.pct}% ของช่วงที่ติดตั้ง`:'ไม่มีข้อมูลในช่วงนี้')}catch(e){toast(e.message||'ดึงข้อมูลไม่สำเร็จ')}return}
   if(t.dataset.mtret){await w('meters/'+t.dataset.mtret,{status:'returned',returnedAt:today()}).then(()=>toast('รับเครื่องคืนแล้ว'),()=>{});return}
   if(t.dataset.sbtog){S.cvAutoMin=0;if(route()==='queue'){CV.maxl=0;setTimeout(render,0)}const m=!document.body.classList.contains('sbmin');document.body.classList.toggle('sbmin',m);try{localStorage.setItem('cl.sbmin',m?'1':'0')}catch(x){}t.setAttribute('aria-expanded',String(!m));t.title=m?'ขยายเมนู':'ย่อเมนู';return}if(t.dataset.mtcancel){const id=t.dataset.mtcancel;closeModal();const ps=(S.meters[id]||{}).status||null;await w('meters/'+id,{status:'cancel'}).then(()=>undoable('ยกเลิกการจองแล้ว เครื่องว่างในช่วงวันนั้น',()=>w('meters/'+id,{status:ps}),'คืนการจองแล้ว'),()=>{});return}
   if(t.dataset.jdel){const id=t.dataset.jdel;closeModal();try{await toTrash('jobs',id)}catch(e){return}S.sel=null;document.body.classList.remove('dlock');if(route()==='job-'+id)location.hash='jobs';else render();return}

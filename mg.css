@@ -2626,3 +2626,10 @@ main#app:focus{outline:none}
 /* polish 10 ธ.ค.: เมนูย่อ (ไอคอนอย่างเดียว) ยังให้โปรแกรมอ่านจอได้ยินชื่อเมนู ไม่ใช่แค่ตัวเลข */
 body.sbmin .side .snv span{display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 @media (max-width:1100px){.side .snv span,.snv span{display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}}
+/* 11 ธ.ค. สมาร์ทมิเตอร์: สถานะจาก Momo ในการ์ดเครื่อง + ข้อมูลที่เก็บแล้วในรายการจอง */
+.mtm{margin:6px 0 0;font-size:14px;line-height:1.4;display:flex;align-items:center;gap:6px;color:var(--cl-muted)}
+.mtm i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.mtm.ok{color:var(--cl-ok-text)}.mtm.bad{color:var(--cl-bad);font-weight:600}
+.mtc.busy .mtm{color:#c9ced6}.mtc.busy .mtm.ok{color:#8fe3a8}.mtc.busy .mtm.bad{color:#ffa396}
+.mtd{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--cl-muted);white-space:normal}
+.mtd.ok{color:var(--cl-ok-text)}.mtd.bad{color:var(--cl-bad)}

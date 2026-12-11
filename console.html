@@ -72,7 +72,7 @@ tbody tr:hover td{background:rgba(255,255,255,.03)}
 .who{display:flex;align-items:center;gap:10px}
 .who img,.av{width:34px;height:34px;border-radius:50%;background:var(--accS);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:600;color:#dcf6ab}
 .who small{display:block;color:var(--m2);font-size:14px}
-select,input[type=text],input[type=search],input[type=tel],input[type=number],input[type=date],textarea{font:inherit;font-size:15px;border:1px solid var(--b);border-radius:12px;padding:8px 11px;background:rgba(4,18,26,.38);color:var(--t);min-width:0}
+select,input[type=text],input[type=password],input[type=search],input[type=tel],input[type=number],input[type=date],textarea{font:inherit;font-size:15px;border:1px solid var(--b);border-radius:12px;padding:8px 11px;background:rgba(4,18,26,.38);color:var(--t);min-width:0}
 select option{color:#0a1a24;background:#fff}
 input[type=date]{color-scheme:dark}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--leaf);cursor:pointer}
@@ -602,9 +602,9 @@ const QUEUE = [['regular','ประจำ'],['approval','ต้องขออ�
 const COLN = {jobs:'งาน',customers:'ลูกค้า',sites:'ไซต์',products:'สินค้า',members:'ผู้ใช้',services:'งานบริการ',messages:'ข้อความ',photos:'รูป',meters:'มิเตอร์',config:'ตั้งค่า',jobnos:'เลขใบงาน',forms:'แบบฟอร์ม',articles:'บทความ'};
 const FN = {name:'ชื่อ',phone:'เบอร์',role:'บทบาท',team:'ทีม',status:'สถานะ',title:'ชื่องาน',stage:'ขั้นงาน',history:'ประวัติ',surveyTeam:'ทีมสำรวจ',surveyor:'ผู้สำรวจ',supervisor:'ผู้คุมงาน',installTeam:'ทีมติดตั้ง',jobNo:'เลขใบงาน',queueDate:'วันนัด',queueTime:'เวลานัด',installDate:'วันติดตั้ง',sv:'ขั้นย่อยสำรวจ',request:'ความต้องการลูกค้า',proposals:'ที่เสนอ',equipment:'อุปกรณ์ที่ติด',checkins:'เช็กอิน',file:'ไฟล์',text:'ข้อความ',kind:'ประเภท',folderId:'โฟลเดอร์',folderUrl:'โฟลเดอร์'};
 const ACT = {new:'เพิ่ม',edit:'แก้ไข',del:'ลบ',login:'เข้าสู่ระบบ',import:'บันทึกรวด'};
-const TABS = [['home','ภาพรวม'],['users','ผู้ใช้และสิทธิ์'],['staff','รวมรายชื่อพนักงาน'],['docs','แบบฟอร์มเอกสาร'],['cat','แคตตาล็อกสินค้า'],['price','ราคาวิเคราะห์โหลด'],['gdup','จับคู่นัด Google'],['kpi','KPI · ISO 9001'],['logs','บันทึกการใช้งาน'],['backup','สำรอง / กู้ข้อมูล'],['system','ระบบ']];
+const TABS = [['home','ภาพรวม'],['users','ผู้ใช้และสิทธิ์'],['staff','รวมรายชื่อพนักงาน'],['docs','แบบฟอร์มเอกสาร'],['cat','แคตตาล็อกสินค้า'],['meter','สมาร์ทมิเตอร์'],['price','ราคาวิเคราะห์โหลด'],['gdup','จับคู่นัด Google'],['kpi','KPI · ISO 9001'],['logs','บันทึกการใช้งาน'],['backup','สำรอง / กู้ข้อมูล'],['system','ระบบ']];
 const TGRP = {users:'คนในระบบ',docs:'ข้อมูล',kpi:'คุณภาพ',logs:'ระบบ'};
-const TIC = {kpi:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',eq:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',staff:'<circle cx="12" cy="7" r="3"/><path d="M6 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M4.5 11.5a2.3 2.3 0 1 1 1-4.4M19.5 11.5a2.3 2.3 0 1 0-1-4.4"/>',gdup:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',cat:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',price:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',logs:'<path d="M4 6h16M4 12h16M4 18h10"/>',backup:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',system:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+const TIC = {meter:'<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M8 5.5 7 3M16 5.5 17 3"/>',kpi:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',eq:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',staff:'<circle cx="12" cy="7" r="3"/><path d="M6 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M4.5 11.5a2.3 2.3 0 1 1 1-4.4M19.5 11.5a2.3 2.3 0 1 0-1-4.4"/>',gdup:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',cat:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',price:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',logs:'<path d="M4 6h16M4 12h16M4 18h10"/>',backup:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',system:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'};
 const ic = k => `<svg class="ic" viewBox="0 0 24 24">${TIC[k]||''}</svg>`;
 /* เอกสาร (แบบฟอร์ม) และแคตตาล็อก — ช่องเหมือนเว็บแอดมินเดิม */
@@ -704,7 +704,7 @@ function render(){
    <div class="sb-me">${S.me.picture?`<img class="sb-av" src="${esc(S.me.picture)}" alt="" onerror="this.outerHTML='<span class=sb-av>${esc(ini(S.me.name))}</span>'">`:`<span class="sb-av">${esc(ini(S.me.name))}</span>`}<div><b>${esc(S.me.name)}</b><span class="em">${isSys()?'ผู้ดูแลระบบ':esc(ROLE[S.me.role]||'')}</span></div></div>
    <div class="sb-act"><a href="index.html" class="sb-b" title="เปิด Management"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="tx">เปิด Management</span></a><button id="out" class="sb-b sb-out" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></div>`;
   const M=$('#main');M.classList.toggle('fx',!!S.fx);
-  M.innerHTML=({eq:vEq,staff:vStaff,gdup:vGdup,kpi:vKpi,home:vHome,users:vUsers,docs:vDocs,cat:vCat,price:vPrice,logs:vLogs,backup:vBackup,system:vSystem})[S.tab]();
+  M.innerHTML=({meter:vMeter,eq:vEq,staff:vStaff,gdup:vGdup,kpi:vKpi,home:vHome,users:vUsers,docs:vDocs,cat:vCat,price:vPrice,logs:vLogs,backup:vBackup,system:vSystem})[S.tab]();
   /* ตารางกว้างกว่าจอ (มือถือ): ให้เลื่อนในกรอบของตารางเอง ไม่ให้ทั้งหน้าเลื่อนซ้ายขวา */
   M.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';w.tabIndex=0;w.setAttribute('role','region');const h=t.closest('.card')&&t.closest('.card').querySelector('h2');w.setAttribute('aria-label',(h&&h.textContent.trim())||'ตาราง');t.before(w);w.append(t)});
   /* ช่องที่ไม่มีชื่อ: ตั้งชื่อให้โปรแกรมอ่านจอจากหัวคอลัมน์ ข้อความในช่อง หรือตัวเลือกแรก */
@@ -1019,6 +1019,61 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if('kpiall' in t.dataset){const ls=KPI.ls[KPI.year],has=new Set((ls&&ls.files||[]).map(f=>f.job));const ids=kpiJobs().filter(x=>kpiBE(x.day)===KPI.year&&!has.has(x.id)).map(x=>x.id);
     if(ids.length&&await ask(`สร้างไฟล์ ${ids.length} ใบ?`,'เติมฟอร์ม FM-EN-028-A จากใบสำรวจในระบบ แล้วเก็บลง Drive KPI › Survey › '+KPI.year,'สร้างไฟล์'))kpiMake(ids)}});
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-kpiyear]');if(!t)return;KPI.year=+t.value;render()});
+/* ---------- สมาร์ทมิเตอร์ Momo Space (11 ธ.ค. 69 · ตัวกลาง 1.2.22) ----------
+ * รายชื่อเครื่อง + MAC = config/meters.devices (Management ใช้รายชื่อนี้ตอนจองเครื่อง)
+ * API Key เก็บที่ตัวกลาง (Script property MOMO_KEY) · หน้านี้ส่งไปบันทึกได้อย่างเดียว ไม่ได้รับ key กลับมา */
+const MO_MAC=/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
+const MO_FREE=10000;
+function moDevs(){const c=S.config&&S.config.meters;return Array.isArray(c&&c.devices)&&c.devices.length?c.devices.map(d=>({id:String(d.id||''),mac:String(d.mac||'')})):['A','B','C'].map(id=>({id,mac:''}))}
+async function moLoad(){S.mo=S.mo||{t:{}};S.mo.err='';
+  try{S.mo.info=await S.db.call('momoInfo')}catch(e){S.mo.info=null;S.mo.err=/ไม่รู้จักคำสั่ง/.test(e.message||'')?'old':e.message}
+  if(S.mo.info&&S.mo.info.set){try{S.mo.st=await S.db.call('momoStatus',{force:true})}catch(e){}}
+  if(S.tab==='meter')render()}
+function moAgo(at){if(!at)return '';const m=Math.round((Date.now()-at)/6e4);return m<60?m+' นาทีที่แล้ว':m<1440?Math.round(m/60)+' ชม.ที่แล้ว':Math.round(m/1440)+' วันที่แล้ว'}
+function moState(id){const T=S.mo&&S.mo.t[id];if(T&&T.busy)return '<span class="mut">กำลังถาม Momo…</span>';
+  const r=T&&T.last?T.last:(S.mo&&S.mo.st&&S.mo.st.dev&&S.mo.st.dev[id]);if(T&&T.err)return `<span class="pill bad">${esc(T.err)}</span>`;
+  if(!r)return '<span class="mut">ยังไม่ได้ทดสอบ</span>';if(r.nomac)return '<span class="mut">ยังไม่มี MAC</span>';if(r.err)return `<span class="pill bad">${esc(r.err)}</span>`;if(r.none)return '<span class="pill bad">ไม่พบข้อมูลของ MAC นี้</span>';
+  const age=Date.now()-(r.at||0),on=age<30*6e4;const p=r.ch?r.ch['Total Power']:r.p;
+  return `<span class="pill ${on?'':'bad'}">${on?'ออนไลน์':'เงียบ'} · ${moAgo(r.at)}</span>${p!=null&&on?` <span class="mut">${esc(p)} kW</span>`:''}${T&&T.hist?`<div class="mut" style="margin-top:4px">${T.hist.err?'ย้อนหลัง: '+esc(T.hist.err):`ย้อนหลังเมื่อวาน ${nf(T.hist.rows)} แถว`}</div>`:''}`}
+function vMeter(){
+  const M=S.mo||{t:{}},I=M.info,D=moDevs();
+  if(M.err==='old')return `<h1>สมาร์ทมิเตอร์</h1><section class="card"><div class="empty">ต้องอัปเดตตัวกลางเป็น 1.2.22 ก่อน (วาง Code.gs ใหม่แล้ว Deploy เป็นเวอร์ชันใหม่)</div></section>`;
+  const used=I&&I.used!=null?I.used:null,pc=used==null?0:Math.min(100,used/MO_FREE*100);
+  const run=I&&I.run;
+  return `<h1>สมาร์ทมิเตอร์</h1><p class="lead">เชื่อม Momo Space · ระบบดึงข้อมูลเครื่องวัดพฤติกรรมไฟให้เอง ไม่ต้อง Export CSV</p>
+  <section class="card"><h2>API Key ${!I?'':I.set?`<span class="pill">ตั้งแล้ว · ลงท้าย ${esc(I.tail)}</span>`:'<span class="pill warn">ยังไม่ได้ตั้ง</span>'}</h2>
+   <p class="mut" style="margin:-6px 0 12px">สร้างได้ที่ connect.momohub.net › API · ระบบเก็บ key ไว้ที่ตัวกลาง ไม่แสดงกลับมาที่หน้านี้ และไม่มีใครในทีมเห็น</p>
+   <div class="row"><input type="password" id="mokey" autocomplete="off" spellcheck="false" placeholder="${I&&I.set?'วาง key ใหม่เพื่อเปลี่ยน':'วาง API Key'}" aria-label="API Key" style="width:min(420px,100%)"><button class="btn g sm" data-mokey ${S.busy?'disabled':''}>บันทึก</button>${I&&I.set?`<button class="btn l sm" data-mokeydel ${S.busy?'disabled':''}>ลบ key</button>`:''}</div>
+   ${I&&I.set?`<div style="margin-top:16px"><div class="row" style="justify-content:space-between"><b>โควตาเดือนนี้</b><span class="mut">${used==null?'—':nf(used)+' / '+nf(MO_FREE)+' ครั้ง'} · แพ็กเกจ Free</span></div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></div>`:''}
+   ${I&&I.err?`<p class="note" style="margin:12px 0 0;color:#a52f15">${esc(I.err)}</p>`:''}</section>
+  <section class="card"><h2>เครื่อง <span class="pill gray">${D.length} เครื่อง</span><span class="sp"></span>${I&&I.set?`<button class="btn l sm" data-moref ${S.busy?'disabled':''}>ถามสถานะใหม่</button>`:''}</h2>
+   <p class="mut" style="margin:-6px 0 12px">ชื่อเครื่องใช้ตอนจองใน Management · MAC ID ดูได้ที่ Momo › Devices (เช่น 40:91:51:56:8A:B6)</p>
+   <table><thead><tr><th>เครื่อง</th><th>MAC ID</th><th>สถานะ</th><th></th></tr></thead><tbody>
+   ${D.map((d,i)=>`<tr><td style="white-space:nowrap"><b>เครื่อง ${esc(d.id)}</b></td><td><input type="text" data-momac="${i}" value="${esc(d.mac)}" placeholder="XX:XX:XX:XX:XX:XX" spellcheck="false" autocapitalize="characters" aria-label="MAC ID เครื่อง ${esc(d.id)}" style="width:200px;font-variant-numeric:tabular-nums"></td><td>${moState(d.id)}</td>
+     <td class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn l sm" data-motest="${i}" ${I&&I.set&&!S.busy?'':'disabled'} title="${I&&I.set?'':'ใส่ API Key ก่อน'}">ทดสอบ</button><button class="btn l sm" data-model="${i}" ${S.busy?'disabled':''}>ลบ</button></td></tr>`).join('')}
+   </tbody></table>
+   <div class="row" style="margin-top:14px"><input type="text" id="moid" placeholder="ชื่อเครื่องใหม่ เช่น D" aria-label="ชื่อเครื่องใหม่" style="width:180px" maxlength="12"><button class="btn l sm" data-moadd ${S.busy?'disabled':''}>เพิ่มเครื่อง</button><span class="sp"></span><button class="btn g sm" data-mosave ${S.busy?'disabled':''}>บันทึกรายชื่อเครื่อง</button></div></section>
+  <section class="card"><h2>เก็บข้อมูลอัตโนมัติ</h2>
+   <p class="mut" style="margin:0 0 12px">ทุกคืน 01:00 ระบบดึงข้อมูลของการจองที่รับเครื่องคืนแล้ว เก็บเป็นไฟล์ CSV ในโฟลเดอร์งาน › ข้อมูลมิเตอร์ · Momo ลบข้อมูลเก่าเมื่อครบ 150,000 แถวต่อเครื่อง ระบบจึงต้องเก็บไว้เอง</p>
+   <div class="grid">${[[run?fdt(run.at):'ยังไม่เคยรัน','รอบล่าสุด'],[run?nf(run.done):'—','เก็บสำเร็จ'],[run?nf(run.fail):'—','ไม่สำเร็จ'],[I&&I.hist?'พร้อม':'ยังไม่ได้ทดสอบ','ดึงย้อนหลัง']].map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('')}</div>
+   ${run&&run.err&&run.err.length?`<p class="note" style="margin:12px 0 0">${run.err.map(esc).join('<br>')}</p>`:''}
+   <div class="row" style="margin-top:14px"><button class="btn l sm" data-mohist ${I&&I.set&&!S.busy?'':'disabled'}>ทดสอบดึงย้อนหลัง (เมื่อวาน)</button><span class="mut">ใช้เครื่องแรกที่มี MAC · กินโควตา 1–8 ครั้ง</span></div></section>`}
+function moRead(){return moDevs().map((d,i)=>{const el=document.querySelector(`[data-momac="${i}"]`);return {id:d.id,mac:(el?el.value:d.mac).trim().toUpperCase()}})}
+async function moSaveDevs(L,msg){const bad=L.find(d=>d.mac&&!MO_MAC.test(d.mac));if(bad)return toast(`MAC ของเครื่อง ${bad.id} ไม่ถูกต้อง (แบบ 40:91:51:56:8A:B6)`,true);
+  const dup=L.find((d,i)=>d.mac&&L.findIndex(x=>x.mac===d.mac)!==i);if(dup)return toast(`MAC ของเครื่อง ${dup.id} ซ้ำกับเครื่องอื่น`,true);
+  await run(()=>S.db.doc('config/meters').set({...(S.config.meters||{}),devices:L,updatedAt:Date.now()}),msg||'บันทึกรายชื่อเครื่องแล้ว');if(S.mo)S.mo.st=null}
+async function moTest(i,hist){const L=moRead(),d=L[i];if(!d)return;if(!MO_MAC.test(d.mac))return toast('ใส่ MAC ให้ถูกก่อน (แบบ 40:91:51:56:8A:B6)',true);
+  S.mo.t[d.id]={busy:1};render();try{const r=await S.db.call('momoTest',{mac:d.mac,hist:!!hist});S.mo.t[d.id]={last:r.last,hist:r.hist};if(hist&&r.hist&&!r.hist.err&&S.mo.info)S.mo.info.hist=r.hist.fmt||'ok'}catch(e){S.mo.t[d.id]={err:e.message}}render()}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-mokey],[data-mokeydel],[data-moref],[data-motest],[data-model],[data-moadd],[data-mosave],[data-mohist]');if(!t||S.tab!=='meter')return;const d=t.dataset;
+  if(d.mokey!==undefined){const k=$('#mokey').value.trim();if(!k)return toast('วาง API Key ก่อน',true);const r=await run(()=>S.db.call('momoKey',{key:k}),'บันทึก API Key แล้ว');if(r){$('#mokey')&&($('#mokey').value='');moLoad()}return}
+  if(d.mokeydel!==undefined){if(!await ask('ลบ API Key?','ระบบจะหยุดดึงข้อมูลจาก Momo จนกว่าจะใส่ key ใหม่','ลบ key',true))return;await run(()=>S.db.call('momoKey',{key:''}),'ลบ key แล้ว');moLoad();return}
+  if(d.moref!==undefined){S.mo.t={};S.mo.st=null;render();moLoad();return}
+  if(d.motest!==undefined){moTest(+d.motest,false);return}
+  if(d.mohist!==undefined){const L=moRead(),i=L.findIndex(x=>MO_MAC.test(x.mac));if(i<0)return toast('ยังไม่มีเครื่องที่ใส่ MAC',true);moTest(i,true);return}
+  if(d.model!==undefined){const L=moRead(),x=L[+d.model];if(!await ask(`ลบเครื่อง ${x.id}?`,'การจองเก่าของเครื่องนี้ยังอยู่ แต่จะจองเครื่องนี้ใหม่ไม่ได้','ลบเครื่อง',true))return;L.splice(+d.model,1);moSaveDevs(L,`ลบเครื่อง ${x.id} แล้ว`);return}
+  if(d.moadd!==undefined){const id=$('#moid').value.trim().replace(/^เครื่อง\s*/,'');if(!id)return toast('ใส่ชื่อเครื่อง',true);if(!/^[A-Za-z0-9ก-๙-]{1,12}$/.test(id))return toast('ชื่อเครื่องใช้ตัวอักษร/ตัวเลข ไม่เกิน 12 ตัว',true);const L=moRead();if(L.some(x=>x.id.toLowerCase()===id.toLowerCase()))return toast('มีเครื่องชื่อนี้แล้ว',true);L.push({id,mac:''});moSaveDevs(L,`เพิ่มเครื่อง ${id} แล้ว`);return}
+  if(d.mosave!==undefined){moSaveDevs(moRead());return}
+});
 function vBackup(){
   const L=S.backups;
   return `<h1>สำรอง / กู้ข้อมูล</h1><p class="lead">สำรองอัตโนมัติทุกวัน 02:00 · เก็บ 30 ชุดล่าสุด</p>
@@ -1336,7 +1391,7 @@ document.addEventListener('click',e=>{if(e.target.id==='pal')return palClose();c
 async function goTab(k){
   if(S.tab==='price'&&k!=='price'&&prDirty()&&!await ask('ราคายังไม่ได้บันทึก','มีราคาที่แก้แล้วยังไม่ได้กด "บันทึกราคา" ถ้าออกจากหน้านี้ ราคาที่แก้จะหาย','ออกโดยไม่บันทึก',true))return;
   if(S.tab==='price'&&k!=='price')S.pd=null;
-  S.tab=k;S.fx=true;if(k==='backup'&&S.backups==null)loadBackups();if(k==='system'||k==='home')loadHealth(true);
+  S.tab=k;S.fx=true;if(k==='backup'&&S.backups==null)loadBackups();if(k==='system'||k==='home')loadHealth(true);if(k==='meter')moLoad();
   render();window.scrollTo(0,0)}
 window.addEventListener('beforeunload',e=>{if(prDirty()){e.preventDefault();e.returnValue=''}});
 setInterval(()=>{if(S.tab!=='home'||document.hidden)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;drawArc()},60000);
