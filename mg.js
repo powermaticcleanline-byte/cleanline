@@ -1441,11 +1441,12 @@ const METERS_DEF=['A','B','C'];
 function mtList(){const c=S.config&&S.config.meters;const L=Array.isArray(c&&c.devices)?c.devices.map(d=>String(d&&d.id||'')).filter(Boolean):[];return L.length?L:METERS_DEF}
 function mtHasMac(d){const c=S.config&&S.config.meters;return !!(c&&Array.isArray(c.devices)&&c.devices.some(x=>x&&String(x.id)===d&&x.mac))}
 const MO={st:null,at:0,busy:0};
-function moStLoad(force){if(MO.busy||(!force&&MO.at&&Date.now()-MO.at<10*6e4))return;if(!mtList().some(mtHasMac))return;MO.busy=1;
-  S.db.call('momoStatus',{}).then(r=>{MO.st=r;MO.at=Date.now()},()=>{MO.at=Date.now()}).finally(()=>{MO.busy=0;if(route()==='meter')render()})}
+/* อ่านค่าที่ตัวกลางจำไว้ (ไม่เรียก Momo) · ถาม Momo จริงเฉพาะปุ่ม "ถามสถานะเครื่อง" (force) — ผู้ใช้ 11 ธ.ค.: อย่าแอบดึงเองบ่อย */
+function moStLoad(force){if(MO.busy||(!force&&MO.at&&Date.now()-MO.at<5*6e4))return;if(!mtList().some(mtHasMac))return;MO.busy=1;if(force&&route()==='meter')render();
+  S.db.call('momoStatus',force?{force:true}:{}).then(r=>{MO.st=r;MO.at=Date.now()},()=>{MO.at=Date.now()}).finally(()=>{MO.busy=0;if(route()==='meter')render()})}
 function moAge(at){const m=Math.max(0,Math.round((Date.now()-at)/6e4));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน'}
 function moLine(d,inUse){const r=MO.st&&!MO.st.off&&MO.st.dev?MO.st.dev[d]:null;if(!r||r.nomac)return '';
-  if(r.wait&&!r.ts)return '';
+  if(r.nocache||(r.wait&&!r.ts))return '';
   if(r.err)return `<p class="mtm">Momo: ${esc(r.err)}</p>`;if(r.none)return `<p class="mtm bad">Momo: ไม่พบข้อมูลของเครื่องนี้</p>`;
   const age=Date.now()-(r.at||0),on=age<30*6e4;
   return on?`<p class="mtm ok"><i></i>ส่งข้อมูลอยู่ · ${moAge(r.at)}ที่แล้ว${r.p!=null?' · ใช้ไฟ '+esc(r.p)+' kW':''}</p>`
@@ -1493,7 +1494,7 @@ function viewMeter(){
   const list=all.filter(b=>b.status!=='returned'||mtEnd(b)>=isoAdd(t,-14)).sort((a,b)=>a.from.localeCompare(b.from));
   const st=b=>!b.device?['o','รอจัดเครื่อง']:b.status==='returned'?['gy','คืนแล้ว']:b.status==='out'?(b.to<t?['rd','เลยวันเก็บ']:['b','ติดตั้งอยู่']):b.from<=t?['o','ถึงวันติดตั้ง']:['ok','จองแล้ว'];
   const ib=(ic,lab,attr,off)=>`<button type="button" class="ib" ${off?'disabled':attr} aria-label="${lab}" title="${off||lab}">${svg(ic,'currentColor',2)}</button>`;
-  return pageHead('สมาร์ทมิเตอร์',`เครื่องวัดพฤติกรรมไฟ ${mtList().length} เครื่อง`,`<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
+  return pageHead('สมาร์ทมิเตอร์',`เครื่องวัดพฤติกรรมไฟ ${mtList().length} เครื่อง`,`${mtList().some(mtHasMac)&&!(S.me&&S.me.role==='sales')?`<button class="btn" data-mtask="1" ${MO.busy?'disabled':''} title="ถาม Momo ว่าแต่ละเครื่องส่งข้อมูลอยู่ไหม (ถามเครื่องเดิมได้ทุก 5 นาที)">${MO.busy?'กำลังถาม…':'ถามสถานะเครื่อง'}</button>`:''}<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
   <div class="mtcs">${mtList().map(card).join('')}</div>
   ${wait.length?`<section class="card sal"><div class="phd"><div class="ptl">${svg('bell','currentColor',2)}คำขอรอจัดเครื่อง<span class="tdn">${wait.length}</span></div><span class="sub">ช่วงที่ขอไม่มีเครื่องว่าง กดแก้ไขเพื่อเลื่อนวันหรือเลือกเครื่อง</span></div></section>`:''}
   <section class="card"><div class="phd"><div class="ptl">${svg('cal','currentColor',2)}ตารางการใช้เครื่อง 6 สัปดาห์</div><div class="mlg"><span><i class="booked"></i>จองแล้ว</span><span><i class="out"></i>ติดตั้งอยู่</span><span><i class="returned"></i>คืนแล้ว</span></div></div>${tl}</section>
@@ -2794,6 +2795,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mtnew){openMeter();return}
   if(t.dataset.mtedit){openMeter(t.dataset.mtedit);return}
   if(t.dataset.mtout){await w('meters/'+t.dataset.mtout,{status:'out',outAt:today()}).then(()=>toast('บันทึกว่าติดตั้งเครื่องแล้ว'),()=>{});return}
+  if(t.dataset.mtask){moStLoad(true);return}
   if(t.dataset.mtfile){const b=S.meters[t.dataset.mtfile];if(b&&b.momo&&b.momo.url)window.open(b.momo.url,'_blank','noopener');return}
   if(t.dataset.mtsave){const id=t.dataset.mtsave;toast('กำลังดึงข้อมูลจาก Momo… อาจใช้เวลาครึ่งนาที');try{const r=await S.db.call('momoSave',{id});const m=r.momo||{};toast(m.fileId?`เก็บแล้ว ${Number(m.rows||0).toLocaleString("th-TH")} แถว · ${m.pct}% ของช่วงที่ติดตั้ง`:'ไม่มีข้อมูลในช่วงนี้')}catch(e){toast(e.message||'ดึงข้อมูลไม่สำเร็จ')}return}
   if(t.dataset.mtret){await w('meters/'+t.dataset.mtret,{status:'returned',returnedAt:today()}).then(()=>toast('รับเครื่องคืนแล้ว'),()=>{});return}

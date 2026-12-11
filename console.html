@@ -1028,26 +1028,26 @@ function moDevs(){const c=S.config&&S.config.meters;const L=Array.isArray(c&&c.d
   const dr=S.mo&&S.mo.dr||{};return L.map(d=>d.id in dr?{...d,mac:dr[d.id]}:d)}   /* dr = MAC ที่พิมพ์แล้วยังไม่บันทึก (ไม่หายตอนหน้าวาดใหม่หลังกดทดสอบ) */
 async function moLoad(){S.mo=S.mo||{t:{}};S.mo.err='';
   try{S.mo.info=await S.db.call('momoInfo')}catch(e){S.mo.info=null;S.mo.err=/ไม่รู้จักคำสั่ง/.test(e.message||'')?'old':e.message}
-  if(S.mo.info&&S.mo.info.set){try{S.mo.st=await S.db.call('momoStatus',{})}catch(e){}}
+  if(S.mo.info&&S.mo.info.set){try{S.mo.st=await S.db.call('momoStatus',{})}catch(e){}}   /* ไม่ force = อ่านค่าที่ตัวกลางจำไว้ ไม่เรียก Momo (ตัวกลาง 1.2.25) */
   if(S.tab==='meter')render()}
 function moAgo(at){if(!at)return '';const m=Math.round((Date.now()-at)/6e4);return m<60?m+' นาทีที่แล้ว':m<1440?Math.round(m/60)+' ชม.ที่แล้ว':Math.round(m/1440)+' วันที่แล้ว'}
 function moState(id){const T=S.mo&&S.mo.t[id];if(T&&T.busy)return '<span class="mut">กำลังถาม Momo…</span>';
   const r=T&&T.last?T.last:(S.mo&&S.mo.st&&S.mo.st.dev&&S.mo.st.dev[id]);if(T&&T.err)return `<span class="pill bad">${esc(T.err)}</span>`;
-  if(!r)return '<span class="mut">ยังไม่ได้ทดสอบ</span>';if(r.nomac)return '<span class="mut">ยังไม่มี MAC</span>';if(r.wait&&!r.ts)return `<span class="pill warn">Momo ให้รอ ${esc(r.wait)} วินาที</span> <span class="mut">ถามเครื่องเดิมได้ทุก 5 นาที</span>`;if(r.err)return `<span class="pill bad">${esc(r.err)}</span>`;if(r.none)return '<span class="pill bad">ไม่พบข้อมูลของ MAC นี้</span>';
+  if(!r||r.nocache)return '<span class="mut">ยังไม่เคยถาม · กด "ถามสถานะเครื่อง"</span>';if(r.nomac)return '<span class="mut">ยังไม่มี MAC</span>';if(r.wait&&!r.ts)return `<span class="pill warn">Momo ให้รอ ${esc(r.wait)} วินาที</span> <span class="mut">ถามเครื่องเดิมได้ทุก 5 นาที</span>`;if(r.err)return `<span class="pill bad">${esc(r.err)}</span>`;if(r.none)return '<span class="pill bad">ไม่พบข้อมูลของ MAC นี้</span>';
   const age=Date.now()-(r.at||0),on=age<30*6e4;const p=r.ch?r.ch['Total Power']:r.p;
   return `<span class="pill ${on?'':'bad'}">${on?'ออนไลน์':'เงียบ'} · ${moAgo(r.at)}</span>${p!=null&&on?` <span class="mut">${esc(p)} kW</span>`:''}${r.stale?`<div class="mut" style="margin-top:4px">ค่าที่ถามไว้เมื่อ ${moAgo(r.got)} · Momo ให้ถามใหม่ได้ใน ${esc(r.wait)} วินาที</div>`:''}${T&&T.hist?`<div class="mut" style="margin-top:4px">${T.hist.err?'ย้อนหลัง: '+esc(T.hist.err):`ย้อนหลังเมื่อวาน ${nf(T.hist.rows)} แถว`}</div>`:''}`}
 function vMeter(){
   const M=S.mo||{t:{}},I=M.info,D=moDevs();
-  if(M.err==='old')return `<h1>สมาร์ทมิเตอร์</h1><section class="card"><div class="empty">ต้องอัปเดตตัวกลางเป็น 1.2.24 ก่อน (วาง Code.gs ใหม่แล้ว Deploy เป็นเวอร์ชันใหม่)</div></section>`;
+  if(M.err==='old')return `<h1>สมาร์ทมิเตอร์</h1><section class="card"><div class="empty">ต้องอัปเดตตัวกลางเป็น 1.2.25 ก่อน (วาง Code.gs ใหม่แล้ว Deploy เป็นเวอร์ชันใหม่)</div></section>`;
   const used=I&&I.used!=null?I.used:null,pc=used==null?0:Math.min(100,used/MO_FREE*100);
   const run=I&&I.run;
   return `<h1>สมาร์ทมิเตอร์</h1><p class="lead">เชื่อม Momo Space · ระบบดึงข้อมูลเครื่องวัดพฤติกรรมไฟให้เอง ไม่ต้อง Export CSV</p>
   <section class="card"><h2>API Key ${!I?'':I.set?`<span class="pill">ตั้งแล้ว · ลงท้าย ${esc(I.tail)}</span>`:'<span class="pill warn">ยังไม่ได้ตั้ง</span>'}</h2>
    <p class="mut" style="margin:-6px 0 12px">สร้างได้ที่ connect.momohub.net › API · ระบบเก็บ key ไว้ที่ตัวกลาง ไม่แสดงกลับมาที่หน้านี้ และไม่มีใครในทีมเห็น</p>
    <div class="row"><input type="password" id="mokey" autocomplete="off" spellcheck="false" placeholder="${I&&I.set?'วาง key ใหม่เพื่อเปลี่ยน':'วาง API Key'}" aria-label="API Key" style="width:min(420px,100%)"><button class="btn g sm" data-mokey ${S.busy?'disabled':''}>บันทึก</button>${I&&I.set?`<button class="btn l sm" data-mokeydel ${S.busy?'disabled':''}>ลบ key</button>`:''}</div>
-   ${I&&I.set?`<div style="margin-top:16px"><div class="row" style="justify-content:space-between"><b>โควตาเดือนนี้</b><span class="mut">${used==null?'—':nf(used)+' / '+nf(MO_FREE)+' ครั้ง'} · แพ็กเกจ Free</span></div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></div>`:''}
+   ${I&&I.set?`<div style="margin-top:16px"><div class="row" style="justify-content:space-between"><b>โควตาเดือนนี้</b><span class="mut">${used==null?'ยังไม่ได้เช็ก':nf(used)+' / '+nf(MO_FREE)+' ครั้ง'} · แพ็กเกจ Free <button class="btn l sm" data-moquota style="margin-left:6px">เช็กโควตา</button></span></div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></div>`:''}
    ${I&&I.err?`<p class="note" style="margin:12px 0 0;color:#a52f15">${esc(I.err)}</p>`:''}</section>
-  <section class="card"><h2>เครื่อง <span class="pill gray">${D.length} เครื่อง</span><span class="sp"></span>${I&&I.set?`<button class="btn l sm" data-moref ${S.busy?'disabled':''}>ถามสถานะใหม่</button>`:''}</h2>
+  <section class="card"><h2>เครื่อง <span class="pill gray">${D.length} เครื่อง</span><span class="sp"></span>${I&&I.set?`<button class="btn l sm" data-moref ${S.busy||M.qb?'disabled':''}>${M.qb?'กำลังถาม Momo…':'ถามสถานะเครื่อง'}</button>`:''}</h2>
    <p class="mut" style="margin:-6px 0 12px">ชื่อเครื่องใช้ตอนจองใน Management · MAC ID ดูได้ที่ Momo › Devices (เช่น 40:91:51:56:8A:B6)</p>
    <table><thead><tr><th>เครื่อง</th><th>MAC ID</th><th>สถานะ</th><th></th></tr></thead><tbody>
    ${D.map((d,i)=>`<tr><td style="white-space:nowrap"><b>เครื่อง ${esc(d.id)}</b></td><td><input type="text" data-momac="${i}" value="${esc(d.mac)}" placeholder="XX:XX:XX:XX:XX:XX" spellcheck="false" autocapitalize="characters" aria-label="MAC ID เครื่อง ${esc(d.id)}" style="width:200px;font-variant-numeric:tabular-nums"></td><td>${moState(d.id)}</td>
@@ -1059,7 +1059,7 @@ function vMeter(){
    <div class="grid">${[[run?fdt(run.at):'ยังไม่เคยรัน','รอบล่าสุด'],[run?nf(run.done):'—','เก็บสำเร็จ'],[run?nf(run.fail):'—','ไม่สำเร็จ'],[I&&I.hist?'พร้อม':'ยังไม่ได้ทดสอบ','ดึงย้อนหลัง']].map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('')}</div>
    ${run&&run.err&&run.err.length?`<p class="note" style="margin:12px 0 0">${run.err.map(esc).join('<br>')}</p>`:''}
    <div class="row" style="margin-top:14px"><button class="btn l sm" data-mohist ${I&&I.set&&!S.busy&&!M.hb?'':'disabled'}>${M.hb?'กำลังถาม Momo…':'ทดสอบดึงย้อนหลัง (เมื่อวาน)'}</button>${M.hr&&M.hr.hist?(M.hr.hist.err?`<span class="pill ${M.hr.hist.wait?'warn':'bad'}">${M.hr.id?'เครื่อง '+esc(M.hr.id)+' · ':''}${esc(M.hr.hist.err)}</span>`:`<span class="pill">เครื่อง ${esc(M.hr.id)} · เมื่อวาน ${nf(M.hr.hist.rows)} แถว · ใช้ได้</span>`):'<span class="mut">ระบบเลือกเครื่องที่ไม่ติดรอให้เอง</span>'}</div>
-   <p class="note" style="margin:10px 0 0">แพ็กเกจ Free ถามเครื่องเดิมได้ทุก 5 นาที · ถ้ากดซ้ำระหว่างรอ Momo จะบวกเวลารอเพิ่ม ระบบจึงกันไว้ให้</p></section>`}
+   <p class="note" style="margin:10px 0 0">ระบบถาม Momo เฉพาะตอนกดปุ่มและรอบเก็บข้อมูลกลางคืน · แพ็กเกจ Free ถามเครื่องเดิมได้ทุก 5 นาที</p></section>`}
 function moRead(){return moDevs().map((d,i)=>{const el=document.querySelector(`[data-momac="${i}"]`);return {id:d.id,mac:(el?el.value:d.mac).trim().toUpperCase()}})}
 async function moSaveDevs(L,msg){const bad=L.find(d=>d.mac&&!MO_MAC.test(d.mac));if(bad)return toast(`MAC ของเครื่อง ${bad.id} ไม่ถูกต้อง (แบบ 40:91:51:56:8A:B6)`,true);
   const dup=L.find((d,i)=>d.mac&&L.findIndex(x=>x.mac===d.mac)!==i);if(dup)return toast(`MAC ของเครื่อง ${dup.id} ซ้ำกับเครื่องอื่น`,true);
@@ -1068,10 +1068,11 @@ async function moSaveDevs(L,msg){const bad=L.find(d=>d.mac&&!MO_MAC.test(d.mac))
 async function moTest(i,hist){const L=moRead(),d=L[i];if(!d)return;if(!MO_MAC.test(d.mac))return toast('ใส่ MAC ให้ถูกก่อน (แบบ 40:91:51:56:8A:B6)',true);
   S.mo.t[d.id]={busy:1};render();try{const r=await S.db.call('momoTest',{mac:d.mac,hist:!!hist});S.mo.t[d.id]={last:r.last,hist:r.hist};if(hist&&r.hist&&!r.hist.err&&S.mo.info)S.mo.info.hist=r.hist.fmt||'ok'}catch(e){S.mo.t[d.id]={err:e.message}}render()}
 document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-momac]');if(!el||!S.mo)return;const d=moDevs()[+el.dataset.momac];if(!d)return;S.mo.dr=S.mo.dr||{};S.mo.dr[d.id]=el.value.trim().toUpperCase()});
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-mokey],[data-mokeydel],[data-moref],[data-motest],[data-model],[data-moadd],[data-mosave],[data-mohist]');if(!t||S.tab!=='meter')return;const d=t.dataset;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-mokey],[data-mokeydel],[data-moref],[data-moquota],[data-motest],[data-model],[data-moadd],[data-mosave],[data-mohist]');if(!t||S.tab!=='meter')return;const d=t.dataset;
   if(d.mokey!==undefined){const k=$('#mokey').value.trim();if(!k)return toast('วาง API Key ก่อน',true);const r=await run(()=>S.db.call('momoKey',{key:k}),'บันทึก API Key แล้ว');if(r){$('#mokey')&&($('#mokey').value='');moLoad()}return}
   if(d.mokeydel!==undefined){if(!await ask('ลบ API Key?','ระบบจะหยุดดึงข้อมูลจาก Momo จนกว่าจะใส่ key ใหม่','ลบ key',true))return;await run(()=>S.db.call('momoKey',{key:''}),'ลบ key แล้ว');moLoad();return}
-  if(d.moref!==undefined){S.mo.t={};S.mo.st=null;render();moLoad();return}
+  if(d.moref!==undefined){S.mo.t={};S.mo.qb=1;render();try{S.mo.st=await S.db.call('momoStatus',{force:true})}catch(e){toast(e.message,true)}S.mo.qb=0;render();return}
+  if(d.moquota!==undefined){try{S.mo.info=await S.db.call('momoInfo',{check:true})}catch(e){toast(e.message,true)}render();return}
   if(d.motest!==undefined){moTest(+d.motest,false);return}
   if(d.mohist!==undefined){if(!moDevs().some(x=>MO_MAC.test(x.mac)))return toast('ยังไม่มีเครื่องที่บันทึก MAC',true);S.mo.hb=1;render();try{const r=await S.db.call('momoTest',{hist:true,auto:true});S.mo.hr=r;if(r.hist&&!r.hist.err&&S.mo.info)S.mo.info.hist=r.hist.fmt||'ok'}catch(e){S.mo.hr={hist:{err:e.message}}}S.mo.hb=0;render();return}
   if(d.model!==undefined){const L=moRead(),x=L[+d.model];if(!await ask(`ลบเครื่อง ${x.id}?`,'การจองเก่าของเครื่องนี้ยังอยู่ แต่จะจองเครื่องนี้ใหม่ไม่ได้','ลบเครื่อง',true))return;L.splice(+d.model,1);moSaveDevs(L,`ลบเครื่อง ${x.id} แล้ว`);return}
