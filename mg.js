@@ -1441,10 +1441,11 @@ const METERS_DEF=['A','B','C'];
 function mtList(){const c=S.config&&S.config.meters;const L=Array.isArray(c&&c.devices)?c.devices.map(d=>String(d&&d.id||'')).filter(Boolean):[];return L.length?L:METERS_DEF}
 function mtHasMac(d){const c=S.config&&S.config.meters;return !!(c&&Array.isArray(c.devices)&&c.devices.some(x=>x&&String(x.id)===d&&x.mac))}
 const MO={st:null,at:0,busy:0};
-function moStLoad(force){if(MO.busy||(!force&&MO.at&&Date.now()-MO.at<5*6e4))return;if(!mtList().some(mtHasMac))return;MO.busy=1;
+function moStLoad(force){if(MO.busy||(!force&&MO.at&&Date.now()-MO.at<10*6e4))return;if(!mtList().some(mtHasMac))return;MO.busy=1;
   S.db.call('momoStatus',{}).then(r=>{MO.st=r;MO.at=Date.now()},()=>{MO.at=Date.now()}).finally(()=>{MO.busy=0;if(route()==='meter')render()})}
 function moAge(at){const m=Math.max(0,Math.round((Date.now()-at)/6e4));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน'}
 function moLine(d,inUse){const r=MO.st&&!MO.st.off&&MO.st.dev?MO.st.dev[d]:null;if(!r||r.nomac)return '';
+  if(r.wait&&!r.ts)return '';
   if(r.err)return `<p class="mtm">Momo: ${esc(r.err)}</p>`;if(r.none)return `<p class="mtm bad">Momo: ไม่พบข้อมูลของเครื่องนี้</p>`;
   const age=Date.now()-(r.at||0),on=age<30*6e4;
   return on?`<p class="mtm ok"><i></i>ส่งข้อมูลอยู่ · ${moAge(r.at)}ที่แล้ว${r.p!=null?' · ใช้ไฟ '+esc(r.p)+' kW':''}</p>`
