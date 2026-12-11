@@ -1028,7 +1028,7 @@ function moDevs(){const c=S.config&&S.config.meters;const L=Array.isArray(c&&c.d
   const dr=S.mo&&S.mo.dr||{};return L.map(d=>d.id in dr?{...d,mac:dr[d.id]}:d)}   /* dr = MAC ที่พิมพ์แล้วยังไม่บันทึก (ไม่หายตอนหน้าวาดใหม่หลังกดทดสอบ) */
 async function moLoad(){S.mo=S.mo||{t:{}};S.mo.err='';
   try{S.mo.info=await S.db.call('momoInfo')}catch(e){S.mo.info=null;S.mo.err=/ไม่รู้จักคำสั่ง/.test(e.message||'')?'old':e.message}
-  if(S.mo.info&&S.mo.info.set){try{S.mo.st=await S.db.call('momoStatus',{force:true})}catch(e){}}
+  if(S.mo.info&&S.mo.info.set){try{S.mo.st=await S.db.call('momoStatus',{})}catch(e){}}
   if(S.tab==='meter')render()}
 function moAgo(at){if(!at)return '';const m=Math.round((Date.now()-at)/6e4);return m<60?m+' นาทีที่แล้ว':m<1440?Math.round(m/60)+' ชม.ที่แล้ว':Math.round(m/1440)+' วันที่แล้ว'}
 function moState(id){const T=S.mo&&S.mo.t[id];if(T&&T.busy)return '<span class="mut">กำลังถาม Momo…</span>';
@@ -1038,7 +1038,7 @@ function moState(id){const T=S.mo&&S.mo.t[id];if(T&&T.busy)return '<span class="
   return `<span class="pill ${on?'':'bad'}">${on?'ออนไลน์':'เงียบ'} · ${moAgo(r.at)}</span>${p!=null&&on?` <span class="mut">${esc(p)} kW</span>`:''}${r.stale?`<div class="mut" style="margin-top:4px">ค่าที่ถามไว้เมื่อ ${moAgo(r.got)} · Momo ให้ถามใหม่ได้ใน ${esc(r.wait)} วินาที</div>`:''}${T&&T.hist?`<div class="mut" style="margin-top:4px">${T.hist.err?'ย้อนหลัง: '+esc(T.hist.err):`ย้อนหลังเมื่อวาน ${nf(T.hist.rows)} แถว`}</div>`:''}`}
 function vMeter(){
   const M=S.mo||{t:{}},I=M.info,D=moDevs();
-  if(M.err==='old')return `<h1>สมาร์ทมิเตอร์</h1><section class="card"><div class="empty">ต้องอัปเดตตัวกลางเป็น 1.2.23 ก่อน (วาง Code.gs ใหม่แล้ว Deploy เป็นเวอร์ชันใหม่)</div></section>`;
+  if(M.err==='old')return `<h1>สมาร์ทมิเตอร์</h1><section class="card"><div class="empty">ต้องอัปเดตตัวกลางเป็น 1.2.24 ก่อน (วาง Code.gs ใหม่แล้ว Deploy เป็นเวอร์ชันใหม่)</div></section>`;
   const used=I&&I.used!=null?I.used:null,pc=used==null?0:Math.min(100,used/MO_FREE*100);
   const run=I&&I.run;
   return `<h1>สมาร์ทมิเตอร์</h1><p class="lead">เชื่อม Momo Space · ระบบดึงข้อมูลเครื่องวัดพฤติกรรมไฟให้เอง ไม่ต้อง Export CSV</p>
@@ -1058,7 +1058,8 @@ function vMeter(){
    <p class="mut" style="margin:0 0 12px">ทุกคืน 01:00 ระบบดึงข้อมูลของการจองที่รับเครื่องคืนแล้ว เก็บเป็นไฟล์ CSV ในโฟลเดอร์งาน › ข้อมูลมิเตอร์ · Momo ลบข้อมูลเก่าเมื่อครบ 150,000 แถวต่อเครื่อง ระบบจึงต้องเก็บไว้เอง</p>
    <div class="grid">${[[run?fdt(run.at):'ยังไม่เคยรัน','รอบล่าสุด'],[run?nf(run.done):'—','เก็บสำเร็จ'],[run?nf(run.fail):'—','ไม่สำเร็จ'],[I&&I.hist?'พร้อม':'ยังไม่ได้ทดสอบ','ดึงย้อนหลัง']].map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('')}</div>
    ${run&&run.err&&run.err.length?`<p class="note" style="margin:12px 0 0">${run.err.map(esc).join('<br>')}</p>`:''}
-   <div class="row" style="margin-top:14px"><button class="btn l sm" data-mohist ${I&&I.set&&!S.busy?'':'disabled'}>ทดสอบดึงย้อนหลัง (เมื่อวาน)</button><span class="mut">ใช้เครื่องแรกที่มี MAC · Momo ให้ถามเครื่องเดิมได้ทุก 5 นาที ถ้าเพิ่งกดทดสอบเครื่องนั้น รอ 5 นาทีก่อน</span></div></section>`}
+   <div class="row" style="margin-top:14px"><button class="btn l sm" data-mohist ${I&&I.set&&!S.busy&&!M.hb?'':'disabled'}>${M.hb?'กำลังถาม Momo…':'ทดสอบดึงย้อนหลัง (เมื่อวาน)'}</button>${M.hr&&M.hr.hist?(M.hr.hist.err?`<span class="pill ${M.hr.hist.wait?'warn':'bad'}">${M.hr.id?'เครื่อง '+esc(M.hr.id)+' · ':''}${esc(M.hr.hist.err)}</span>`:`<span class="pill">เครื่อง ${esc(M.hr.id)} · เมื่อวาน ${nf(M.hr.hist.rows)} แถว · ใช้ได้</span>`):'<span class="mut">ระบบเลือกเครื่องที่ไม่ติดรอให้เอง</span>'}</div>
+   <p class="note" style="margin:10px 0 0">แพ็กเกจ Free ถามเครื่องเดิมได้ทุก 5 นาที · ถ้ากดซ้ำระหว่างรอ Momo จะบวกเวลารอเพิ่ม ระบบจึงกันไว้ให้</p></section>`}
 function moRead(){return moDevs().map((d,i)=>{const el=document.querySelector(`[data-momac="${i}"]`);return {id:d.id,mac:(el?el.value:d.mac).trim().toUpperCase()}})}
 async function moSaveDevs(L,msg){const bad=L.find(d=>d.mac&&!MO_MAC.test(d.mac));if(bad)return toast(`MAC ของเครื่อง ${bad.id} ไม่ถูกต้อง (แบบ 40:91:51:56:8A:B6)`,true);
   const dup=L.find((d,i)=>d.mac&&L.findIndex(x=>x.mac===d.mac)!==i);if(dup)return toast(`MAC ของเครื่อง ${dup.id} ซ้ำกับเครื่องอื่น`,true);
@@ -1072,7 +1073,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(d.mokeydel!==undefined){if(!await ask('ลบ API Key?','ระบบจะหยุดดึงข้อมูลจาก Momo จนกว่าจะใส่ key ใหม่','ลบ key',true))return;await run(()=>S.db.call('momoKey',{key:''}),'ลบ key แล้ว');moLoad();return}
   if(d.moref!==undefined){S.mo.t={};S.mo.st=null;render();moLoad();return}
   if(d.motest!==undefined){moTest(+d.motest,false);return}
-  if(d.mohist!==undefined){const L=moRead(),i=L.findIndex(x=>MO_MAC.test(x.mac));if(i<0)return toast('ยังไม่มีเครื่องที่ใส่ MAC',true);moTest(i,true);return}
+  if(d.mohist!==undefined){if(!moDevs().some(x=>MO_MAC.test(x.mac)))return toast('ยังไม่มีเครื่องที่บันทึก MAC',true);S.mo.hb=1;render();try{const r=await S.db.call('momoTest',{hist:true,auto:true});S.mo.hr=r;if(r.hist&&!r.hist.err&&S.mo.info)S.mo.info.hist=r.hist.fmt||'ok'}catch(e){S.mo.hr={hist:{err:e.message}}}S.mo.hb=0;render();return}
   if(d.model!==undefined){const L=moRead(),x=L[+d.model];if(!await ask(`ลบเครื่อง ${x.id}?`,'การจองเก่าของเครื่องนี้ยังอยู่ แต่จะจองเครื่องนี้ใหม่ไม่ได้','ลบเครื่อง',true))return;L.splice(+d.model,1);moSaveDevs(L,`ลบเครื่อง ${x.id} แล้ว`);return}
   if(d.moadd!==undefined){const id=$('#moid').value.trim().replace(/^เครื่อง\s*/,'');if(!id)return toast('ใส่ชื่อเครื่อง',true);if(!/^[A-Za-z0-9ก-๙-]{1,12}$/.test(id))return toast('ชื่อเครื่องใช้ตัวอักษร/ตัวเลข ไม่เกิน 12 ตัว',true);const L=moRead();if(L.some(x=>x.id.toLowerCase()===id.toLowerCase()))return toast('มีเครื่องชื่อนี้แล้ว',true);L.push({id,mac:''});moSaveDevs(L,`เพิ่มเครื่อง ${id} แล้ว`);return}
   if(d.mosave!==undefined){moSaveDevs(moRead());return}
