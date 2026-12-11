@@ -1474,8 +1474,121 @@ async function saveMeter(){const f=$('#mtF');const v=readF('mtF');const id=f.dat
   if(!dev){if(!free.length)return E.textContent='ช่วงวันนี้ไม่มีเครื่องว่างเลย ลองเลื่อนวัน';dev=free[0]}
   const old=id?S.meters[id]:null;
   try{await w('meters/'+(id||S.db.collection('meters').doc().id),{...(old||{source:'direct',status:'booked',createdAt:Date.now()}),...v,device:dev,updatedAt:Date.now()},'set');closeModal();toast(`จองเครื่อง ${dev} แล้ว`)}catch(e){}}
+/* ===== แดชบอร์ดสมาร์ทมิเตอร์ (11 ธ.ค. 69 · ตัวกลาง 1.2.26) =====
+ * ไม่มีการเรียก Momo เองตอนเปิดหน้า: สถานะ = ค่าที่ตัวกลางจำไว้ (momoStatus) · กราฟ = ที่จำไว้/ไฟล์ CSV ที่เก็บแล้ว (momoSeries)
+ * ถาม Momo จริงเฉพาะปุ่ม "ถามสถานะเครื่อง" และ "อัปเดตข้อมูลกราฟ" (Momo Free ถามเครื่องเดิมได้ทุก 5 นาที) */
+const MS={};
+const MD_TD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+function mdOn(iso,m){const w=new Date(iso+'T00:00:00Z').getUTCDay();return w>0&&w<6&&m>=540&&m<1320}
+function mdF1(v){return v==null||isNaN(v)?'—':(Math.round(v*10)/10).toLocaleString('th-TH',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function mdDay(iso){const d=new Date(iso+'T00:00:00Z');return `${MD_TD[d.getUTCDay()]} ${d.getUTCDate()} ${TM[d.getUTCMonth()]}`}
+function mdHm(m){m=Math.round(m)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function mdIso(a,n){const d=new Date(a+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function mdBook(d){const all=mtActive();return all.find(b=>b.device===d&&b.status==='out')||all.filter(b=>b.device===d&&b.status==='returned'&&(b.returnedAt||b.to)>=isoAdd(today(),-30)).sort((x,y)=>String(y.returnedAt||y.to).localeCompare(String(x.returnedAt||x.to)))[0]||null}
+function mdPhase(b){const j=b&&b.jobId?S.jobs[b.jobId]:null,s=j&&j.siteId&&S.sites?S.sites[j.siteId]:null;const p=Number((s&&s.phase)||(j&&j.sv&&j.sv.phase)||0);return p===1||p===3?p:0}
+function mdSeries(bid,refresh){const c=MS[bid]||(MS[bid]={});if(c.busy||(!refresh&&(c.data||c.err)))return;c.busy=1;if(refresh&&route()==='meter')render();
+  S.db.call('momoSeries',{bid,refresh:!!refresh}).then(r=>{c.data=r;c.err=''},e=>{c.err=e.message||'ดึงข้อมูลไม่สำเร็จ';if(refresh)toast(c.err)}).finally(()=>{c.busy=0;if(route()==='meter')render()})}
+function mdClock(S0,r,on,out){
+  /* นาฬิกาโหลด 24 ชม.: 00:00 บนสุด หมุนตามเข็ม, เส้นเหลืองนอก = ช่วงมีแดด 06–18, พื้นส้ม = On-Peak (วันธรรมดา) */
+  const C=120,R0=64,R1=108,A=x=>(x/1440)*2*Math.PI-Math.PI/2,P=(x,rr)=>[(C+rr*Math.cos(A(x))).toFixed(1),(C+rr*Math.sin(A(x))).toFixed(1)];
+  const arc=(m0,m1,rr)=>{const[a,b]=P(m0,rr),[c,d]=P(m1,rr);return `M${a} ${b}A${rr} ${rr} 0 ${m1-m0>720?1:0} 1 ${c} ${d}`};
+  let day=null,pts=[];if(S0){const by={};S0.pts.forEach(p=>{const di=Math.floor(p[0]/1440),d=mdIso(S0.a,di);(by[d]=by[d]||[]).push([p[0]-di*1440,p[1]])});
+    day=by[today()]?today():Object.keys(by).sort().pop();pts=day?by[day]:[]}
+  const wd=day?new Date(day+'T00:00:00Z').getUTCDay():1,wk=wd>0&&wd<6,mx=Math.max(1,...pts.map(p=>p[1])),mid=(R0+R1)/2;
+  let g=`<circle cx="${C}" cy="${C}" r="${mid}" fill="none" stroke="#ffffff" stroke-width="${R1-R0}"/>`;
+  if(wk)g+=`<path d="${arc(540,1320,mid)}" fill="none" stroke="#fdf0ea" stroke-width="${R1-R0}"/>`;
+  g+=`<path d="${arc(360,1080,R1+7)}" fill="none" stroke="#e9b23a" stroke-width="4" stroke-linecap="round"/>`;
+  let sun=0,all=0;pts.forEach(([x,v])=>{const[a,b]=P(x,R0),[c,d]=P(x,R0+Math.max(.04,v/mx)*(R1-R0));g+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${day&&mdOn(day,x)?'#b4471f':'#2f6b0a'}" stroke-width="1.7"/>`;all+=v;if(x>=360&&x<1080)sun+=v});
+  [[0,'00'],[360,'06'],[720,'12'],[1080,'18']].forEach(([x,l])=>{const[a,b]=P(x,R1+22);g+=`<text x="${a}" y="${(+b+5).toFixed(1)}" text-anchor="middle" font-size="14" fill="#6a6e78">${l}</text>`});
+  if(day&&day===today()){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),[a,b]=P(nm,R0-6),[c,d]=P(nm,R1+2);g+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#111214" stroke-width="2" stroke-linecap="round"/>`}
+  const cap=!S0?'ยังไม่มีข้อมูลโหลด':(day===today()?'โหลดวันนี้':'โหลดวัน'+mdDay(day))+(all?` ใช้ไฟตอนมีแดด ${Math.round(sun/all*100)}%`:'');
+  return `<figure class="smdclk"><div class="smdcw"><svg viewBox="-18 -18 276 276" role="img" aria-label="นาฬิกาโหลดไฟ 24 ชั่วโมง ${esc(cap)}">${g}</svg>
+    <div class="smdcc">${on&&r.p!=null?`<b>${mdF1(r.p)}</b><span>kW ตอนนี้</span>`:`<span class="off">${out?'ไม่มีค่าสด':'คืนเครื่องแล้ว'}</span>`}</div></div>
+    <figcaption><b>${esc(cap)}</b><span class="smdlk"><i class="sun"></i>ช่วงมีแดด 06–18 น.</span><span class="smdlk"><i class="pk"></i>On-Peak</span></figcaption></figure>`}
+function mdSeg(){return `<div class="smdseg" role="group" aria-label="มุมมอง"><button type="button" data-mtv="dash" aria-pressed="${(S.f.mtv||'dash')==='dash'}">แดชบอร์ด</button><button type="button" data-mtv="book" aria-pressed="${S.f.mtv==='book'}">การจองเครื่อง</button></div>`}
+function viewMeterDash(){
+  moStLoad();
+  const D=mtList(),st=d=>MO.st&&MO.st.dev?MO.st.dev[d]:null,fresh=r=>r&&r.at&&Date.now()-r.at<30*6e4;
+  let cur=S.f.mtd&&D.includes(S.f.mtd)?S.f.mtd:(D.find(d=>{const b=mdBook(d);return b&&b.status==='out'})||D[0]);
+  const nm=b=>b.jobId&&S.jobs[b.jobId]?(S.jobs[b.jobId].title||b.title):b.title;
+  const chips=D.map(d=>{const b=mdBook(d),r=st(d),on=fresh(r);return `<button type="button" class="smdv ${d===cur?'on':''} ${b&&b.status==='out'&&!on&&r&&!r.nocache?'bad':''}" data-mtd="${esc(d)}" aria-pressed="${d===cur}"><span class="smdi">${esc(d)}</span><span class="smdn"><b>เครื่อง ${esc(d)}</b><small>${b?esc(nm(b)):'ว่าง'}</small></span>
+    <span class="smdk">${on&&r.p!=null?`<b>${mdF1(r.p)}</b><small>kW</small>`:r&&!r.nocache&&r.at?'<span class="pill rd">เงียบ</span>':'<span class="pill gy">—</span>'}</span></button>`}).join('');
+  const b=mdBook(cur),r=st(cur),on=fresh(r),ch=r&&r.ch||{};
+  const head=pageHead('สมาร์ทมิเตอร์','แดชบอร์ดเครื่องวัดพฤติกรรมไฟ',`${mdSeg()}<button class="btn" data-mtask="1" ${MO.busy?'disabled':''} title="ถาม Momo ว่าแต่ละเครื่องส่งข้อมูลอยู่ไหม (ถามเครื่องเดิมได้ทุก 5 นาที)">${MO.busy?'กำลังถาม…':'ถามสถานะเครื่อง'}</button>`);
+  if(!b)return head+`<div class="smdvs">${chips}</div><section class="card pad"><div class="empty">${emp('bolt','เครื่อง '+esc(cur)+' ไม่ได้ติดตั้งที่ไหน','ไม่มีการจองที่ติดตั้งอยู่หรือเพิ่งคืนใน 30 วัน')}</div></section>`;
+  const c=MS[b.id]||{};if(!c.data&&!c.busy&&!c.err)mdSeries(b.id,false);
+  const S0=c.data&&c.data.s&&c.data.s.pts&&c.data.s.pts.length?c.data.s:null;
+  const ph=mdPhase(b),t=today(),a=String(b.outAt||b.from||''),z=b.to||t,tot=Math.max(1,dLeft(z)-dLeft(a)+1),dn=Math.min(tot,Math.max(1,dLeft(t<z?t:z)-dLeft(a)+1));
+  const days=S0?S0.days:[],full=days.filter(x=>x.d<t),avg=full.length?full.reduce((s,x)=>s+x.kwh,0)/full.length:null,td=days.find(x=>x.d===t);
+  const sum=days.reduce((s,x)=>s+x.kwh,0),onS=days.reduce((s,x)=>s+x.on,0),pk=S0&&S0.peak;
+  const out=b.status==='out',over=out&&b.to<t;
+  const live=r&&!r.nocache&&r.at?(on?`<span class="pill ok"><i class="dot"></i>ส่งข้อมูลเมื่อ ${moAge(r.at)}ที่แล้ว</span>`:`<span class="pill rd"><i class="dot"></i>${out?'เงียบมา '+moAge(r.at):'ส่งล่าสุด '+moAge(r.at)+'ที่แล้ว'}</span>`):'<span class="pill gy">ยังไม่ได้ถามสถานะ</span>';
+  const dial=`<section class="card pad smddial"><div class="smdwho"><div><h2>${esc(nm(b))}</h2><span class="sub">${b.borrower?'ผู้ยืม '+esc(b.borrower)+', ':''}ติดตั้ง ${fd(a)} – ${fd(b.to)}${b.status==='returned'?', คืนแล้ว '+fd(b.returnedAt):''}</span></div>${live}</div>
+    ${mdClock(S0,r,on,out)}
+    ${out?`<div class="smdprog"><div><span>วันที่ ${dn} จาก ${tot}</span><span>${over?`<em class="crit">เลยวันเก็บมา ${-dLeft(b.to)} วัน</em>`:dLeft(b.to)>0?'เก็บเครื่องอีก '+dLeft(b.to)+' วัน':'วันนี้วันเก็บเครื่อง'}</span></div><div class="smdtr"><i style="width:${Math.min(100,dn/tot*100)}%"></i></div></div>`:''}
+    <div class="smdst">${[[td?mdF1(td.kwh):'—','kWh วันนี้'],[avg!=null?mdF1(avg):'—','kWh เฉลี่ย/วัน'],[pk?mdF1(pk.t):'—',pk?'kW สูงสุด, '+fd(pk.ts.slice(0,10))+' '+pk.ts.slice(11,16):'kW สูงสุด'],[sum?Math.round(onS/sum*100)+'%':'—','ใช้ช่วง On-Peak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>`;
+  const V=['Voltage LN1','Voltage LN2','Voltage LN3'],I=['Current 1','Current 2','Current 3'],P=['Power1','Power2','Power3'];
+  const phs=[0,1,2].map(i=>{const idle=ph===1&&i>0,has=r&&r.ch&&!idle;return `<div class="smdph ${idle?'idle':''}"><h3>เฟส ${i+1}${idle?'<span class="pill gy">ไม่ได้ใช้</span>':''}</h3>
+    <div><span>แรงดัน</span><b>${has?mdF1(ch[V[i]])+' V':'—'}</b></div><div><span>กระแส</span><b>${has?mdF1(ch[I[i]])+' A':'—'}</b></div><div><span>กำลังไฟ</span><b>${has?mdF1(ch[P[i]])+' kW':'—'}</b></div>
+    <div class="smdpb"><i style="width:${has?Math.min(100,(ch[I[i]]||0)/(ph===1?30:40)*100):0}%"></i></div></div>`}).join('');
+  /* ควรดู */
+  const AL=[];
+  if(out&&r&&!r.nocache&&r.at&&!on)AL.push(['rd','ติดตั้งอยู่แต่ไม่ส่งข้อมูลมา '+moAge(r.at),r.at<Date.parse(a+'T00:00:00+07:00')?'ค่าสุดท้ายก่อนวันติดตั้ง แปลว่ายังไม่มีข้อมูลเข้าเลย เช็กไฟเลี้ยงและ Wi-Fi':'เช็กไฟเลี้ยงและ Wi-Fi ที่หน้างาน หรือถ้าถอดเครื่องแล้ว กด "รับเครื่องคืน"']);
+  if(over)AL.push(['or','เลยวันเก็บมา '+(-dLeft(b.to))+' วัน','กด "รับเครื่องคืน" ในแท็บการจองเครื่อง แล้วระบบจะเก็บข้อมูลให้คืนนั้น']);
+  if(on&&r.ch){const neg=P.filter((k,i)=>(ph!==1||i===0)&&(r.ch[k]||0)<-0.05);if(neg.length)AL.push(['rd','กำลังไฟติดลบที่ '+neg.map(k=>'เฟส '+k.slice(-1)).join(', '),'บ้านที่ยังไม่มีโซลาร์ ไม่ควรติดลบ CT น่าจะใส่กลับด้าน']);
+    if(ph===3){const lo=V.filter(k=>(r.ch[k]||0)<200);if(lo.length)AL.push(['rd','แรงดันต่ำที่ '+lo.map(k=>'เฟส '+k.slice(-1)).join(', '),'ใบสำรวจบอกไฟ 3 เฟส สายวัดแรงดันเฟสนั้นอาจหลุด'])}}
+  if(S0){let g=0,ga=null;const st=S0.step||5;for(let k=1;k<S0.pts.length;k++){const d=S0.pts[k][0]-S0.pts[k-1][0];if(d>g){g=d;ga=S0.pts[k-1][0]}}
+    if(g>=60){const d0=mdIso(S0.a,Math.floor(ga/1440));AL.push(['or','ข้อมูลขาด '+(g>=120?Math.round(g/60)+' ชม.':g+' นาที'),`${fd(d0)} ${mdHm(ga+st)} – ${mdHm(ga+g)}`])}}
+  if(!AL.length)AL.push(['ok',S0?'ข้อมูลต่อเนื่อง ไม่มีอะไรต้องดู':'ยังไม่มีอะไรต้องดู',S0?'':'กด "อัปเดตข้อมูลกราฟ" เพื่อดูข้อมูลตลอดช่วง']);
+  const alerts=AL.map(([k,h,s])=>`<div class="smdal"><i class="${k}"></i><span><b>${esc(h)}</b>${s?`<small>${esc(s)}</small>`:''}</span></div>`).join('');
+  /* กราฟ */
+  const rg=S.f.mdr||'a',md=S.f.mdm||'t';
+  const gotTxt=c.data&&c.data.got?`ข้อมูลเมื่อ ${moAge(c.data.got)}ที่แล้ว${c.data.src==='file'?' (จากไฟล์ที่เก็บแล้ว)':''}`:'';
+  const upd=`<button class="btn sm" data-mdref="${esc(b.id)}" ${c.busy||!mtHasMac(b.device)?'disabled':''} title="ดึงข้อมูลช่วงที่ติดตั้งจาก Momo 1 ครั้ง">${c.busy?'กำลังดึง…':'อัปเดตข้อมูลกราฟ'}</button>`;
+  const chart=`<section class="card pad smdch"><div class="smdcb"><div><div class="ptl">${svg('bolt','currentColor',2)}${rg==='d'?'กราฟโหลดวันนี้':'กราฟโหลดตลอดช่วงติดตั้ง'}</div><span class="sub">${S0?(rg==='d'?mdDay(t):mdDay(S0.a)+' – '+mdDay(S0.days.length?S0.days[S0.days.length-1].d:S0.z))+', ทุก '+(S0.step||5)+' นาที':''}${gotTxt?'. '+gotTxt:''}</span></div>
+    <div class="smdchips"><button type="button" data-mdr="d" aria-pressed="${rg==='d'}">วันนี้</button><button type="button" data-mdr="a" aria-pressed="${rg==='a'}">ทั้งช่วง</button><span></span><button type="button" data-mdm="t" aria-pressed="${md==='t'}">รวม</button><button type="button" data-mdm="p" aria-pressed="${md==='p'}">แยกเฟส</button>${upd}</div></div>
+    ${S0?`<div class="smdfig"><svg id="smdch" role="img" aria-label="กราฟกำลังไฟตามเวลา"></svg><div class="smdtip" id="smdtip"></div></div><div class="smdlg">${md==='t'?'<span><i style="background:var(--cl-green-700)"></i>กำลังไฟรวม (kW)</span>':[0,1,2].filter(i=>ph!==1||i===0).map(i=>`<span><i style="background:${['#2f6b0a','#8dc63f','#6a6e78'][i]}"></i>เฟส ${i+1}</span>`).join('')}<span><i class="pk"></i>ช่วง On-Peak (จ.–ศ. 09–22 น.)</span></div>`
+      :`<div class="empty">${c.busy?'กำลังดึงข้อมูล…':c.err?esc(c.err):emp('bolt','ยังไม่มีข้อมูลกราฟของการจองนี้','กด "อัปเดตข้อมูลกราฟ" ดึงจาก Momo 1 ครั้ง')}</div>`}</section>`;
+  const mx=days.length?Math.max(...days.map(x=>x.kwh)):0;
+  const daysH=days.length?days.map(x=>{const part=x.d===t&&out;return `<div class="smddr ${part?'part':''}"><span>${mdDay(x.d)}</span><span class="smddb" title="On-Peak ${mdF1(x.on)} · Off-Peak ${mdF1(x.kwh-x.on)} kWh"><i style="width:${mx?x.on/mx*100:0}%;background:#f2a48f"></i><i style="width:${mx?(x.kwh-x.on)/mx*100:0}%;background:var(--cl-green-600)"></i></span><b>${mdF1(x.kwh)}${part?' *':''}</b></div>`}).join('')+(out&&days.some(x=>x.d===t)?'<span class="sub">* วันนี้ยังไม่ครบวัน</span>':''):'<div class="sub">ยังไม่มีข้อมูล</div>';
+  const m=b.momo||{};
+  const info=[['ช่วงที่มีข้อมูล',S0&&S0.first?fd(S0.first.slice(0,10))+' '+S0.first.slice(11,16)+' – '+fd(S0.last.slice(0,10))+' '+S0.last.slice(11,16):'—'],['หน่วยไฟรวม',S0?mdF1(sum)+' kWh':'—'],['ไฟล์ในโฟลเดอร์งาน',m.fileId?`ข้อมูล ${m.pct}% ของช่วงที่ติดตั้ง`:b.status==='returned'?'รอเก็บคืนนี้':'เก็บให้หลังรับเครื่องคืน']];
+  const bot=`<div class="smdbot"><section class="card pad"><div class="smdcb"><div class="ptl">${svg('cal','currentColor',2)}หน่วยไฟรายวัน</div><div class="smdlg" style="margin:0"><span><i class="pk2"></i>On-Peak</span><span><i style="background:var(--cl-green-600)"></i>Off-Peak</span></div></div><div class="smddays">${daysH}</div></section>
+    <section class="card pad"><div class="ptl">${svg('doc','currentColor',2)}ข้อมูลของการจองนี้</div><div class="smdio">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="smdact">${m.url?`<button class="btn" data-mtfile="${esc(b.id)}">เปิดไฟล์ CSV</button>`:''}${b.jobId?`<button class="btn" data-osel="${esc(b.jobId)}">ดูงาน</button>`:''}</div></section></div>`;
+  if(S0)setTimeout(()=>mdDraw(S0,rg,md,ph),0);
+  return head+`<div class="smdvs">${chips}</div><div class="smdtop">${dial}<section class="card pad"><div class="smdcb"><div class="ptl">${svg('bolt','currentColor',2)}แต่ละเฟส</div><span class="sub">${ph===1?'บ้านไฟ 1 เฟส ตามใบสำรวจ':ph===3?'ไฟ 3 เฟส ตามใบสำรวจ':'ใบสำรวจยังไม่ระบุจำนวนเฟส'}${r&&r.at&&!on?', ค่าสุดท้ายที่ส่งมา':''}</span></div><div class="smdphs">${phs}</div>
+    <div class="ptl" style="margin-top:18px">${svg('bell','currentColor',2)}ควรดู</div>${alerts}</section></div>${chart}${bot}
+    <p class="sub" style="margin:12px 0 0">ระบบถาม Momo เฉพาะตอนกดปุ่ม ข้อมูลอาจช้ากว่าจริงถึง 5 นาที (แพ็กเกจ Free)</p>`;
+}
+let MD_RO=null;
+function mdDraw(S0,rg,md,ph){const s=document.getElementById('smdch'),tip=document.getElementById('smdtip');if(!s)return;
+  const t=today(),day0=S0.a;let pts=S0.pts.map(p=>{const di=Math.floor(p[0]/1440);return {d:mdIso(day0,di),m:p[0]-di*1440,t:p[1],p:[p[2],p[3],p[4]]}});
+  let dl=[...new Set(pts.map(p=>p.d))];if(rg==='d'){dl=dl.filter(d=>d===t);if(!dl.length)dl=[pts.length?pts[pts.length-1].d:t];pts=pts.filter(p=>dl.includes(p.d))}
+  const N=dl.length,PC=['#2f6b0a','#8dc63f','#6a6e78'],gapMax=(S0.step||5)*2+1;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=38,pr=10,pt=10,pb=28,iw=W-pl-pr,ih=H-pt-pb;
+    const X=(d,m)=>pl+(dl.indexOf(d)*1440+m)/(N*1440)*iw;
+    const vals=pts.map(p=>md==='t'?p.t:Math.max(...p.p)),raw=Math.max(.5,...vals)*1.1,stp=raw<=2?.5:raw<=5?1:raw<=10?2:5,ym=Math.max(stp*2,Math.ceil(raw/stp)*stp),Y=v=>pt+ih-Math.max(0,v)/ym*ih;
+    let g='';
+    dl.forEach((d,i)=>{const w=new Date(d+'T00:00:00Z').getUTCDay();if(w>0&&w<6)g+=`<rect x="${X(d,540)}" y="${pt}" width="${X(d,1320)-X(d,540)}" height="${ih}" fill="#fdf0ea"/>`;
+      if(i)g+=`<line x1="${X(d,0)}" x2="${X(d,0)}" y1="${pt}" y2="${pt+ih}" stroke="#d5d8de" stroke-dasharray="3 4"/>`;
+      if(N>1&&iw/N>64)g+=`<text x="${X(d,720)}" y="${H-8}" text-anchor="middle" font-size="14" fill="#6a6e78">${mdDay(d)}</text>`});
+    if(N===1)for(let h=0;h<=24;h+=W>560?3:6)g+=`<text x="${X(dl[0],h*60)}" y="${H-8}" text-anchor="${h===0?'start':h===24?'end':'middle'}" font-size="14" fill="#6a6e78">${String(h).padStart(2,'0')}:00</text>`;
+    for(let v=0;v<=ym+1e-9;v+=stp){const y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eceef1"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="14" fill="#6a6e78">${Math.round(v*10)/10}</text>`}
+    const path=fn=>{let o='',pd=null,pm=-99;pts.forEach(p=>{const cmd=p.d!==pd||p.m-pm>gapMax?'M':'L';o+=cmd+X(p.d,p.m).toFixed(1)+' '+Y(fn(p)).toFixed(1);pd=p.d;pm=p.m});return o};
+    if(md==='t')g+=`<path d="${path(p=>p.t)}" fill="none" stroke="var(--cl-green-700)" stroke-width="1.6" stroke-linejoin="round"/>`;
+    else [0,1,2].filter(i=>ph!==1||i===0).forEach(i=>{g+=`<path d="${path(p=>p.p[i])}" fill="none" stroke="${PC[i]}" stroke-width="1.4" stroke-linejoin="round"/>`});
+    g+=`<line id="mdcx" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#111214" opacity="0"/><circle id="mdcd" r="4.5" fill="#111214" opacity="0"/>`;
+    s.innerHTML=g;
+    s.onpointermove=e=>{const rc=s.getBoundingClientRect(),x=e.clientX-rc.left;if(x<pl||x>W-pr)return s.onpointerleave();const pos=(x-pl)/iw*N*1440,di=Math.min(N-1,pos/1440|0),m=pos-di*1440,dd=dl[di];
+      let best=null;for(const p of pts)if(p.d===dd&&(!best||Math.abs(p.m-m)<Math.abs(best.m-m)))best=p;if(!best)return;const cx=X(best.d,best.m),v=md==='t'?best.t:best.p[0];
+      const l=s.querySelector('#mdcx'),c=s.querySelector('#mdcd');l.setAttribute('x1',cx);l.setAttribute('x2',cx);l.setAttribute('opacity',.25);c.setAttribute('cx',cx);c.setAttribute('cy',Y(v));c.setAttribute('opacity',1);
+      tip.innerHTML=`${mdDay(best.d)} ${mdHm(best.m)}<br><b>${mdF1(best.t)} kW</b>${ph!==1?' · '+best.p.map(mdF1).join(' / '):''}${mdOn(best.d,best.m)?' · On-Peak':''}`;tip.style.left=Math.max(80,Math.min(W-80,cx))+'px';tip.style.top=Y(v)+'px';tip.style.opacity=1};
+    s.onpointerleave=()=>{tip.style.opacity=0;const l=s.querySelector('#mdcx'),c=s.querySelector('#mdcd');l&&l.setAttribute('opacity',0);c&&c.setAttribute('opacity',0)}};
+  if(MD_RO)MD_RO.disconnect();MD_RO=new ResizeObserver(draw);MD_RO.observe(s)}
 function viewMeter(){
   if(!S.loaded.meters)return '<div class="card empty">กำลังโหลด…</div>';
+  if(mtList().some(mtHasMac)&&(S.f.mtv||'dash')==='dash')return viewMeterDash();
   moStLoad();
   const t=today();const all=mtActive();const nm=b=>b.jobId&&S.jobs[b.jobId]?(S.jobs[b.jobId].title||b.title):b.title;
   const now=d=>all.find(b=>b.device===d&&b.status!=='returned'&&b.from<=t&&b.to>=t)||all.find(b=>b.device===d&&b.status==='out');
@@ -1494,7 +1607,7 @@ function viewMeter(){
   const list=all.filter(b=>b.status!=='returned'||mtEnd(b)>=isoAdd(t,-14)).sort((a,b)=>a.from.localeCompare(b.from));
   const st=b=>!b.device?['o','รอจัดเครื่อง']:b.status==='returned'?['gy','คืนแล้ว']:b.status==='out'?(b.to<t?['rd','เลยวันเก็บ']:['b','ติดตั้งอยู่']):b.from<=t?['o','ถึงวันติดตั้ง']:['ok','จองแล้ว'];
   const ib=(ic,lab,attr,off)=>`<button type="button" class="ib" ${off?'disabled':attr} aria-label="${lab}" title="${off||lab}">${svg(ic,'currentColor',2)}</button>`;
-  return pageHead('สมาร์ทมิเตอร์',`เครื่องวัดพฤติกรรมไฟ ${mtList().length} เครื่อง`,`${mtList().some(mtHasMac)&&!(S.me&&S.me.role==='sales')?`<button class="btn" data-mtask="1" ${MO.busy?'disabled':''} title="ถาม Momo ว่าแต่ละเครื่องส่งข้อมูลอยู่ไหม (ถามเครื่องเดิมได้ทุก 5 นาที)">${MO.busy?'กำลังถาม…':'ถามสถานะเครื่อง'}</button>`:''}<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
+  return pageHead('สมาร์ทมิเตอร์',`เครื่องวัดพฤติกรรมไฟ ${mtList().length} เครื่อง`,`${mtList().some(mtHasMac)?mdSeg():''}${mtList().some(mtHasMac)&&!(S.me&&S.me.role==='sales')?`<button class="btn" data-mtask="1" ${MO.busy?'disabled':''} title="ถาม Momo ว่าแต่ละเครื่องส่งข้อมูลอยู่ไหม (ถามเครื่องเดิมได้ทุก 5 นาที)">${MO.busy?'กำลังถาม…':'ถามสถานะเครื่อง'}</button>`:''}<button class="btn" data-mtnow="1">บันทึกเครื่องที่ใช้อยู่</button><button class="btn pri" data-mtnew="1">${svg('plus','#fff',2.4)}จองเครื่อง</button>`)+`
   <div class="mtcs">${mtList().map(card).join('')}</div>
   ${wait.length?`<section class="card sal"><div class="phd"><div class="ptl">${svg('bell','currentColor',2)}คำขอรอจัดเครื่อง<span class="tdn">${wait.length}</span></div><span class="sub">ช่วงที่ขอไม่มีเครื่องว่าง กดแก้ไขเพื่อเลื่อนวันหรือเลือกเครื่อง</span></div></section>`:''}
   <section class="card"><div class="phd"><div class="ptl">${svg('cal','currentColor',2)}ตารางการใช้เครื่อง 6 สัปดาห์</div><div class="mlg"><span><i class="booked"></i>จองแล้ว</span><span><i class="out"></i>ติดตั้งอยู่</span><span><i class="returned"></i>คืนแล้ว</span></div></div>${tl}</section>
@@ -2748,7 +2861,7 @@ async function saveMeterNow(){const v=readF('mtN');const E=$('#mtNE');const dev=
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   if(e.target.closest('.ibs a'))return;
-  if(e.target.closest('a.mi[target]:not([data-plant])'))return;const t=e.target.closest('[data-plant],[data-jmine],[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-ochat],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
+  if(e.target.closest('a.mi[target]:not([data-plant])'))return;const t=e.target.closest('[data-plant],[data-jmine],[data-mpop],[data-fmrow],[data-mpy],[data-mpick],[data-mn],[data-bk],[data-jmo],[data-viewas],[data-nd],[data-nt],[data-nm],[data-copy],[data-go],[data-qclose],[data-cmo],[data-cnosv],[data-cst],[data-cnn],[data-cclr],[data-cnp],[data-edit],[data-qm],[data-qd],[data-status],[data-phase],[data-mine],[data-minetoggle],[data-clear],[data-kbt],[data-eqc],[data-eqnew],[data-eqedit],[data-eqdel],[data-jdel],[data-mtnew],[data-mtedit],[data-mtout],[data-mtret],[data-mtcancel],[data-mtask],[data-mtfile],[data-mtsave],[data-mtv],[data-mtd],[data-mdr],[data-mdm],[data-mdref],[data-sbtog],[data-eqview],[data-cpy],[data-eqdoc],[data-eqx],[data-eqt],[data-hday],[data-qv],[data-qstep],[data-qtoday],[data-jv],[data-cday],[data-wbt],[data-fmnew],[data-fmedit],[data-fmdel],[data-fmc],[data-eqjobs],[data-qk],[data-qsel],[data-sst],[data-osel],[data-ochat],[data-dtab],[data-regedit],[data-impedit],[data-svnew],[data-svedit],[data-svdel],[data-cpy],[data-mclose],[data-kbc],[data-kbs],[data-kbdel],[data-dclose],[data-sel],[data-jback],[data-rtab],[data-trres],[data-trdel],[data-trempty],[data-more],[data-pg],[data-pgto],[data-act],[data-save],[data-cancel],[data-mdel],[data-pdel],#padd,#ximport,[data-adduser]');
   if(!t)return;
   if(t.dataset.cnp){S.f.cnp=!S.f.cnp;render();return}
   if(t.dataset.mpop){const k=t.dataset.mpop;if(S.mp&&S.mp.key===k){S.mp=null}else{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(S.f[k]||0));S.mp={key:k,y:d.getFullYear()}}render();return}
@@ -2796,6 +2909,11 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mtedit){openMeter(t.dataset.mtedit);return}
   if(t.dataset.mtout){await w('meters/'+t.dataset.mtout,{status:'out',outAt:today()}).then(()=>toast('บันทึกว่าติดตั้งเครื่องแล้ว'),()=>{});return}
   if(t.dataset.mtask){moStLoad(true);return}
+  if(t.dataset.mtv){S.f.mtv=t.dataset.mtv;render();return}
+  if(t.dataset.mtd){S.f.mtd=t.dataset.mtd;render();return}
+  if(t.dataset.mdr){S.f.mdr=t.dataset.mdr;render();return}
+  if(t.dataset.mdm){S.f.mdm=t.dataset.mdm;render();return}
+  if(t.dataset.mdref){mdSeries(t.dataset.mdref,true);return}
   if(t.dataset.mtfile){const b=S.meters[t.dataset.mtfile];if(b&&b.momo&&b.momo.url)window.open(b.momo.url,'_blank','noopener');return}
   if(t.dataset.mtsave){const id=t.dataset.mtsave;toast('กำลังดึงข้อมูลจาก Momo… อาจใช้เวลาครึ่งนาที');try{const r=await S.db.call('momoSave',{id});const m=r.momo||{};toast(m.fileId?`เก็บแล้ว ${Number(m.rows||0).toLocaleString("th-TH")} แถว · ${m.pct}% ของช่วงที่ติดตั้ง`:'ไม่มีข้อมูลในช่วงนี้')}catch(e){toast(e.message||'ดึงข้อมูลไม่สำเร็จ')}return}
   if(t.dataset.mtret){await w('meters/'+t.dataset.mtret,{status:'returned',returnedAt:today()}).then(()=>toast('รับเครื่องคืนแล้ว'),()=>{});return}
