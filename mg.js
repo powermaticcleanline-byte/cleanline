@@ -428,10 +428,12 @@ function introToday(app){if(matchMedia('(prefers-reduced-motion: reduce)').match
   ['scroll','mousedown','keydown','hashchange'].forEach(t=>addEventListener(t,hide,true))})();
 
 function manFiles(j){const df=j.sv&&j.sv.drawFile,sl=j.singleLine,needSl=j.stage>=ST.DOCS;
+  const pd=j.peaDoc&&j.peaDoc.pdf?j.peaDoc:null;   // แบบรับรองตนเอง กฟภ. ที่ Man ทำ (PDF ไว้พิมพ์ + Word ไว้แก้)
+  const peaLn=()=>pd?`<li class="ok"><span class="k">✓</span><span>แบบรับรองตนเอง กฟภ. · <a class="lk" href="${esc(safeUrl(pd.pdf.url)||'#')}" target="_blank" rel="noopener">PDF</a>${pd.docx?` · <a class="lk" href="${esc(safeUrl(pd.docx.url)||'#')}" target="_blank" rel="noopener">Word</a>`:''}</span></li>`:`<li><span class="k">·</span><span>แบบรับรองตนเอง กฟภ. <span class="sub">${j.docs?.sentTon?'ยื่นการไฟฟ้าแล้ว':'รอทีมใน Man ทำ'}</span></span></li>`;
   const ln=(t,f,miss)=>`<li class="${f?'ok':''}"><span class="k">${f?'✓':'·'}</span><span>${esc(t)}${f?` · <a class="lk" href="${esc(safeUrl(f.url)||'#')}" target="_blank" rel="noopener">เปิดไฟล์</a>`:` <span class="sub">${esc(miss)}</span>`}</span></li>`;
-  if(!df&&!needSl&&!sl)return '';
+  if(!df&&!needSl&&!sl&&!pd)return '';
   return `<section class="act" aria-label="ไฟล์จากทีมช่าง"><div><h2>ไฟล์จากทีมช่าง</h2></div>
-   <ul class="need">${df?ln('แบบติดตั้ง',df,''):''}${needSl||sl?ln('Single Line สำหรับยื่นขนานไฟ',sl,j.docs?.sentTon?'ยื่นการไฟฟ้าแล้ว ไม่ต้องอัปโหลด':'รอทีมใน Man อัปโหลด'):''}</ul></section>`}
+   <ul class="need">${df?ln('แบบติดตั้ง',df,''):''}${needSl||sl?ln('Single Line สำหรับยื่นขนานไฟ',sl,j.docs?.sentTon?'ยื่นการไฟฟ้าแล้ว ไม่ต้องอัปโหลด':'รอทีมใน Man อัปโหลด'):''}${needSl||pd?peaLn():''}</ul></section>`}
 /* 19 ปักหมุดงาน (เก็บในเครื่อง แยกต่อคน) */
 const pinKey=()=>'cl.pins.'+(S.me.id||'');
 function pins(){try{return JSON.parse(localStorage.getItem(pinKey())||'[]').filter(id=>S.jobs[id])}catch(e){return []}}
@@ -689,6 +691,7 @@ function bellItems(){
   const nmOf=j=>j.title||cOf(j).name||'ไม่มีชื่อไซต์';
   act.filter(j=>j.stage===ST.ACCEPT).forEach(j=>L.push({g:'q',j,t:nmOf(j),s:`ขอคิวสำรวจ ${j.queueDate?fd(j.queueDate)+(j.queueTime?' · '+j.queueTime:''):'ยังไม่ระบุวัน'}${j.salesTeam?' · ทีม '+j.salesTeam:''}`,at:j.stageSince}));
   act.filter(j=>j.stage===ST.INSREQ).forEach(j=>L.push({g:'i',j,t:nmOf(j),s:`ลูกค้าตกลงแล้ว${j.wantInstallDate?' · สะดวก '+fd(j.wantInstallDate):''}`,at:j.stageSince}));
+  act.filter(j=>j.stage===ST.DOCS&&j.peaDoc&&j.peaDoc.pdf&&!(j.docs&&j.docs.sentTon)).forEach(j=>L.push({g:'d',j,t:nmOf(j),s:'Man ทำแบบรับรองตนเอง กฟภ. แล้ว · โหลดไปพิมพ์',at:j.peaDoc.at||j.stageSince}));   // 12 ธ.ค. เอกสาร กฟภ. จาก Man
   Object.values(S.services||{}).filter(x=>x.type==='CM'&&x.status!=='closed').forEach(x=>{const jj=mainJob(x.siteId);if(jj)L.push({g:'c',j:jj,site:x.siteId,t:nmOf(jj),s:'แจ้งซ่อม: '+(x.symptom||'')+' · แจ้ง '+fd(x.date),at:x.createdAt})});
   pmList(30).forEach(({j,due})=>{const n=dLeft(due);L.push({g:'p',j,t:nmOf(j),s:n<0?`เลยกำหนดตรวจเช็กมา ${-n} วัน`:n===0?'ครบกำหนดตรวจเช็กวันนี้':`ครบกำหนดตรวจเช็กใน ${n} วัน (${fd(due)})`,at:Date.parse(due)-30*864e5,warn:n<0})});
   return L;
