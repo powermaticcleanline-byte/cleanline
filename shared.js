@@ -33,3 +33,6 @@ function pid(c,m){return (c+'-'+m).replace(/[^A-Za-z0-9_.-]+/g,'-').replace(/^[.
 /* KPI (1.2.19): โหลดตัวสร้างไฟล์ FM-EN-028-A เมื่อจำเป็นเท่านั้น */
 const clLoadKpi=(()=>{let p=null;const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดตัวสร้างไฟล์ไม่สำเร็จ'));document.head.appendChild(s)});
   return ()=>p||(p=(window.JSZip?Promise.resolve():ld('jszip.min.js?v=3.10.1')).then(()=>window.CLKPI||ld('kpi.js?v=1')).then(()=>window.CLKPI).catch(e=>{p=null;throw e}))})();
+// เอกสาร กฟภ. (แบบรับรองตนเอง): โหลด JSZip + jsPDF + pea.js เมื่อใช้ครั้งแรก
+const clLoadPea=(()=>{let p=null;const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดตัวสร้างเอกสารไม่สำเร็จ'));document.head.appendChild(s)});
+  return ()=>p||(p=(window.JSZip?Promise.resolve():ld('jszip.min.js?v=3.10.1')).then(()=>window.jspdf||ld('jspdf.umd.min.js?v=2.5.2')).then(()=>window.CLPea||ld('pea.js?v=1')).then(()=>window.CLPea).catch(e=>{p=null;throw e}))})();
