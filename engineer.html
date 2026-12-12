@@ -1371,6 +1371,70 @@ html.desk .cd .cev,html.desk .mcg span,html.desk .dtdr small,html.desk .jnote sm
 html.desk .cd .cev{line-height:1.35}
 /* polish: แผงปุ่มขวาของฟอร์มสำรวจ/ติดตั้ง ปุ่มเต็มความกว้างแผงทุกขนาดจอ (เดิม ≤1100px ปุ่มหดชิดขวา ขอบซ้ายขวาไม่เท่ากัน) */
 html.desk:is([data-rt="ns"],[data-rt="ic"]) .abar .in{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+/* ===== เอกสาร กฟภ. (แบบรับรองตนเอง) 12 ธ.ค. 69 · prefix .pea ===== */
+.pea-hd{background:linear-gradient(160deg,var(--cl-green-900) 0%,var(--cl-green-700) 60%,#447f10 100%);color:#fff;padding:12px 16px 20px}
+.pea-hd .r{display:flex;align-items:center;gap:12px}.pea-hd h1{margin:0;font-size:20px;line-height:1.3;font-weight:600}.pea-hd p{margin:0;font-size:14px;opacity:.92}
+.pea-hd .bk{width:44px;height:44px;flex:none;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}.pea-hd .bk svg{width:22px;height:22px}
+.pea-pg{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px}.pea-pg i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.pea-pg i::before{content:"";display:block;height:100%;width:var(--p);background:#d9f99d;border-radius:9px;transition:width .3s}
+.pea-m{padding:14px 14px 150px}
+.pea-c{background:var(--sf);border-radius:20px;padding:14px;box-shadow:0 1px 0 var(--ln)}.pea-c h2{margin:0;font-size:16px;font-weight:600}.pea-c>p{margin:2px 0 12px;font-size:14px;color:var(--mut)}
+.pea-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pea-ti{position:relative;aspect-ratio:1;border:1.5px dashed #cfd5c9;border-radius:16px;background:#fafbf8;overflow:hidden;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.pea-ti.ok{border:0;color:#fff;background:#dfe4da}.pea-ti .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pea-ti.ok::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.72))}
+.pea-ti>span{position:relative;z-index:1}.pea-ti .no{position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:99px;background:#eceee9;color:#525c6e;display:grid;place-items:center;font-size:13px;font-weight:600}
+.pea-ti.ok .no{background:var(--cl-green-700);color:#fff}.pea-ti .no svg{width:15px;height:15px;stroke-width:3}
+.pea-ti .ct{position:absolute;top:8px;right:7px;font-size:12px;background:rgba(22,23,29,.78);color:#fff;border-radius:99px;padding:1px 8px}
+.pea-ti .tl{font-size:14px;font-weight:500;line-height:1.25}.pea-ti .tp{font-size:13px;color:var(--okTx);margin-top:2px}
+.pea-err{background:var(--cl-bad-bg);color:var(--cl-bad);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.pea-ft{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;padding:10px 16px 8px;background:linear-gradient(rgba(244,245,249,0),var(--bg) 30%)}
+.pea-ft .miss{margin:0 0 6px;font-size:13px;color:var(--cl-bad);text-align:center}.pea-ft .btn{width:100%}
+.pea-ov{position:fixed;inset:0;z-index:60;background:rgba(17,18,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.pea-sh{background:var(--sf);width:100%;max-width:520px;max-height:88vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;padding-bottom:var(--safe)}
+.pea-sh .h{padding:16px 16px 10px;border-bottom:1px solid var(--ln)}.pea-sh h3{margin:0;font-size:17px;font-weight:600}.pea-sh .h p{margin:2px 0 8px;font-size:14px;color:var(--mut)}
+.pea-fd{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}.pea-fd button{flex:none;border:1.5px solid #dfe3db;background:#fff;border-radius:99px;padding:6px 12px;min-height:40px;font:inherit;font-size:14px;color:var(--ink)}
+.pea-fd button.on{background:var(--accBg);border-color:var(--acc);color:var(--accTx);font-weight:600}
+.pea-fd label{margin-left:auto;flex:none;border:1.5px solid #dfe3db;border-radius:99px;padding:6px 12px;min-height:40px;display:flex;align-items:center;font-size:14px;cursor:pointer}.pea-fd label:focus-within{outline:3px solid var(--cl-lime-500)}
+.pea-fd input{position:absolute;opacity:0;width:1px;height:1px}
+.pea-gr{overflow-y:auto;padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;min-height:120px}
+.pea-pi{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:#eceee9;font:inherit;cursor:pointer}
+.pea-pi img{width:100%;height:100%;object-fit:cover;display:block}.pea-pi.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.pea-pi .n{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#fff;font-size:14px;display:grid;place-items:center;font-weight:600}
+.pea-pi .u{position:absolute;left:4px;top:4px;font-size:12px;background:rgba(22,23,29,.78);color:#fff;border-radius:6px;padding:1px 6px}
+.pea-pi .nm{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#fff;padding:12px 6px 3px;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pea-pi.nt{aspect-ratio:auto;min-height:56px;background:#f5f6f2;color:var(--ink);text-align:left;padding:8px 10px;font-size:13px;word-break:break-all}.pea-pi.nt .nm{display:none}
+.pea-em{grid-column:1/-1;text-align:center;color:var(--mut);font-size:14px;padding:28px 8px}
+.pea-old{margin:8px 12px 0;padding:8px 12px;border-radius:12px;background:var(--warnBg);color:var(--warn);font-size:13px}
+.pea-sf{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--ln)}.pea-sf .btn{flex:1}.pea-sf .btn.pri{flex:2}
+.pea-dn{padding:22px 18px}.pea-dn h3{font-size:20px;margin:0 0 4px}.pea-dn>p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.pea-st{list-style:none;margin:0 0 14px;padding:0;font-size:14px}.pea-st li{padding:6px 0;color:#9aa09a;display:flex;gap:10px}.pea-st li.d{color:var(--ink)}.pea-st li.d::before{content:"✓";color:var(--acc);font-weight:700}.pea-st li.c{color:var(--ink);font-weight:600}.pea-st li:not(.d)::before{content:"•"}
+.pea-a4{position:relative;container-type:inline-size;aspect-ratio:595/842;background:#fff center/100% 100% no-repeat;box-shadow:0 16px 40px -24px rgba(0,0,0,.45)}
+.pea-a4 .im{position:absolute;overflow:hidden;background:#eceee9}.pea-a4 .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pea-a4 .emp{position:absolute;left:14.3%;width:76.3%;top:14%;height:66%;border:2px dashed #d0d4cc;border-radius:6px;display:grid;place-items:center;color:#8a918c;text-align:center;font-size:2.6cqw}
+.pea-a4 .ll{position:absolute;left:37%;top:10.4%;font-size:2cqw;color:#16171d;white-space:nowrap}
+html.desk .pea-d{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}
+html.desk .pea-l .pea-c{padding:18px;border:1px solid var(--ln);box-shadow:none}
+.pea-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:#fafbf8;border-radius:16px;padding:8px 10px;margin-top:6px;min-height:56px;font:inherit;color:var(--ink);cursor:pointer}
+.pea-row:hover{background:#f0f4ec}.pea-row.cur{outline:2px solid var(--acc);outline-offset:-2px;background:#f4f9ef}
+.pea-row .no{flex:none;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;font-size:14px;font-weight:600;background:#eceee9;color:#525c6e}.pea-row.ok .no{background:var(--acc);color:#fff}.pea-row .no svg{width:15px;height:15px;stroke-width:3}
+.pea-row .x{flex:1;min-width:0}.pea-row b{display:block;font-weight:500;font-size:15px;line-height:1.35}.pea-row small{display:block;font-size:14px;color:var(--mut)}
+.pea-row .th{display:flex;gap:4px}.pea-row .th img{width:42px;height:32px;border-radius:6px;object-fit:cover}.pea-row .ad{flex:none;font-size:14px;color:var(--okTx);font-weight:500}
+.pea-pv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;position:sticky;top:12px;height:calc(100vh - 24px);min-height:560px}
+.pea-rl{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:4px 6px 4px 2px}
+.pea-rl button{border:0;background:none;padding:0;color:var(--mut);font:inherit;font-size:14px;text-align:center;cursor:pointer}
+.pea-rl .pea-a4{box-shadow:0 1px 3px rgba(0,0,0,.18);outline:2px solid transparent;outline-offset:3px}.pea-rl button:hover .pea-a4{outline-color:#c9d8bb}.pea-rl button.on .pea-a4{outline-color:var(--acc)}.pea-rl button.on{color:var(--ink);font-weight:500}.pea-rl button.e .pea-a4{opacity:.55}
+.pea-rl .pea-a4 .emp{border-width:1px;font-size:0}
+.pea-mn{display:flex;flex-direction:column;gap:12px;align-items:center;min-height:0}.pea-mn .pea-a4{width:min(100%,calc((100vh - 84px) * .7067))}
+.pea-nv{display:flex;align-items:center;gap:10px;width:100%;font-size:15px}.pea-nv b{flex:1;text-align:center;font-weight:500}.pea-nv small{color:var(--mut);font-size:14px}
+.pea-nv button{width:44px;height:44px;border-radius:99px;border:1.5px solid #d6ddd0;background:#fff;color:var(--ink);font-size:20px;cursor:pointer}.pea-nv button:disabled{opacity:.35;cursor:default}
+html.desk .pea-ov{align-items:center}html.desk .pea-sh{max-width:860px;border-radius:24px;max-height:86vh}html.desk .pea-gr{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 20px}
+html.desk .pea-sf{justify-content:flex-end}html.desk .pea-sf .btn{flex:none;padding:0 24px}html.desk .pea-dn{max-width:520px}
+html.desk .pea-dh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 20px}html.desk .pea-dh h1{margin:4px 0 0;font-size:32px;font-weight:700;line-height:1.2}html.desk .pea-dh p{margin:4px 0 0;color:var(--mut);font-size:15px}
+html.desk .pea-dh .act{display:flex;align-items:center;gap:12px}html.desk .pea-dh .miss{margin:0;font-size:14px;color:var(--cl-bad);max-width:300px;text-align:right}html.desk .pea-dh .btn{white-space:nowrap}
+.pea-cr{font-size:14px;color:var(--mut)}.pea-cr button{border:0;background:none;font:inherit;color:var(--mut);padding:0;cursor:pointer}.pea-cr b{color:var(--ink);font-weight:500}
+.pea-note{background:#f6f7f4;border-radius:14px;padding:10px 12px;font-size:14px;color:#3a3f47;margin:10px 0 4px}
+.peac .hint{margin:0 0 10px}
+html.desk .pea-pi .nm,html.desk .pea-pi .u,html.desk .pea-old,html.desk .pea-pi.nt{font-size:14px}
 </style>
 <link rel="stylesheet" media="(min-width:1024px)" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 </head>
@@ -1887,7 +1951,7 @@ function viewJob(id){
      ${r.systemType||r.wantKwp?row('ลูกค้าอยากได้',esc([r.systemType,r.wantKwp?r.wantKwp+' kWp':''].filter(Boolean).join(' · '))):''}
      ${j.salesNote?`<div class="jnote"><small>หมายเหตุจากเซลส์</small>${esc(j.salesNote)}</div>`:''}${j.woNote?`<div class="jnote"><small>หมายเหตุใบงาน</small>${esc(j.woNote)}</div>`:''}</section>
     ${hist.length?`<section class="card jc2"><div class="jh"><b>ความเคลื่อนไหวล่าสุด</b></div><ul class="tl hist">${hist.map(x=>`<li><span class="dt"></span><b>${esc(x.text)}</b><small>${fdt(x.at)} · ${esc(nameOf(x.by))}${x.n>1?` · ${x.n} ครั้ง`:''}</small></li>`).join('')}</ul></section>`:''}
-    `}</div><div class="dcol">${slCard(j)}${chatCard(j)}</div></div></main>`;
+    `}</div><div class="dcol">${slCard(j)}${peaCard(j)}${chatCard(j)}</div></div></main>`;
   }
   return `<div class="jb"><div class="hbin">
     <div class="jbt"><button class="jbk" data-back aria-label="ย้อนกลับ">${ic('back')}</button><span class="jbn">#${esc(j.jobNo||'—')}</span></div>
@@ -1905,7 +1969,7 @@ function viewJob(id){
     <section class="card jc2"><div class="jh"><b>นัดหมาย</b></div>${appt}${j.folderUrl&&safeUrl(j.folderUrl)?`<div class="sr"><span>โฟลเดอร์งาน</span><b><button class="lk" style="min-height:24px;padding:0" data-files="${esc(j.id)}">เปิดไฟล์งาน</button> · <button class="lk" style="min-height:24px;padding:0" data-fname="${esc(j.id)}">เปลี่ยนชื่อ</button></b></div>`:''}
      ${r.systemType||r.wantKwp?row('ลูกค้าอยากได้',esc([r.systemType,r.wantKwp?r.wantKwp+' kWp':''].filter(Boolean).join(' · '))):''}
      ${j.salesNote?`<div class="jnote"><small>หมายเหตุจากเซลส์</small>${esc(j.salesNote)}</div>`:''}${j.woNote?`<div class="jnote"><small>หมายเหตุใบงาน</small>${esc(j.woNote)}</div>`:''}</section>
-    ${slCard(j)}${chatCard(j)}
+    ${slCard(j)}${peaCard(j)}${chatCard(j)}
     ${hist.length?`<section class="card jc2"><div class="jh"><b>ความเคลื่อนไหวล่าสุด</b></div><ul class="tl hist">${hist.map(x=>`<li><span class="dt"></span><b>${esc(x.text)}</b><small>${fdt(x.at)} · ${esc(nameOf(x.by))}${x.n>1?` · ${x.n} ครั้ง`:''}</small></li>`).join('')}</ul></section>`:''}
    </main>${cta?`<div class="abar"><div class="in" style="display:grid;gap:8px">${canBack(j)&&!osv?`<button class="btn" data-bfjob="${esc(j.id)}">${ic('doc')}กรอกผลสำรวจย้อนหลัง</button>`:''}${cta}</div></div>`:''}`;
 }
@@ -2631,6 +2695,175 @@ function slHome(){const L=S.api.listAllJobs().filter(needSL).sort((a,b)=>(a.stag
   return `<section class="ls upslh"><div class="lsh"><b>${ic('doc')}รออัปโหลด Single Line</b><span class="cnt">${L.length}</span></div>
    ${L.slice(0,5).map(j=>`<button class="jr" data-go="#job-${esc(j.id)}"><div class="jrm"><b>${esc(j.title||sOf(j).label||'งาน')}</b><small>ยื่นขนานไฟ${j.installDate?' · ติดตั้ง '+esc(fdRange(j.installDate,j.installEnd)):''}${j.jobNo?' · #'+esc(j.jobNo):''}</small></div><span class="jrr"></span>${ic('go','jrc')}</button>`).join('')}
    ${L.length>5?`<button class="lk" data-slall>ดูทั้งหมด ${L.length} งาน</button>`:''}</section>`}
+/* ===== เอกสาร กฟภ. (แบบรับรองตนเอง ต่ำกว่า 200 kW แรงดันต่ำ) 12 ธ.ค. 69 =====
+   ขึ้นเมื่อติดตั้งเสร็จ (ขั้นเอกสารขนานไฟ) · ใครใน Man ทำก็ได้ · เลือกรูปที่อัปเข้าโฟลเดอร์งานไว้แล้ว ลงเอกสารแนบ 1–8
+   หน้าแรกเว้นว่างให้กรอกมือ · ไม่มีแนบ 9 · ไม่ใส่ชื่อ/ลายเซ็นวิศวกร (ผู้ใช้ตัดสิน)
+   ไฟล์ Word + PDF สร้างในเครื่อง (pea.js) → โฟลเดอร์งาน/เอกสาร กฟภ. → j.peaDoc → Management แจ้งแอดมิน */
+const PEA_SL=[['สถานที่ติดตั้งระบบผลิตไฟฟ้า','สถานที่ติดตั้ง','หน้าบ้าน + มุมสูงเห็นแผง'],['แผงโฟโตโวลเตอิค (PV)','แผง PV','ภาพรวมแผงบนหลังคา + ฉลากรุ่นแผง'],
+ ['อินเวอร์เตอร์ (Inverter)','อินเวอร์เตอร์','ตัวเครื่อง + ฉลากรุ่น + สติกเกอร์ S/N'],['การตั้งค่าอินเวอร์เตอร์ (Inverter Setting)','ตั้งค่าอินเวอร์เตอร์','หน้า Grid code = TAI-PEA ทุกเครื่อง'],
+ ['อุปกรณ์ป้องกัน (RCBO / RCD / ELCB)','กันไฟรั่ว RCBO','ตู้ AC + ภาพใกล้ตัวกันไฟรั่ว'],['AC Surge Protection Device (AC SPD)','AC SPD','ตู้ AC + ภาพใกล้ SPD'],
+ ['Export Limiting Device','กันไหลย้อน','มิเตอร์กันย้อน + CT ที่ตู้เมน'],['จุดเชื่อมต่อใต้เบรกเกอร์ประธาน','จุดเชื่อมต่อ','ตู้เมน (ปิด/เปิดฝา) + ภาพใกล้เบรกเกอร์']];
+const PEA_DIR='เอกสาร กฟภ.',PEA_UP='รูปเอกสาร กฟภ.';
+const needPea=j=>j.status==='active'&&j.stage===ST.DOCS&&!j.peaDoc?.pdf&&!j.docs?.sentTon;
+const peaSlots=j=>(j&&j.peaDoc&&j.peaDoc.slots)||{};
+const peaN=j=>{const s=peaSlots(j);return PEA_SL.filter((_,i)=>(s[i+1]||[]).length).length};
+const peaLL=j=>{const ci=(j.checkins||[]).filter(x=>x.kind==='onsite'&&x.lat!=null&&x.lng!=null).at(-1);return ci?(+ci.lat).toFixed(6)+', '+(+ci.lng).toFixed(6):''};
+const PEA=()=>S.pea||(S.pea={id:'',th:{},ar:{},nm:{},q:{},dirs:null,fid:'',ls:{},pick:[],slot:0,old:false,pg:0,err:'',busy:false});
+function peaCard(j){if(!needPea(j)&&!j.peaDoc?.pdf)return '';
+  const d=j.peaDoc||{},n=peaN(j);
+  return `<section class="card jc2 peac"><div class="jh"><b>แบบรับรองตนเอง กฟภ.</b>${needPea(j)?`<em class="pill o">${n?'รูปครบ '+n+'/8':'รอทำ'}</em>`:''}</div>
+   ${d.pdf?`<div class="upd">${ic('check')}<div><b>${esc(d.pdf.name||'')}</b><small>${[C().members[d.by]?.name,d.at&&fdt(d.at)].filter(Boolean).map(esc).join(' · ')}</small></div><button class="lk" data-open="${esc(d.pdf.url||'')}">PDF</button>${d.docx?`<button class="lk" data-open="${esc(d.docx.url||'')}">Word</button>`:''}</div>`
+   :'<p class="hint">เลือกรูปที่อัปเข้าโฟลเดอร์งานไว้แล้ว ลงเอกสารแนบ 1–8 · ระบบทำไฟล์ Word + PDF ให้ และแจ้งออฟฟิศ</p>'}
+   <button class="btn ${d.pdf?'':'blu'}" style="width:100%" data-go="#pea-${esc(j.id)}">${ic('doc')}${d.pdf?'แก้รูป / ทำใหม่':n?'ทำต่อ':'ทำเอกสาร กฟภ.'}</button></section>`}
+function peaHome(){const L=S.api.listAllJobs().filter(needPea).sort((a,b)=>(a.stageSince||0)-(b.stageSince||0));if(!L.length)return '';
+  return `<section class="ls"><div class="lsh"><b>${ic('doc')}รอทำเอกสาร กฟภ.</b><span class="cnt">${L.length}</span></div>
+   ${L.slice(0,5).map(j=>`<button class="jr" data-go="#pea-${esc(j.id)}"><div class="jrm"><b>${esc(j.title||sOf(j).label||'งาน')}</b><small>แบบรับรองตนเอง · รูปครบ ${peaN(j)}/8${j.jobNo?' · #'+esc(j.jobNo):''}</small></div><span class="jrr"></span>${ic('go','jrc')}</button>`).join('')}</section>`}
+// รูปย่อจาก Drive (ตัวกลาง 1.2.27 op thumbs) · จำสัดส่วนรูปไว้วางหน้าเอกสาร
+function peaThumbs(j,ids){const P=PEA(),db=window.CLGDB&&CLGDB.db;if(!db||P.old)return;
+  const need=[...new Set(ids)].filter(x=>x&&P.th[x]===undefined&&!P.q[x]).slice(0,40);if(!need.length)return;
+  need.forEach(x=>P.q[x]=1);
+  db.call('thumbs',{jobId:j.id,ids:need}).then(r=>{const t=r.t||{};let left=need.length;
+    need.forEach(x=>{delete P.q[x];P.th[x]=t[x]||'';if(!t[x]){if(!--left)peaRe();return}
+      const im=new Image();im.onload=()=>{P.ar[x]=im.naturalWidth/im.naturalHeight||4/3;if(!--left)peaRe()};im.onerror=()=>{if(!--left)peaRe()};im.src=t[x]})})
+  .catch(e=>{need.forEach(x=>delete P.q[x]);if(/ไม่รู้จักคำสั่ง/.test(e&&e.message||'')){P.old=true;peaRe()}})}
+function peaRe(){if(route().startsWith('pea-'))render();peaPickDraw()}
+function peaImg(id,cls=''){const u=PEA().th[id];return u?`<img class="${cls}" src="${esc(u)}" alt="">`:''}
+const peaMiss=j=>PEA_SL.map((_,i)=>i+1).filter(k=>!(peaSlots(j)[k]||[]).length);
+function viewPea(id){
+  const j=C().jobs[id];
+  if(!j)return topBar('เอกสาร กฟภ.',{back:true})+`<main class="wrap">${emptyBox('ไม่พบงานนี้','อาจถูกลบหรือย้ายไปแล้ว','x')}</main>`;
+  let P=PEA();if(P.id!==id){S.pea=null;P=PEA();P.id=id}
+  const s=peaSlots(j),n=peaN(j),miss=peaMiss(j),c=cOf(j),kw=j.proposedKwp?j.proposedKwp+' kWp':j.proposedKw?j.proposedKw+' kW':'';
+  peaThumbs(j,Object.values(s).flat());
+  const sub=[c.name||j.title,kw].filter(Boolean).join(' · ');
+  const btn=`<button class="btn pri" data-peamake="${esc(id)}" ${PEA().busy?'disabled':''} aria-disabled="${miss.length?'true':'false'}">${ic('doc')}${miss.length?'สร้างเอกสาร (ยังขาด '+miss.length+')':j.peaDoc?.pdf?'สร้างเอกสารใหม่':'สร้างเอกสาร Word + PDF'}</button>`;
+  const mt=miss.length?'ยังขาดรูปข้อ '+miss.join(', '):'';
+  const err=PEA().err?`<div class="pea-err" role="alert">${esc(PEA().err)}</div>`:'';
+  if(DESK()){
+    if(!window.CLPea&&typeof clLoadPea==='function')clLoadPea().then(()=>{if(route()==='pea-'+id)render()}).catch(()=>{});
+    const pg=Math.min(8,Math.max(0,P.pg||0));
+    const rows=PEA_SL.map(([t,,h],i)=>{const ids=s[i+1]||[],ok=ids.length;
+      return `<button class="pea-row ${ok?'ok':''} ${pg===i+1?'cur':''}" data-peaslot="${i+1}"><span class="no">${ok?ic('check'):i+1}</span><span class="x"><b>${i+1}. ${esc(t)}</b>${ok?'':`<small>${esc(h)}</small>`}</span>${ok?`<span class="th">${ids.slice(0,3).map(x=>peaImg(x)).join('')}</span>`:''}<span class="ad">${ok?'แก้':'เลือก'}</span></button>`}).join('');
+    const rail=Array.from({length:9},(_,i)=>`<button class="${i===pg?'on':''} ${i&&!(s[i]||[]).length?'e':''}" data-peapg="${i}" aria-current="${i===pg?'page':'false'}">${peaPage(j,i)}<span>${i?'แนบ '+i:'หน้าแรก'}</span></button>`).join('');
+    return `<main class="wrap"><div class="pea-cr"><button data-go="#job-${esc(id)}">${esc(j.title||'งาน')}</button> › <b>เอกสาร กฟภ.</b></div>
+     <div class="pea-dh"><div><h1>เอกสาร กฟภ.</h1><p>แบบรับรองตนเอง ต่ำกว่า 200 kW แรงดันต่ำ${sub?' · '+esc(sub):''}</p></div><div class="act">${mt?`<p class="miss">${esc(mt)}</p>`:''}${btn}</div></div>
+     <div class="pea-d"><div class="pea-l"><div class="pea-c"><h2>รูปเอกสารแนบ 1–8</h2><p>คลิกหัวข้อแล้วเลือกรูปจากโฟลเดอร์งานใน Drive</p>
+       <div class="pea-pg" style="color:var(--ink)"><span>รูปครบ ${n}/8</span><i style="--p:${n/8*100}%;background:#eceee9"></i></div>
+       <div class="pea-note">หน้าแรกเว้นว่างไว้กรอกมือ · ช่องวิศวกรท้ายทุกแผ่นเว้นไว้เซ็น</div>${rows}${err}
+       ${j.peaDoc?.pdf?`<div class="upd" style="margin-top:12px">${ic('check')}<div><b>สร้างแล้ว ${esc(fdt(j.peaDoc.at))}</b><small>สร้างใหม่ = ไฟล์เดิมย้ายลงถังขยะ</small></div><button class="lk" data-open="${esc(j.peaDoc.pdf.url||'')}">PDF</button>${j.peaDoc.docx?`<button class="lk" data-open="${esc(j.peaDoc.docx.url||'')}">Word</button>`:''}</div>`:''}</div></div>
+      <div class="pea-pv"><nav class="pea-rl" aria-label="หน้าเอกสาร">${rail}</nav><div class="pea-mn">${peaPage(j,pg)}
+       <div class="pea-nv"><button data-peapg="${pg-1}" ${pg?'':'disabled'} aria-label="หน้าก่อน">‹</button><b>${pg?'เอกสารแนบ '+pg+' · '+esc(PEA_SL[pg-1][0]):'หน้าแรก · กรอกมือ'}</b><small>${pg+1}/9</small><button data-peapg="${pg+1}" ${pg<8?'':'disabled'} aria-label="หน้าถัดไป">›</button></div></div></div></div></main>`;
+  }
+  const tiles=PEA_SL.map(([t,nm],i)=>{const ids=s[i+1]||[],ok=ids.length,cv=ok?peaImg(ids[0],'cv'):'';
+    return `<button class="pea-ti ${ok?'ok':''}" data-peaslot="${i+1}" aria-label="${i+1}. ${esc(t)}${ok?' '+ids.length+' รูป':' ยังไม่มีรูป'}">${cv}<span class="no">${ok?ic('check'):i+1}</span>${ids.length>1?`<span class="ct">${ids.length} รูป</span>`:''}<span class="tl">${esc(nm)}</span>${ok?'':'<span class="tp">+ เลือกรูป</span>'}</button>`}).join('');
+  return `<header class="pea-hd"><div class="r"><button class="bk" data-back aria-label="ย้อนกลับ">${ic('back')}</button><div><h1>เอกสาร กฟภ.</h1><p>${esc(sub||'แบบรับรองตนเอง')}</p></div></div>
+    <div class="pea-pg"><span>รูปครบ ${n}/8</span><i style="--p:${n/8*100}%"></i></div></header>
+   <main class="pea-m"><section class="pea-c"><h2>รูปเอกสารแนบ 1–8</h2><p>แตะช่องเพื่อเลือกรูปจาก Drive · หน้าแรกเว้นไว้กรอกมือ</p><div class="pea-t">${tiles}</div>${err}</section>
+    ${j.peaDoc?.pdf?`<div class="upd" style="margin-top:12px">${ic('check')}<div><b>สร้างแล้ว ${esc(fdt(j.peaDoc.at))}</b><small>สร้างใหม่ = ไฟล์เดิมย้ายลงถังขยะ</small></div><button class="lk" data-open="${esc(j.peaDoc.pdf.url||'')}">PDF</button></div>`:''}</main>
+   <div class="pea-ft">${mt?`<p class="miss">${esc(mt)}</p>`:''}${btn}</div>`;
+}
+// หน้าเอกสาร (จอคอม): หน้าต้นฉบับ + รูปตามตำแหน่งเดียวกับไฟล์จริง
+function peaPage(j,i){const bg=`background-image:url(forms/pea/p-${String(i+2).padStart(2,'0')}.jpg)`;if(!i)return `<div class="pea-a4" style="${bg}"></div>`;
+  const P=PEA(),ids=peaSlots(j)[i]||[];
+  if(!ids.length)return `<div class="pea-a4" style="${bg}"><div class="emp">ยังไม่ได้เลือกรูป<br>คลิกหัวข้อ ${i} เพื่อเลือก</div></div>`;
+  const L=window.CLPea?CLPea.layout(ids.map(x=>P.ar[x]||4/3)):ids.map((_,k)=>({x:85,y:118+k*130,w:454,h:120}));
+  const W=595.28,H=841.89;
+  return `<div class="pea-a4" style="${bg}">${i===1&&peaLL(j)?`<span class="ll">${esc(peaLL(j))}</span>`:''}${ids.map((x,k)=>`<span class="im" style="left:${L[k].x/W*100}%;top:${L[k].y/H*100}%;width:${L[k].w/W*100}%;height:${L[k].h/H*100}%">${peaImg(x)}</span>`).join('')}</div>`}
+/* ----- หน้าต่างเลือกรูป ----- */
+async function peaLs(j,fid){const P=PEA(),db=CLGDB.db,k=fid||'';if(P.ls[k])return P.ls[k];
+  if(!C().jobs[j.id].folderId)await db.folder(j.id);
+  const r=await db.call('ls',{jobId:j.id,folderId:fid||null});P.ls[k]=r;if(!fid)P.root=r;
+  r.files.forEach(f=>{P.nm[f.id]=f.name});return r}
+function peaOpen(id,k){const j=C().jobs[id];if(!j)return;const P=PEA();P.slot=k;P.pick=[...(peaSlots(j)[k]||[])];P.err='';P.pg=k;P.load=true;P.ferr='';
+  if(DESK())render();peaPickDraw();
+  const first=!P.fid&&!P.root;
+  peaLs(j,P.fid).then(r=>{P.load=false;
+    if(first&&!r.files.some(f=>/^image\//.test(f.mime))){const fd=r.folders.find(f=>/รูป|photo|ติดตั้ง|install/i.test(f.name)&&f.n)||r.folders.find(f=>f.n);if(fd){P.fid=fd.id;return peaLs(j,fd.id).then(()=>peaPickDraw())}}
+    peaPickDraw()}).catch(e=>{P.load=false;P.ferr=/ยังไม่มีโฟลเดอร์/.test(e&&e.message||'')?'งานนี้ยังไม่มีโฟลเดอร์งาน':(e&&e.message)||'โหลดรายการรูปไม่สำเร็จ';peaPickDraw()});
+  setTimeout(()=>document.querySelector('.pea-sh .pea-gr button,.pea-sh [data-peax]')?.focus(),60)}
+function peaPickDraw(){const P=S.pea,m=$('#modal');if(!P||!P.slot||!m)return;const j=C().jobs[P.id];if(!j)return;
+  const r=P.ls[P.fid||'']||null,root=P.root,imgs=r?r.files.filter(f=>/^image\//.test(f.mime)):[];
+  const extra=P.pick.filter(x=>!imgs.some(f=>f.id===x)).map(x=>({id:x,name:P.nm[x]||'รูปที่เลือกไว้'}));   // รูปที่เลือกไว้จากโฟลเดอร์อื่น
+  const L=extra.concat(imgs);if(!P.old)peaThumbs(j,L.map(f=>f.id));
+  const used={};Object.entries(peaSlots(j)).forEach(([k,ids])=>{if(+k!==P.slot)(ids||[]).forEach(x=>used[x]=k)});
+  const chips=root?[{id:'',name:'โฟลเดอร์งาน'}].concat(root.folders.filter(f=>f.name!==PEA_DIR)):[];
+  const T=PEA_SL[P.slot-1];
+  const grid=P.ferr?`<div class="pea-em">${esc(P.ferr)}</div>`:P.load&&!r?`<div class="pea-em">กำลังโหลดรูปในโฟลเดอร์งาน…</div>`:!L.length?`<div class="pea-em">ยังไม่มีรูปในโฟลเดอร์${P.fid?'นี้':'งาน'}<br>อัปรูปเข้าโฟลเดอร์งานก่อน หรือกด "+ จากเครื่อง"</div>`
+   :L.map(f=>{const k=P.pick.indexOf(f.id),u=used[f.id],th=P.th[f.id];return `<button class="pea-pi ${k>-1?'sel':''} ${P.old||th===''?'nt':''}" data-peapick="${esc(f.id)}" aria-pressed="${k>-1}" aria-label="${esc(f.name)}${u?' ใช้ในข้อ '+u+' แล้ว':''}">${th?`<img src="${esc(th)}" alt="" loading="lazy">`:P.old||th===''?esc(f.name):''}${k>-1?`<span class="n">${k+1}</span>`:''}${u?`<span class="u">ข้อ ${u}</span>`:''}<span class="nm">${esc(f.name)}</span></button>`}).join('');
+  const prev=m.querySelector('.pea-gr'),sc=prev?prev.scrollTop:0,foc=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.peapick;
+  m.innerHTML=`<div class="pea-ov" data-peaov><div class="pea-sh" role="dialog" aria-modal="true" aria-labelledby="pea-t"><div class="h"><h3 id="pea-t">${P.slot}. ${esc(T[0])}</h3><p>${esc(T[2])} · ${DESK()?'คลิก':'แตะ'}ตามลำดับที่อยากให้วาง</p>
+    <div class="pea-fd">${chips.map(f=>`<button data-peafd="${esc(f.id)}" class="${(P.fid||'')===f.id?'on':''}">${esc(f.name)}</button>`).join('')}<label>+ จากเครื่อง<input type="file" accept="image/jpeg,image/png" multiple data-peafile></label></div></div>
+    ${P.old?'<div class="pea-old">รูปย่อต้องใช้ตัวกลาง 1.2.27 · ตอนนี้แสดงเป็นชื่อไฟล์</div>':''}${P.upl?`<div class="pea-old" role="status">${esc(P.upl)}</div>`:''}
+    <div class="pea-gr">${grid}</div>
+    <div class="pea-sf"><button class="btn" data-peax>ยกเลิก</button><button class="btn pri" data-peaok>${P.pick.length?'ใส่ '+P.pick.length+' รูป':'ไม่ใส่รูป'}</button></div></div></div>`;
+  const g=m.querySelector('.pea-gr');if(g)g.scrollTop=sc;if(foc){const b=m.querySelector(`[data-peapick="${CSS.escape(foc)}"]`);if(b)b.focus()}}
+function peaClose(){const P=S.pea;if(P){P.slot=0;P.upl=''}$('#modal').innerHTML=''}
+async function peaSave(){const P=PEA(),j=C().jobs[P.id];if(!j)return;const k=P.slot,pk=[...P.pick];peaClose();
+  const d=j.peaDoc||{},cur=peaSlots(j);if(JSON.stringify(cur[k]||[])===JSON.stringify(pk))return render();
+  const slots={...cur};if(pk.length)slots[k]=pk;else delete slots[k];
+  try{await S.api.updateJob(j.id,{peaDoc:{...d,slots}},null);render()}catch(e){showErr(e,'บันทึกไม่สำเร็จ')}}
+// "จากเครื่อง": อัปเข้าโฟลเดอร์งาน/รูปเอกสาร กฟภ. แล้วเลือกให้เลย
+async function peaUpload(inp){const P=PEA(),j=C().jobs[P.id],fs=[...(inp.files||[])];inp.value='';if(!j||!fs.length)return;const db=CLGDB.db;
+  try{const root=await peaLs(j,'');let dir=root.folders.find(f=>f.name===PEA_UP);
+    if(!dir){const r=await db.call('fmk',{jobId:j.id,folderId:null,name:PEA_UP});dir={id:r.id,name:PEA_UP,n:0};root.folders.push(dir)}
+    for(let i=0;i<fs.length;i++){const f=fs[i];P.upl=`กำลังอัปโหลด ${i+1}/${fs.length} · ${f.name}`;peaPickDraw();
+      if(f.size>20*1024*1024)throw new Error(f.name+' ใหญ่เกิน 20 MB');
+      const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
+      const r=await db.call('fput',{jobId:j.id,folderId:dir.id,name:f.name,mime:f.type||'image/jpeg',b64});
+      P.nm[r.id]=r.name;P.pick.push(r.id);const u=URL.createObjectURL(f);P.th[r.id]=u;const im=new Image();im.onload=()=>{P.ar[r.id]=im.naturalWidth/im.naturalHeight||4/3};im.src=u;
+      const L=P.ls[dir.id];if(L)L.files.unshift({id:r.id,name:r.name,mime:f.type||'image/jpeg'})}
+    P.upl='';delete P.ls[''];P.root=null;await peaLs(j,'');peaPickDraw()}
+  catch(e){P.upl='อัปโหลดไม่สำเร็จ: '+((e&&e.message)||'ลองอีกครั้ง');peaPickDraw()}}
+/* ----- สร้างไฟล์ ----- */
+const peaB64=u8=>{let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
+const peaBlob=(b64,mime)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:mime||'image/jpeg'})};
+function peaStep(L,i,title){const m=$('#modal');m.innerHTML=`<div class="pea-ov"><div class="pea-sh pea-dn" role="dialog" aria-modal="true" aria-labelledby="pea-dt" aria-live="polite"><h3 id="pea-dt">${esc(title||'กำลังสร้างเอกสาร…')}</h3><p>ใช้ไฟล์ Word ต้นฉบับของ กฟภ. · ไม่ต้องจัดหน้าเอง</p>
+  <ul class="pea-st">${L.map((t,k)=>`<li class="${k<i?'d':k===i?'c':''}">${esc(t)}</li>`).join('')}</ul></div></div>`}
+async function peaMake(id){const j=C().jobs[id],P=PEA();if(!j||P.busy)return;const miss=peaMiss(j);
+  if(miss.length){peaOpen(id,miss[0]);return}
+  const db=window.CLGDB&&CLGDB.db;if(!db)return toast('ยังเชื่อมต่อไม่ได้');
+  const s=peaSlots(j),ids=PEA_SL.map((_,i)=>s[i+1]||[]),tot=ids.flat().length;
+  const ST2=['เตรียมตัวสร้างเอกสาร','ดาวน์โหลดรูป '+tot+' รูปจาก Drive','วางรูปลงไฟล์ Word ต้นฉบับ','ทำไฟล์ PDF','บันทึกเข้าโฟลเดอร์งาน › '+PEA_DIR,'แจ้งออฟฟิศ'];
+  P.busy=true;P.err='';let step=0;const nx=t=>{step++;peaStep(ST2,step,t)};peaStep(ST2,0);const made=[];
+  try{const K=await clLoadPea();nx();
+    const pages=[],gone=[];let n=0;
+    for(let i=0;i<8;i++){pages.push([]);for(const fid of ids[i]){n++;peaStep(ST2,1,'กำลังโหลดรูป '+n+'/'+tot+'…');
+      try{const r=await db.call('file',{fileId:fid});pages[i].push(await K.prepImage(peaBlob(r.b64,r.mime)))}
+      catch(e){gone.push((P.nm[fid]||'รูปข้อ '+(i+1))+' ('+((e&&e.message)||'โหลดไม่ได้')+')')}}}
+    if(gone.length)throw new Error('รูปเหล่านี้หาไม่เจอหรือเปิดไม่ได้ เลือกใหม่ก่อนสร้าง: '+gone.join(' · '));
+    nx();const ll=peaLL(j);
+    const [tpl,...bgs]=await Promise.all(['forms/pea-selfcert-lv.docx?v=1',...Array.from({length:9},(_,i)=>`forms/pea/p-${String(i+2).padStart(2,'0')}.jpg?v=1`)].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error('โหลดไฟล์ต้นฉบับไม่สำเร็จ');return r.arrayBuffer()})));
+    const docx=await K.buildDocx(tpl,pages,ll);nx();
+    const pdf=K.buildPdf(bgs.map(b=>new Uint8Array(b)),pages,ll);nx();
+    const root=await db.call('ls',{jobId:id,folderId:null});let dir=root.folders.find(f=>f.name===PEA_DIR);
+    if(!dir)dir=await db.call('fmk',{jobId:id,folderId:null,name:PEA_DIR});
+    const put=async(u8,ext,mime)=>{const nm=K.fileName(j,ext),r=await db.call('fput',{jobId:id,folderId:dir.id,name:nm,mime,b64:peaB64(u8)});made.push(r.id);return {id:r.id,name:r.name,url:'https://drive.google.com/file/d/'+r.id+'/view'}};
+    const fp=await put(pdf,'pdf','application/pdf');
+    const fw=await put(docx,'docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');nx();
+    const old=j.peaDoc||{};
+    await S.api.updateJob(id,{peaDoc:{slots:s,pdf:fp,docx:fw,by:me().id,at:Date.now()}},{kind:'edit',text:'ทำแบบรับรองตนเอง กฟภ. (Word + PDF) เก็บในโฟลเดอร์งาน › '+PEA_DIR});
+    [old.pdf,old.docx].forEach(f=>{if(f&&f.id&&!made.includes(f.id))db.call('fdel',{jobId:id,id:f.id}).catch(()=>{})});
+    step=ST2.length;P.busy=false;
+    $('#modal').innerHTML=`<div class="pea-ov" data-peaov><div class="pea-sh pea-dn" role="dialog" aria-modal="true" aria-labelledby="pea-dt"><h3 id="pea-dt">เอกสารพร้อมแล้ว</h3><p>บันทึกไว้ที่ โฟลเดอร์งาน › ${esc(PEA_DIR)} · ออฟฟิศได้รับแจ้งแล้ว</p>
+      <div class="upd">${ic('check')}<div><b>${esc(fp.name)}</b><small>พร้อมพิมพ์ ให้วิศวกรเซ็นทุกแผ่น</small></div><button class="lk" data-open="${esc(fp.url)}">เปิด</button></div>
+      <div class="upd">${ic('check')}<div><b>${esc(fw.name)}</b><small>แก้ต่อใน Word ได้</small></div><button class="lk" data-open="${esc(fw.url)}">เปิด</button></div>
+      <button class="btn pri" style="width:100%;margin-top:8px" data-peax>เสร็จ</button></div></div>`;
+    document.querySelector('[data-peax]')?.focus();render()}
+  catch(e){P.busy=false;made.forEach(x=>db.call('fdel',{jobId:id,id:x}).catch(()=>{}));   // ไม่เก็บไฟล์ครึ่งชุด
+    P.err=(e&&e.message)||'สร้างเอกสารไม่สำเร็จ ลองอีกครั้ง';$('#modal').innerHTML='';render()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-peaslot],[data-peapg],[data-peapick],[data-peafd],[data-peaok],[data-peax],[data-peamake],[data-peaov]');if(!t)return;
+  const d=t.dataset,P=PEA();
+  if(d.peaov!==undefined){if(e.target===t&&!P.busy)peaClose();return}
+  e.preventDefault();
+  if(d.peaslot){peaOpen(route().slice(4),+d.peaslot);return}
+  if(d.peapg!==undefined){P.pg=Math.max(0,Math.min(8,+d.peapg));render();return}
+  if(d.peapick){const k=P.pick.indexOf(d.peapick);if(k>-1)P.pick.splice(k,1);else P.pick.push(d.peapick);peaPickDraw();return}
+  if(d.peafd!==undefined){P.fid=d.peafd;const j=C().jobs[P.id];P.load=true;peaPickDraw();peaLs(j,P.fid).then(()=>{P.load=false;peaPickDraw()}).catch(x=>{P.load=false;P.ferr=(x&&x.message)||'โหลดไม่สำเร็จ';peaPickDraw()});return}
+  if(d.peaok!==undefined){peaSave();return}
+  if(d.peax!==undefined){peaClose();return}
+  if(d.peamake){peaMake(d.peamake);return}},true);
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-peafile]'))peaUpload(e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pea&&S.pea.slot&&!S.pea.busy)peaClose()});
 async function nsCad(id,k,on){
   const j=C().jobs[id];if(!j||!canAct(j))return;const v={...(j.sv||{})};
   if(on){if(k==='cadFiled'&&!v.cad){toast('ติ๊ก "วาดแบบแล้ว" ก่อน');render();return}v[k]=Date.now()}else{if(k==='cad'&&v.cadFiled){toast('เอาติ๊ก "เก็บไฟล์แบบ" ออกก่อน');render();return}delete v[k]}
@@ -2755,7 +2988,7 @@ function viewToday(){
      <div class="ringw"><button type="button" class="hring" data-dayline><span class="vh">งานวันนี้ เสร็จ </span><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fl" cx="50" cy="50" r="42" style="stroke-dasharray:${RC};stroke-dashoffset:${first?RC:RC*(1-(D.length?dn/D.length:0))}"/></svg><span class="rtn"><span><b>${dn}</b><small>จาก ${D.length}</small></span></span><span class="vh"> งาน · ดูเส้นทางวันนี้</span></button><div class="rtxt">${rtx}</div></div></div></div><nav class="hqa" aria-label="เครื่องมือ">${qa.map(([h,i,t,c,n,full])=>`<button data-go="${h}" title="${full}"><span class="ki ${c}">${ic(i)}${n?`<i class="bd">${n}</i>`:''}</span><small>${t}</small></button>`).join('')}</nav></div></div>
    <div id="hmini" aria-hidden="true"><b>${esc(u.name||'')}</b><span>${dn}/${D.length} งานวันนี้</span></div>
    <main class="wrap hm${first?' intro':''}">
-    ${nxCard}${apCard()}${myWeek()}${pendBanner()}${slHome()}
+    ${nxCard}${apCard()}${myWeek()}${pendBanner()}${slHome()}${peaHome()}
     <section class="ls"><div class="lsh"><b>${all?'งานทุกคน':'งานของฉัน'}</b><button class="lk" data-go="#mine">ดูทั้งหมด</button></div>
      <div class="tb" role="tablist">${[['today','วันนี้'],['tomorrow','พรุ่งนี้'],['all',all?'ค้างทั้งหมด':'รอฉันทั้งหมด']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-tab="${k}">${t} <span>${L[k].length}</span></button>`).join('')}</div>
      ${list.length?list.map(j=>`<div class="jsw" data-sw="${esc(j.id)}"><div class="jsu" aria-hidden="true"><span>${ic('phone')} โทร</span><span>นำทาง ${ic('nav')}</span></div>${jrow(j,all)}</div>`).join(''):emptyState(tab==='today'?'วันนี้ไม่มีงานนัด':tab==='tomorrow'?'พรุ่งนี้ยังไม่มีงานนัด':'ไม่มีงานค้าง',!all?'ดูได้ว่าทีมมีงานอะไรบ้าง':'',!all?'<button class="btn" data-scope="all">ดูงานของทุกคน</button>':'')}</section>
@@ -3741,6 +3974,7 @@ function render(){
   else if(r==='noti'){html=viewNoti();nk='today'}
   else if(r.startsWith('ns-')){html=viewNs(r.slice(3));nk=DESK()?'mine':'today'}
   else if(r.startsWith('ic-')){html=viewIc(r.slice(3));nk='mine'}
+  else if(r.startsWith('pea-')){html=viewPea(r.slice(4));nk='mine'}
   else if(r.startsWith('rpt-')){html=viewReport(r.slice(4));nk='mine'}
   else if(r.startsWith('tool-')){html=viewTool(r.slice(5));nk='today'}
   else if(r.startsWith('sv-')){location.replace('#ns-'+r.slice(3));return}
